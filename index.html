@@ -1206,7 +1206,10 @@ html[data-paper] .reader.print{text-align:justify}
 /* §§ ▼▼▼ MỤC 1 · TRANG GIẤY 2 CỘT (iPad · máy tính bảng · máy tính) — body.pg2 chỉ bật khi màn hình đủ rộng; điện thoại giữ nguyên 1 cột ▼▼▼
    Dàn trang kiểu Kinh Thánh in: mỗi trang = 2 cột bằng nhau, cùng mép trên – cùng mép dưới, có vạch kẻ giữa; các chương chạy nối tiếp nhau liền mạch trong cả cuốn.
    Mọi khoảng cách dọc đều là bội số của chiều cao dòng (--lh, do JS đặt) nên dòng của hai cột thẳng hàng; phần dư cuối cột được chia đều (pgJustify) để chân cột luôn bằng nhau. */
-body.pg2 .pgv{left:max(0px,calc((100vw - 1320px) / 2));right:max(0px,calc((100vw - 1320px) / 2))}
+body.pg2{--pw:100vw}
+@media (min-width:1101px){body.pg2{--pw:min(100vw,max(780px,calc((100vh - 36px) * .74)))}}   /* màn hình rộng: trang có tỉ lệ khổ sách (cao > rộng) như Kinh Thánh giấy, đặt giữa màn hình */
+body.pg2 .pgv{left:calc((100vw - var(--pw)) / 2);right:calc((100vw - var(--pw)) / 2)}
+@media (min-width:1101px){body.pg.pg2:not(.searching){background:color-mix(in srgb,var(--bg) 90%,#000)}body.pg2 .pgv{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 body.pg2 .pgv>.reader,body.pg2 .pgv>.reader.poetry{--pgm:clamp(18px,3vw,40px);width:100%;column-width:auto;column-count:2;column-gap:calc(2 * var(--pgm));padding:18px var(--pgm) 0;line-height:1.6;orphans:1;widows:1}
 body.pg2 .pgv::after{content:"";position:absolute;left:50%;top:calc(var(--coltop,18px) + 2px);height:calc(var(--colh,0px) - 4px);width:0;border-left:1px solid var(--line);pointer-events:none;opacity:.8}
 body.pg2 .reader .chhead{min-height:0;margin:0 0 var(--lh,1.6em)}
@@ -1222,9 +1225,10 @@ body.pg.pg2 .pgv>.reader .pl,body.pg.pg2 .pgv>.reader .fn,body.pg.pg2 .pgv>.read
 body.pg2 .reader .fn,body.pg2 .reader .fn.fnv{margin:0;line-height:var(--lh,1.6);font-size:.86em}
 body.pg2 .reader .fns{margin:var(--lh,1.6em) 0 0;padding:0;border-top:0;background:linear-gradient(var(--line),var(--line)) top/100% 1px no-repeat}
 body.pg2 .reader .dc{line-height:.78}
+@media (min-width:1101px){body.pg2 .pgv>.reader,body.pg2 .pgv>.reader.poetry{font-size:calc(var(--fs) * .9)}}
 body.pg2 .chapside button{width:22px;font-size:26px;border-radius:8px}
-body.pg2 .chapside .cs-prev{left:calc(max(0px,(100vw - 1320px) / 2) + 3px)}
-body.pg2 .chapside .cs-next{right:calc(max(0px,(100vw - 1320px) / 2) + 3px)}
+body.pg2 .chapside .cs-prev{left:max(2px,calc((100vw - var(--pw)) / 2 - 30px))}
+body.pg2 .chapside .cs-next{right:max(2px,calc((100vw - var(--pw)) / 2 - 30px))}
 </style>
 </head>
 <body>
