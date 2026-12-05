@@ -1212,7 +1212,10 @@ body.pg2 .pgv{left:calc((100vw - var(--pw)) / 2);right:calc((100vw - var(--pw)) 
 @media (min-width:1101px){body.pg.pg2:not(.searching){background:color-mix(in srgb,var(--bg) 90%,#000)}body.pg2 .pgv{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 body.pg2 .pgv>.reader,body.pg2 .pgv>.reader.poetry{--pgm:clamp(18px,3vw,40px);width:100%;column-width:auto;column-count:2;column-gap:calc(2 * var(--pgm));padding:18px var(--pgm) 0;line-height:1.6;orphans:1;widows:1}
 body.pg2 .pgv::after{content:"";position:absolute;left:50%;top:calc(var(--coltop,18px) + 2px);height:calc(var(--colh,0px) - 4px);width:0;border-left:1px solid var(--line);pointer-events:none;opacity:.8}
-body.pg2 .reader .chhead{min-height:0;margin:0 0 var(--lh,1.6em)}
+body.pg2 .reader .chhead{min-height:0;margin:0;padding:0 0 var(--lh,1.6em);box-sizing:border-box;width:calc(200% + 2 * var(--pgm));position:relative;z-index:1;background:var(--bg)}   /* tên sách nằm GIỮA trang, trải qua cả hai cột như Kinh Thánh in (vạch giữa bị che ở đoạn này); cột bên phải chừa chỗ bằng .pgcs */
+body.pg2 .reader .chhead.nospan{width:auto;background:none}
+body.pg2 .reader .pgcs{float:left;display:block;width:100%;margin:0;padding:0;border:0;pointer-events:none;-webkit-column-break-inside:avoid;break-inside:avoid}
+body.pg2 .pgv::after{z-index:-1}
 body.pg2 .reader .chhead .ch{display:none}
 body.pg2 .reader .hd{margin:var(--lh,1.6em) 0 0;text-align:center}
 body.pg2 .reader .hd .sec,body.pg2 .reader .hd .sec2,body.pg2 .reader .hd .ref1,body.pg2 .reader .hd .secn{margin:0;padding:0;line-height:var(--lh,1.6)}
@@ -1624,7 +1627,7 @@ try { const v = localStorage.getItem('kt.sbx'); document.documentElement.style.s
   addEventListener('pageshow', () => { drop(); [100, 500, 1200].forEach(t => setTimeout(drop, t)); });     // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.03a';   // hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
+const APP_VERSION = '2026.12.06a';   // 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
 const DB_NAME = 'kinhthanh-pwa';
 
 const DEFAULT_FILE = 'kinhthanh-data.json';
@@ -6504,10 +6507,10 @@ function flowSetLive(ch){
   a._live = ch;
 }
 function flowRender(verses){
-  const a = $('#bibleText'), f = a._flow, len = JSON.stringify(verses).length;
-  if (f && f.book === curBook && f.view === S.view && f.ver === verses && f.len === len && a.querySelector('.v[data-ch]')){ flowSetLive(S.chapter); return; }   // cùng cuốn, nội dung không đổi: không dựng lại
+  const a = $('#bibleText'), f = a._flow, len = JSON.stringify(curBook.chapters).length;   // 2026.12.05: so sánh cả CUỐN (trước đây chỉ so chương đang đọc → mỗi lần sang chương mới là dựng lại cả cuốn: xoá phần dàn cột, chữ nhảy sau khi lật)
+  if (f && f.book === curBook && f.view === S.view && f.len === len && a.querySelector('.v[data-ch]')){ flowSetLive(S.chapter); return; }   // cùng cuốn, nội dung không đổi: không dựng lại
   a.innerHTML = flowHTML(curBook, S.chapter, S.view, 'v', 'c');
-  a._flow = { book:curBook, view:S.view, ver:verses, len }; a._live = S.chapter; a._fresh = true;
+  a._flow = { book:curBook, view:S.view, len }; a._live = S.chapter; a._fresh = true;
 }
 function pgSetLive(c){
   if (!(c >= 1) || c === S.chapter || !curBook) return;
@@ -6551,14 +6554,16 @@ function pgRangeLabel(){                                           // như đầ
 }
 function pgViewVars(view, r){ if (view){ view.style.setProperty('--colh', r.colh + 'px'); view.style.setProperty('--coltop', r.top + 'px'); } }
 function pgResetSpread(art){
-  Array.from(art.children).forEach(e => { if (e.dataset && e.dataset.jx){ e.style.marginTop = ''; delete e.dataset.jx; } if (e.classList.contains('chhead')) e.style.height = ''; });
+  art.querySelectorAll('.pgcs').forEach(f => { const q = f.parentNode; f.remove(); if (q) q.normalize(); });
+  Array.from(art.children).forEach(e => { if (e.dataset && e.dataset.jx){ e.style.marginTop = ''; delete e.dataset.jx; } if (e.classList.contains('chhead')){ e.style.height = ''; e.classList.remove('nospan'); } });
   art.style.removeProperty('--lh'); art._rec = null;
   const v = art.parentElement; if (v){ v.style.removeProperty('--colh'); v.style.removeProperty('--coltop'); }
 }
 function pgApplyRec(a, r){                                          // dựng lại kết quả dàn trang đã đo (không phải đo lại)
   const ch = a.children;
   a.style.setProperty('--lh', r.lh);
-  (r.chh || []).forEach(([i, h]) => { if (ch[i]) ch[i].style.height = h; });
+  (r.chh || []).forEach(([i, h]) => { if (ch[i]){ ch[i].style.height = h; if (r.ns) ch[i].classList.add('nospan'); } });
+  if (r.cs) pgSpanPut(a, r.cs);
   (r.jm || []).forEach(([i, m]) => { if (ch[i]){ ch[i].style.marginTop = m; ch[i].dataset.jx = '1'; } });
   pgViewVars(a.parentElement, r); a._rec = r;
 }
@@ -6579,8 +6584,64 @@ function pgFitSpread(art){
   pgNmWrap(art); art._minFollow = 1;                                // 2 cột hẹp: tiêu đề chỉ cần đi kèm ≥ 1 dòng nội dung (nếu đòi 2 dòng, chân cột bị hụt nhiều dòng)
   kids.forEach((e, i) => { if (e.classList.contains('chhead')){ const h = Math.max(1, Math.ceil(e.getBoundingClientRect().height / lh - 0.02)) * lh; e.style.height = px(h); rec.chh.push([i, px(h)]); } });
   pgBrk(art, W / 2, lh);
+  pgSpanFit(art, W, lh, rec);
   pgJustify(art, W, lh, n, TOP, rec);
   art._rec = rec; pgViewVars(view, rec);
+}
+/* Tên sách trải qua cả hai cột: cột phải phải chừa đúng chỗ ở đầu cột. Một phần tử nổi (.pgcs) cao bằng tiêu đề được đặt ngay ở ký tự đầu của cột phải → chữ cột phải bắt đầu thấp hơn đúng bằng tiêu đề, thẳng hàng với cột trái. */
+function pgSpanPos(art, W, back){                                        // vị trí ký tự đầu tiên của cột 2: [số thứ tự khối, số thứ tự đoạn chữ trong khối, vị trí ký tự]
+  const aR = art.getBoundingClientRect(), S2 = W / 2, col = x => Math.floor((x - aR.left + 2) / S2);
+  const rg = document.createRange(), wk = document.createTreeWalker(art, NodeFilter.SHOW_TEXT), seen = new Map();
+  const reach = (n, k) => { rg.setStart(n, 0); rg.setEnd(n, k); return Array.from(rg.getClientRects()).some(r => r.width > .5 && col(r.left) >= 1); };
+  let n, prev = null;
+  while ((n = wk.nextNode())){
+    const par = n.parentElement; if (!par || par.closest('.chhead,.pgcs')) continue;
+    let blk = n; while (blk.parentNode !== art) blk = blk.parentNode;
+    const bi = Array.prototype.indexOf.call(art.children, blk), ti = seen.get(bi) || 0; seen.set(bi, ti + 1);
+    const len = n.nodeValue.length; if (!len || !n.nodeValue.trim()) continue;
+    if (!reach(n, len)){ if (!par.closest('.dc')) prev = [bi, ti, 0]; continue; }
+    if (back) return prev;                                         // thử lần hai: đặt ở đoạn chữ ngay trước chỗ sang cột 2 (khi đầu cột 2 là chữ số chương lớn)
+    let lo = 1, hi = len; while (lo < hi){ const m = (lo + hi) >> 1; if (reach(n, m)) hi = m; else lo = m + 1; }
+    return [bi, ti, lo - 1];
+  }
+  return null;
+}
+function pgSpanPut(art, cs){                                       // đặt phần tử chừa chỗ theo vị trí đã đo ([khối, đoạn chữ, ký tự, chiều cao])
+  const blk = art.children[cs[0]]; if (!blk) return false;
+  const wk = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT); let n, t = 0, hit = null;
+  while ((n = wk.nextNode())){ if (n.parentElement.closest('.pgcs')) continue; if (t++ === cs[1]){ hit = n; break; } }
+  if (!hit) return false;
+  const f = document.createElement('i'); f.className = 'pgcs'; f.setAttribute('aria-hidden', 'true'); f.style.height = cs[3];
+  const dc = hit.parentElement.closest('.dc');                      // chữ số chương lớn (trôi sang trái): đặt phần chừa chỗ TRƯỚC nó, không đặt bên trong
+  if (dc){ const w = dc.closest('.v') || dc; w.parentNode.insertBefore(f, w); return true; }
+  const rg = document.createRange(); rg.setStart(hit, Math.min(cs[2], hit.nodeValue.length)); rg.collapse(true); rg.insertNode(f);
+  return true;
+}
+function pgSpanHit(art, f, r){                                     // có chữ nào chồng lên vùng chừa chỗ không (kiểm tra ~80 đoạn chữ sau nó)
+  const wk = document.createTreeWalker(art, NodeFilter.SHOW_TEXT), rg = document.createRange(); let n, seen = false, c = 0;
+  while ((n = wk.nextNode()) && c < 80){
+    if (!seen){ if (f.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) seen = true; else continue; }
+    if (!n.nodeValue.trim() || n.parentElement.closest('.chhead')) continue; c++;
+    rg.selectNodeContents(n);
+    for (const x of rg.getClientRects()) if (x.width > .5 && x.left < r.right - 1 && x.right > r.left + 1 && x.top < r.bottom - 2 && x.bottom > r.top + 2) return true;
+  }
+  return false;
+}
+function pgSpanFit(art, W, lh, rec){
+  const kids = Array.from(art.children), c = kids.find(e => e.classList.contains('chhead')); if (!c) return;
+  const X = c.style.height, aR = () => art.getBoundingClientRect(), base = () => aR().top + (parseFloat(art.style.paddingTop) || 0);
+  const clear = () => art.querySelectorAll('.pgcs').forEach(f => { const q = f.parentNode; f.remove(); if (q) q.normalize(); });
+  for (let t = 0; t < 3; t++){
+    clear(); const pos = pgSpanPos(art, W, t === 1);
+    if (!pos) return;                                              // chữ chưa sang tới cột 2 (sách rất ngắn): không cần chừa chỗ
+    const cs = [pos[0], pos[1], pos[2], X]; if (!pgSpanPut(art, cs)) break;
+    pgBrk(art, W / 2, lh);
+    const f = art.querySelector('.pgcs'), r = f && f.getBoundingClientRect();
+    if (r && Math.abs(r.top - base()) < 3 && r.left - aR().left > W / 2 - 4 && !pgSpanHit(art, f, r)){ rec.cs = cs; return; }
+  }
+  clear(); c.classList.add('nospan'); rec.ns = 1;                  // không chừa được chỗ → quay về kiểu cũ: tên sách chỉ nằm trong cột trái
+  const h = Math.max(1, Math.ceil((c.style.height = '', c.getBoundingClientRect().height) / lh - 0.02)) * lh;
+  c.style.height = h.toFixed(3) + 'px'; rec.chh.length = 0; rec.chh.push([kids.indexOf(c), c.style.height]); pgBrk(art, W / 2, lh);
 }
 function pgJustify(art, W, lh, n, TOP, rec){
   const kids = Array.from(art.children), aR = art.getBoundingClientRect(), base = aR.top + TOP, colH = n * lh, S2 = W / 2;
@@ -6603,6 +6664,8 @@ function pgJustify(art, W, lh, n, TOP, rec){
     if (hs.length){ const per = Math.min(slack / hs.length, 1.5 * lh); hs.forEach(i => add.set(i, per)); slack -= per * hs.length; }
     const ps = o.starts.filter(i => !isH(i));                          // rồi tới khoảng giữa các đoạn (tối đa 1 dòng mỗi chỗ); phần còn dư (hiếm) để lại ở chân cột, không tạo khoảng trống lớn giữa cột
     if (slack > 0.5 && ps.length){ const per = Math.min(slack / ps.length, lh); ps.forEach(i => add.set(i, (add.get(i) || 0) + per)); }
+    { const all = Array.from(add.keys()), used = Array.from(add.values()).reduce((x, y) => x + y, 0), rest = (colH - o.bottom - 0.1) - used;   // còn dư (cột ít chỗ nới): chia thêm, mỗi chỗ tối đa +2 dòng, để chân hai cột vẫn bằng nhau
+      if (rest > 0.5 && all.length){ const per = Math.min(rest / all.length, 2 * lh); all.forEach(i => add.set(i, add.get(i) + per)); } }
     add.forEach((v, i) => put.push([i, (parseFloat(getComputedStyle(kids[i]).marginTop) || 0) + Math.floor(v * 100) / 100]));
   });
   put.forEach(([i, m]) => { kids[i].style.marginTop = m.toFixed(2) + 'px'; kids[i].dataset.jx = '1'; });
