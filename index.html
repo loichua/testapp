@@ -1214,6 +1214,7 @@ body.pg2 .pgv>.reader,body.pg2 .pgv>.reader.poetry{--pgm:var(--pgi,clamp(18px,3v
 body.pg2 .pgv::after{content:"";position:absolute;left:50%;top:calc(var(--coltop,18px) + 2px);height:calc(var(--colh,0px) - 4px);width:0;border-left:1px solid var(--line);pointer-events:none;opacity:.8}
 body.pg2 .reader .chhead{min-height:0;margin:0;padding:0 0 var(--lh,1.6em);box-sizing:border-box;width:calc(200% + 2 * var(--pgm));position:relative;z-index:1;background:var(--bg)}   /* tên sách nằm GIỮA trang, trải qua cả hai cột như Kinh Thánh in (vạch giữa bị che ở đoạn này); cột bên phải chừa chỗ bằng .pgcs */
 body.pg2 .reader .chhead.nospan{width:auto;background:none}
+body.pg2 .reader .pgcs.pgcb{float:none;clear:both;-webkit-column-break-before:always;break-before:column}   /* khối chiếm chỗ ép sang cột phải; cột trái phần dư được pgJustify bù */
 body.pg2 .reader .pgcs{float:left;display:block;width:100%;margin:0;padding:0;border:0;pointer-events:none;-webkit-column-break-inside:avoid;break-inside:avoid}
 body.pg2 .pgv::after{z-index:-1}
 body.pg2 .reader .chhead .ch{display:none}
@@ -1627,7 +1628,7 @@ try { const v = localStorage.getItem('kt.sbx'); document.documentElement.style.s
   addEventListener('pageshow', () => { drop(); [100, 500, 1200].forEach(t => setTimeout(drop, t)); });     // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.06b';   // 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
+const APP_VERSION = '2026.12.06c';   // 06c = tên sách giữa trang cho cả Thi-thiên/Nhã-ca (khối chiếm chỗ ép sang cột phải), nới chân cột không giới hạn · 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
 const DB_NAME = 'kinhthanh-pwa';
 
 const DEFAULT_FILE = 'kinhthanh-data.json';
@@ -6560,7 +6561,7 @@ function pgRangeLabel(){                                           // như đầ
 }
 function pgViewVars(view, r){ if (view){ view.style.setProperty('--colh', r.colh + 'px'); view.style.setProperty('--coltop', r.top + 'px'); } }
 function pgResetSpread(art){
-  art.querySelectorAll('.pgcs').forEach(f => { const q = f.parentNode; f.remove(); if (q) q.normalize(); });
+  pgSpanClear(art);
   art.querySelectorAll('[data-jx]').forEach(e => { e.style.marginTop = ''; delete e.dataset.jx; });
   Array.from(art.children).forEach(e => { if (e.classList.contains('chhead')){ e.style.height = ''; e.classList.remove('nospan'); } });
   art.style.removeProperty('--lh'); art._rec = null;
@@ -6597,20 +6598,24 @@ function pgFitSpread(art){
   art._rec = rec; pgViewVars(view, rec);
 }
 /* Tên sách trải qua cả hai cột: cột phải phải chừa đúng chỗ ở đầu cột. Một phần tử nổi (.pgcs) cao bằng tiêu đề được đặt ngay ở ký tự đầu của cột phải → chữ cột phải bắt đầu thấp hơn đúng bằng tiêu đề, thẳng hàng với cột trái. */
+function pgSpanClear(art){                                         // gỡ phần chừa chỗ (và trả chữ số chương lớn về đầu câu nếu đã dời)
+  art.querySelectorAll('.pgcs').forEach(f => { const q = f.parentNode, dc = f.dataset.dc && f.nextElementSibling; if (dc && dc.classList.contains('dc')) q.insertBefore(dc, q.firstChild); f.remove(); if (q) q.normalize(); });
+}
 function pgSpanPos(art, W, back){                                        // vị trí ký tự đầu tiên của cột 2: [số thứ tự khối, số thứ tự đoạn chữ trong khối, vị trí ký tự]
   const aR = art.getBoundingClientRect(), S2 = W / 2, col = x => Math.floor((x - aR.left + 2) / S2);
   const rg = document.createRange(), wk = document.createTreeWalker(art, NodeFilter.SHOW_TEXT), seen = new Map();
   const reach = (n, k) => { rg.setStart(n, 0); rg.setEnd(n, k); return Array.from(rg.getClientRects()).some(r => r.width > .5 && col(r.left) >= 1); };
   let n, prev = null;
   while ((n = wk.nextNode())){
-    const par = n.parentElement; if (!par || par.closest('.chhead,.pgcs')) continue;
+    const par = n.parentElement; if (!par || par.closest('.chhead,.pgcs,.dc')) continue;
     let blk = n; while (blk.parentNode !== art) blk = blk.parentNode;
     const bi = Array.prototype.indexOf.call(art.children, blk), ti = seen.get(bi) || 0; seen.set(bi, ti + 1);
     const len = n.nodeValue.length; if (!len || !n.nodeValue.trim()) continue;
-    if (!reach(n, len)){ if (!par.closest('.dc')) prev = [bi, ti, 0]; continue; }
+    if (!reach(n, len)){ prev = [bi, ti, 0, 0]; continue; }
     if (back) return prev;                                         // thử lần hai: đặt ở đoạn chữ ngay trước chỗ sang cột 2 (khi đầu cột 2 là chữ số chương lớn)
     let lo = 1, hi = len; while (lo < hi){ const m = (lo + hi) >> 1; if (reach(n, m)) hi = m; else lo = m + 1; }
-    return [bi, ti, lo - 1];
+    const v = par.closest('.v'), dc = v && Array.from(v.children).find(x => x.classList.contains('dc'));   // chữ số chương lớn của câu này đã trôi sang cột 2 cùng dòng đầu?
+    return [bi, ti, lo - 1, dc && col(dc.getBoundingClientRect().left) >= 1 ? 1 : 0];
   }
   return null;
 }
@@ -6619,9 +6624,20 @@ function pgSpanPut(art, cs){                                       // đặt ph�
   const wk = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT); let n, t = 0, hit = null;
   while ((n = wk.nextNode())){ if (n.parentElement.closest('.pgcs')) continue; if (t++ === cs[1]){ hit = n; break; } }
   if (!hit) return false;
+  const v0 = hit.parentElement.closest('.v'), hd0 = blk.previousElementSibling && blk.previousElementSibling.matches('.hd');
+  if ((cs[1] === 0 && cs[2] === 0) || (hd0 && v0 && v0 === blk.querySelector('.v'))){                            // cột 2 mở đầu bằng một khối (chữ số chương lớn / đầu đoạn): dùng KHỐI chiếm chỗ đặt trước khối đó (và trước các tiêu đề đi liền nó) thay vì phần tử nổi
+    let top = blk; while (top.previousElementSibling && top.previousElementSibling.matches('.hd')) top = top.previousElementSibling;
+    const d = document.createElement('div'); d.className = 'pgcs pgcb'; d.setAttribute('aria-hidden', 'true'); d.style.height = cs[3]; art.insertBefore(d, top); return true;
+  }
+  const pl = hit.parentElement.closest('.pl');
+  if (pl){                                                            // dòng thơ mở đầu cột 2 (chỉ có số câu đứng trước): khối chiếm chỗ đặt ngay trước dòng đó
+    const r0 = document.createRange(); r0.setStart(pl, 0); r0.setEnd(hit, Math.min(cs[2], hit.nodeValue.length));
+    const fr = r0.cloneContents(); fr.querySelectorAll('sup,.vn,.dc').forEach(x => x.remove());
+    if (!fr.textContent.trim()){ const d = document.createElement('div'); d.className = 'pgcs pgcb'; d.setAttribute('aria-hidden', 'true'); d.style.height = cs[3]; pl.parentNode.insertBefore(d, pl); return true; }
+  }
   const f = document.createElement('i'); f.className = 'pgcs'; f.setAttribute('aria-hidden', 'true'); f.style.height = cs[3];
-  const dc = hit.parentElement.closest('.dc');                      // chữ số chương lớn (trôi sang trái): đặt phần chừa chỗ TRƯỚC nó, không đặt bên trong
-  if (dc){ const w = dc.closest('.v') || dc; w.parentNode.insertBefore(f, w); return true; }
+  const sv = hit.parentElement.closest('sup.vn');                      // đang ở trong số câu (chữ nhỏ trên): đặt phần tử nổi TRƯỚC số câu, không đặt bên trong
+  if (sv){ sv.parentNode.insertBefore(f, sv); return true; }
   const rg = document.createRange(); rg.setStart(hit, Math.min(cs[2], hit.nodeValue.length)); rg.collapse(true); rg.insertNode(f);
   return true;
 }
@@ -6638,11 +6654,11 @@ function pgSpanHit(art, f, r){                                     // có chữ 
 function pgSpanFit(art, W, lh, rec){
   const kids = Array.from(art.children), c = kids.find(e => e.classList.contains('chhead')); if (!c) return;
   const X = c.style.height, aR = () => art.getBoundingClientRect(), base = () => aR().top + (parseFloat(art.style.paddingTop) || 0);
-  const clear = () => art.querySelectorAll('.pgcs').forEach(f => { const q = f.parentNode; f.remove(); if (q) q.normalize(); });
+  const clear = () => pgSpanClear(art);
   for (let t = 0; t < 3; t++){
     clear(); const pos = pgSpanPos(art, W, t === 1);
     if (!pos) return;                                              // chữ chưa sang tới cột 2 (sách rất ngắn): không cần chừa chỗ
-    const cs = [pos[0], pos[1], pos[2], X]; if (!pgSpanPut(art, cs)) break;
+    const cs = [pos[0], pos[1], pos[2], X, pos[3]]; if (!pgSpanPut(art, cs)) break;
     pgBrk(art, W / 2, lh);
     const f = art.querySelector('.pgcs'), r = f && f.getBoundingClientRect();
     if (r && Math.abs(r.top - base()) < 3 && r.left - aR().left > W / 2 - 4 && !pgSpanHit(art, f, r)){ rec.cs = cs; return; }
@@ -6682,8 +6698,8 @@ function pgJustify(art, W, lh, n, TOP, rec){
     if (slack > 0.5 && ps.length){ const per = Math.min(slack / ps.length, lh); ps.forEach(x => add.set(x, (add.get(x) || 0) + per)); slack -= per * ps.length; }
     const vs = of('v');                                             // rồi tới đầu các câu thơ (tối đa 1 dòng mỗi chỗ)
     if (slack > 0.5 && vs.length){ const per = Math.min(slack / vs.length, lh); vs.forEach(x => add.set(x, (add.get(x) || 0) + per)); }
-    const all = Array.from(add.keys()), rest = slack0 - Array.from(add.values()).reduce((x, y) => x + y, 0);   // còn dư (cột ít chỗ nới): chia thêm, mỗi chỗ tối đa +2 dòng, để chân hai cột vẫn bằng nhau
-    if (rest > 0.5 && all.length){ const per = Math.min(rest / all.length, 2 * lh); all.forEach(x => add.set(x, add.get(x) + per)); }
+    const all = Array.from(add.keys()), rest = slack0 - Array.from(add.values()).reduce((x, y) => x + y, 0);   // còn dư (cột ít chỗ nới): chia thêm hết phần dư, để chân hai cột vẫn bằng nhau
+    if (rest > 0.5 && all.length){ const per = rest / all.length; all.forEach(x => add.set(x, add.get(x) + per)); }
     add.forEach((v, x) => put.push([cand[x], (parseFloat(getComputedStyle(cand[x].el).marginTop) || 0) + Math.floor(v * 100) / 100]));
   });
   put.forEach(([d, m]) => { d.el.style.marginTop = m.toFixed(2) + 'px'; d.el.dataset.jx = '1'; });
