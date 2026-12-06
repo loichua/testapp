@@ -6699,14 +6699,16 @@ function pgJustify(art, W, lh, n, TOP, rec){
   kids.forEach((b, i) => {
     pgTextRects(b).forEach(rc => { const c = col(rc.left); tb.set(c, Math.max(tb.has(c) ? tb.get(c) : -1e9, rc.bottom - base)); });
     let k = 0;
+    const afterHd = !!(b.previousElementSibling && b.previousElementSibling.matches('.hd,.chhead'));   // khối đứng ngay sau tiêu đề: không chèn khoảng trống giữa tiêu đề và chữ của nó (tiêu đề phải dính liền nội dung)
     for (const rc of b.getClientRects()){
       if (rc.height < .5) continue;
       const o = colOf(col(rc.left));
       o.bottom = Math.max(o.bottom, rc.bottom - base);
-      if (k++ === 0 && rc.top - base > 1){ o.starts.push(cand.length); cand.push({ el:b, i, j:-1, k:isH(b) ? 'h' : 'p' }); }   // khối bắt đầu giữa cột (không phải đầu cột)
+      if (k++ === 0 && rc.top - base > 1 && !afterHd){ o.starts.push(cand.length); cand.push({ el:b, i, j:-1, k:isH(b) ? 'h' : 'p' }); }   // khối bắt đầu giữa cột (không phải đầu cột)
     }
     if (b.classList.contains('poem')) b.querySelectorAll('.pl').forEach((pl, j) => {                    // thơ: cả đoạn thơ là một khối dài → thêm các đầu câu làm chỗ nới
       const pv = pl.previousElementSibling; if (pv && !pv.matches('.dc,.pgcs')) return;
+      if (afterHd && j === 0) return;                                   // dòng thơ đầu ngay dưới tiêu đề: giữ sát tiêu đề
       const rc = pl.getClientRects()[0]; if (!rc || rc.top - base <= 1) return;
       colOf(col(rc.left)).starts.push(cand.length); cand.push({ el:pl, i, j, k:'v' });
     });
