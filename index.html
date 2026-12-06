@@ -646,6 +646,9 @@ details.adv>div>.srow{border-top:1px solid var(--line)}
 .bkrow[disabled]{opacity:.38;cursor:default}
 .bkrow[disabled]:hover,.bkrow[disabled]:active{background:transparent}
 .bkrow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.bkrow{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bkrow.hit{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.bkrow.hit::after{content:'Mở ›';flex:none;align-self:center;margin-left:auto;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--card);font-size:13px;font-weight:700;letter-spacing:.02em}
 /* Ô tìm sách (2026.12.03a) */
 .bkpick [hidden]{display:none!important}
 .bkpick .bksheet{min-height:0}   /* chiều cao cố định đặt 1 lần khi mở (--bkh), không co theo bàn phím */
@@ -1630,7 +1633,7 @@ try { const v = localStorage.getItem('kt.sbx'); document.documentElement.style.s
   addEventListener('pageshow', () => { drop(); [100, 500, 1200].forEach(t => setTimeout(drop, t)); });     // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.06e';   // 06e = mục lục sách: khung cố định chiều cao (không co khi bật bàn phím), ô tìm sách chuyển xuống mép dưới · // 06d = Cài đặt hiện thêm dòng chẩn đoán bàn phím số (iPhone / Màn hình chính / vị trí menu) ·   // 06c = tên sách giữa trang cho cả Thi-thiên/Nhã-ca (khối chiếm chỗ ép sang cột phải), nới chân cột không giới hạn · 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
+const APP_VERSION = '2026.12.06f';   // 06f = mục lục sách: tìm xong chạm tên sách vào thẳng sách ngay lần chạm đầu (không phải hạ bàn phím rồi chạm lại), kết quả đầu tô sẵn kèm nút “Mở ›”, ↑↓ + Enter chọn kết quả trên máy tính · // 06e = mục lục sách: khung cố định chiều cao (không co khi bật bàn phím), ô tìm sách chuyển xuống mép dưới · // 06d = Cài đặt hiện thêm dòng chẩn đoán bàn phím số (iPhone / Màn hình chính / vị trí menu) ·   // 06c = tên sách giữa trang cho cả Thi-thiên/Nhã-ca (khối chiếm chỗ ép sang cột phải), nới chân cột không giới hạn · 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
 const DB_NAME = 'kinhthanh-pwa';
 
 const DEFAULT_FILE = 'kinhthanh-data.json';
@@ -2033,14 +2036,36 @@ function openBookPick(){
   const el = document.createElement('div');
   el.className = 'overlay bkpick'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'KINH-THÁNH');
   el.innerHTML = `<div class="sheet bksheet" tabindex="-1"><div class="bkhead"><span class="bksp"></span><h2>KINH-THÁNH</h2><button type="button" class="bkx" aria-label="Đóng">✕</button></div><div class="bkbody">${h}<div class="bkempty" hidden></div></div><div class="bksearch"><svg class="bkqi" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><input type="search" class="bkq" placeholder="Tìm sách…" aria-label="Tìm sách" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"><button type="button" class="bkqc" aria-label="Xoá chữ đang tìm" hidden>✕</button></div><div class="bklive" role="status" aria-live="polite"></div></div>`;
-  el.addEventListener('click', async e => {
-    if (e.target === el || e.target.closest('.bkx')) return closeBookPick();
-    const b = e.target.closest('.bkrow[data-bk]'); if (!b) return;
+  /* Mở sách: dùng chung cho chạm / chuột / Enter. Một lần chạm là vào thẳng sách, kể cả khi bàn phím đang bật (2026.12.06f) */
+  let picking = false;
+  const pick = async b => {
+    if (picking || !b || !b.dataset.bk) return; picking = true;
     const name = b.dataset.bk; closeBookPick();
     try { const ae = document.activeElement; if (ae && ae.blur && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) ae.blur(); } catch (_) {}
-    await openBook(name, 1);
-    if (typeof setSearch === 'function'){ try { setSearch(false); } catch (_) {} }
+    try { await openBook(name, 1); if (typeof setSearch === 'function') setSearch(false); } catch (_) {}
+  };
+  el.addEventListener('click', e => {
+    if (e.target === el || e.target.closest('.bkx')) return closeBookPick();
+    const b = e.target.closest('.bkrow[data-bk]'); if (b) pick(b);
   });
+  /* Cảm ứng: mở ngay lúc nhấc ngón (touchend) thay vì chờ "click". Trước đây chạm vào danh sách làm bàn phím hạ xuống → khung dịch chỗ → cú chạm trượt khỏi tên sách, phải chạm lần nữa */
+  let tp = null;
+  el.addEventListener('touchstart', e => {
+    const t = e.touches[0]; tp = e.touches.length === 1 && t ? { x:t.clientX, y:t.clientY, row:e.target.closest && e.target.closest('.bkrow[data-bk]'), moved:false } : null;
+  }, { passive:true });
+  el.addEventListener('touchmove', e => {
+    if (!tp || tp.moved) return;
+    const t = e.touches[0]; if (!t || Math.abs(t.clientX - tp.x) + Math.abs(t.clientY - tp.y) < 9) return;
+    tp.moved = true;                                                       // đang cuộn danh sách → mới hạ bàn phím xuống
+    try { const q = el.querySelector('.bkq'); if (document.activeElement === q) q.blur(); } catch (_) {}
+  }, { passive:true });
+  el.addEventListener('touchend', e => {
+    const t0 = tp; tp = null;
+    if (!t0 || t0.moved || !t0.row || t0.row.disabled) return;
+    e.preventDefault();                                                    // chặn "click" bồi phía sau
+    pick(t0.row);
+  });
+  el.addEventListener('touchcancel', () => { tp = null; }, { passive:true });
   /* Ô tìm sách: lọc ngay khi gõ, ẩn nhóm/tiêu đề không còn sách nào, Enter = mở sách đầu tiên trong kết quả */
   try {
     const qi = el.querySelector('.bkq'), qc = el.querySelector('.bkqc'), body = el.querySelector('.bkbody'), none = el.querySelector('.bkempty'), live = el.querySelector('.bklive');
@@ -2063,14 +2088,21 @@ function openBookPick(){
       none.hidden = n > 0 || !q;
       if (!none.hidden) none.innerHTML = 'Không tìm thấy sách nào khớp “<b>' + esc(qi.value.trim()) + '</b>”.<br>Thử gõ ít chữ hơn hoặc gõ không dấu.';
       live.textContent = q ? (n ? n + ' sách phù hợp' : 'Không có sách phù hợp') : '';
-      qi._first = first; body.scrollTop = 0;
+      vis = q ? items.filter((it, k) => tiers[k] === best && !it.r.disabled).map(it => it.r) : []; act = 0;
+      mark(); qi._first = vis[0] || null; body.scrollTop = 0;
     };
+    /* Kết quả đang chọn (Enter / nút "Đi" sẽ mở) được tô sẵn; ↑ ↓ trên máy tính đổi kết quả */
+    let vis = [], act = 0;
+    const mark = () => { items.forEach(it => it.r.classList.remove('hit')); if (vis[act]) vis[act].classList.add('hit'); };
     qi.addEventListener('input', apply);
     qi.addEventListener('keydown', e => {
-      if (e.key === 'Enter'){ e.preventDefault(); if (qi._first){ try { qi.blur(); } catch (_) {} qi._first.click(); } }
+      if (e.key === 'Enter'){ e.preventDefault(); const r = vis[act]; if (r){ try { qi.blur(); } catch (_) {} pick(r); } }
+      else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && vis.length){
+        e.preventDefault(); act = (act + (e.key === 'ArrowDown' ? 1 : vis.length - 1)) % vis.length; mark();
+        try { vis[act].scrollIntoView({ block:'nearest' }); } catch (_) {}
+      }
     });
     qc.addEventListener('click', () => { qi.value = ''; apply(); try { qi.focus(); } catch (_) {} });
-    body.addEventListener('touchstart', () => { if (document.activeElement === qi){ try { qi.blur(); } catch (_) {} } }, { passive:true });   // cuộn danh sách thì hạ bàn phím xuống
     if (matchMedia('(pointer:fine)').matches) setTimeout(() => { try { qi.focus({ preventScroll:true }); } catch (_) {} }, 60);   // máy tính: gõ được ngay; điện thoại: không tự bật bàn phím
   } catch (_) {}
   document.body.appendChild(el); bkPickEl = el;
