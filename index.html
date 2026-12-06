@@ -5990,7 +5990,29 @@ async function dropDemoBook(){
 /* ============ CHẾ ĐỘ GIẤY: CHIA TRANG + LẬT TRANG NHƯ TỜ GIẤY ============ */
 const pg = { page:0, pages:1, toEnd:false, key:'', busy:false };
 const pgOn = () => document.body.classList.contains('pg') && !document.body.classList.contains('searching');
-const pgW = () => $('#pgView').clientWidth || innerWidth;
+/* Bề rộng MỘT TRANG = khoảng cách THẬT giữa hai trang liên tiếp trong dòng cột, không phải clientWidth.
+   Khi màn hình có tỉ lệ hiển thị lẻ (Windows 110–150 %, zoom trình duyệt) trình duyệt làm tròn bề rộng cột theo điểm ảnh vật lý, nên bước nhảy thật lệch clientWidth vài phần trăm px;
+   nhân với số trang (lật nhanh vài chục trang) sẽ thành hàng chục px → cột trái trôi dần sát vạch giữa. Đo trực tiếp bằng một khối thử cùng CSS (K trang liền nhau, chia K) rồi dùng số đo đó cho MỌI phép tính trang. */
+const pgPitchC = { key:'', v:0 };
+function pgMeasure(n, art){                                         // n = số cột mỗi trang (2 cột: 2, 1 cột: 1)
+  const K = 40, host = document.createElement('div'), a = document.createElement('article');
+  host.className = 'pgv'; host.style.cssText = 'visibility:hidden;pointer-events:none';
+  a.className = art ? art.className : 'reader';
+  let h = ''; for (let i = 0; i <= n * K; i++) h += '<i style="display:block;height:1px;break-after:column;-webkit-column-break-after:always"></i>';
+  a.innerHTML = h; host.appendChild(a); document.body.appendChild(host);
+  try { const c = a.children; return (c[n * K].getBoundingClientRect().left - c[0].getBoundingClientRect().left) / K; }
+  finally { host.remove(); }
+}
+function pgPitch(w){
+  const cl = document.body.classList; if (!cl.contains('pg') || !(w > 0)) return w;
+  const art = $('#bibleText'), n = cl.contains('pg2') ? 2 : 1;
+  const key = [w, n, window.devicePixelRatio || 1, innerWidth, innerHeight, art ? art.className : ''].join('|');
+  if (pgPitchC.key === key) return pgPitchC.v;
+  let v = w;
+  try { const m = pgMeasure(n, art); if (m > w * 0.8 && m < w * 1.2 && Math.abs(m - w) >= 0.02) v = m; } catch(e){}   // đo hỏng/phi lý → dùng clientWidth như cũ
+  pgPitchC.key = key; pgPitchC.v = v; return v;
+}
+const pgW = cw => pgPitch(cw || $('#pgView').clientWidth || innerWidth);
 const pgReduce = matchMedia('(prefers-reduced-motion: reduce)');
 const pgPagesOf = (art, W) => {                                    // số trang của một khối chữ đã dàn cột
   // Đo theo CỘT BẮT ĐẦU của phần chữ cuối cùng (không dùng khung bao Range: trên Safari/iPhone khung này
@@ -6097,7 +6119,8 @@ function pgFitArt(art){
   if (document.body.classList.contains('pg2')) return pgFitSpread(art);
   poemLayout(art);
   const view = art.parentElement; if (!view) return;
-  const H = view.clientHeight, W = view.clientWidth; if (!H || !W) return;
+  const H = view.clientHeight, cw = view.clientWidth; if (!H || !cw) return;
+  const W = pgW(cw);
   const st = art.style; st.lineHeight = st.height = st.paddingTop = st.paddingBottom = '';
   const cs = getComputedStyle(art), fs = parseFloat(cs.fontSize) || 18;
   let lh = parseFloat(cs.lineHeight); if (!(lh > 0)) lh = fs * 1.8;
@@ -6126,7 +6149,7 @@ function pgFitArt(art){
   }
   pad = put(lh, n); pgBrk(art, W, lh);                              // không gom được → giữ như cũ
 };
-const pgSetX = (art, page, W) => { art.style.transform = 'translateX(' + (-page * W) + 'px)'; };
+const pgSetX = (art, page, W) => { const d = window.devicePixelRatio || 1; art.style.transform = 'translateX(' + (Math.round(-page * W * d) / d) + 'px)'; };   // làm tròn tới điểm ảnh vật lý: chữ nét, sai số không cộng dồn
 function pgCount(){ return pgNoChrome(pgCountIn); }
 function pgCountIn(){
   const a = $('#bibleText'), f = pg.fit;
@@ -6580,7 +6603,8 @@ function pgApplyRec(a, r){                                          // dựng l�
 function pgFitSpread(art){
   poemLayout(art);
   const view = art.parentElement; if (!view) return;
-  const H = view.clientHeight, W = view.clientWidth; if (!H || !W) return;
+  const H = view.clientHeight, cw = view.clientWidth; if (!H || !cw) return;
+  const W = pgW(cw);
   pgResetSpread(art);
   const st = art.style; st.lineHeight = st.height = st.paddingTop = st.paddingBottom = '';
   const kids = Array.from(art.children), px = v => v.toFixed(3) + 'px';
