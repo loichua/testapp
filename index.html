@@ -633,7 +633,8 @@ details.adv>div>.srow{border-top:1px solid var(--line)}
   .overlay.bkpick{padding-bottom:0!important}
   .bkpick .bksheet{width:100%;max-width:none;max-height:none!important;height:var(--bkh,100dvh);border-radius:0;box-shadow:none}
   .bkpick .bkhead{padding-top:calc(14px + env(safe-area-inset-top))}
-  .bkpick .bksearch{position:relative;z-index:2;top:calc(-1 * var(--bkkb,0px))}   /* top (không dùng transform) để ô nhập thật đặt cố định ở đầu màn hình không bị kéo xuống theo */
+  .bkpick .bksearch{position:relative;z-index:2;transform:translate3d(0,calc(-1 * var(--bkkb,0px)),0);will-change:transform}   /* ô nhập thật được chuyển ra ngoài .bksearch (xem JS) nên dùng transform cho mượt */
+  .overlay.bkpick{backdrop-filter:none;-webkit-backdrop-filter:none}   /* làm mờ nền tốn sức khi bàn phím đang trượt lên */
   .bkpick .bkbody{padding-bottom:calc(16px + var(--bkkb,0px))}
 }
 .bkhead{flex:none;display:flex;align-items:center;gap:10px;padding:14px 10px 12px 20px;background:linear-gradient(180deg,var(--accent-soft),var(--card));border-bottom:1px solid var(--line)}
@@ -664,6 +665,7 @@ details.adv>div>.srow{border-top:1px solid var(--line)}
 .bkpick.kb .bksearch{padding-bottom:10px}
 .bksearch .bkq{display:block;width:100%;box-sizing:border-box;height:46px;margin:0;padding:0 44px 0 42px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);font:inherit;font-size:17px;line-height:1.2;box-shadow:none;-webkit-appearance:none;appearance:none;outline:none}
 .bksearch .bkq::placeholder{color:var(--muted);opacity:.85}
+.bksearch .bkq:focus::placeholder{color:transparent}   /* con trỏ vào ô thì chữ gợi ý biến mất */
 .bksearch .bkq:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .bksearch .bkq::-webkit-search-cancel-button,.bksearch .bkq::-webkit-search-decoration{-webkit-appearance:none;display:none}
 .bksearch .bkqi{position:absolute;left:30px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--muted);pointer-events:none}
@@ -679,6 +681,7 @@ details.adv>div>.srow{border-top:1px solid var(--line)}
   .bkpick.bkfk .bksearch .bkfk{display:flex;align-items:center;box-sizing:border-box;height:46px;padding:0 44px 0 42px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);font-size:17px;line-height:1;overflow:hidden;white-space:nowrap;cursor:text}
   .bkpick.bkfk .bksearch.foc .bkfk{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
   .bkpick.bkfk .bkfk .bkft:empty::before{content:attr(data-ph);color:var(--muted);opacity:.85}
+  .bkpick.bkfk .bksearch.foc .bkft:empty::before{content:none}
   .bkpick.bkfk .bksearch.foc .bkfk::after{content:'';flex:none;width:2px;height:22px;margin-left:1px;background:var(--accent);animation:bkblink 1s steps(1) infinite}
   .bkpick.bkfk .bksearch.foc .bkft:empty+i{display:none}
 }
@@ -1651,7 +1654,7 @@ try { const v = localStorage.getItem('kt.sbx'); document.documentElement.style.s
   addEventListener('pageshow', () => { drop(); [100, 500, 1200].forEach(t => setTimeout(drop, t)); });     // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.06n';   // 06n = mục lục sách trên điện thoại: ô nhập thật đặt cố định ở đỉnh màn hình (vô hình), thanh tìm ở chân trang chỉ phản chiếu chữ → bàn phím bung ra không còn đẩy/nhảy trang · // 06m = mục lục sách trên điện thoại: khung đứng yên kín màn hình, bàn phím phủ lên danh sách, ô tìm nổi ngay trên bàn phím, không nhảy/co khung · // 06i = mục lục sách: bỏ nhãn "Mở ›" ở kết quả tìm (vẫn tô sáng dòng sẽ mở) · // 06h = Cài đặt › Cập nhật: dòng phiên bản chỉ còn "Phiên bản + số" (bỏ dòng chẩn đoán iPhone/iPad · menu · bàn phím số) · // 06g = trang giấy 2 cột: cột còn ngắn được giãn nhẹ dòng để chân hai cột bằng nhau (mọi cỡ chữ) · // 06f = mục lục sách: tìm xong chạm tên sách vào thẳng sách ngay lần chạm đầu (không phải hạ bàn phím rồi chạm lại), kết quả đầu tô sẵn kèm nút “Mở ›”, ↑↓ + Enter chọn kết quả trên máy tính · // 06e = mục lục sách: khung cố định chiều cao (không co khi bật bàn phím), ô tìm sách chuyển xuống mép dưới · // 06d = Cài đặt hiện thêm dòng chẩn đoán bàn phím số (iPhone / Màn hình chính / vị trí menu) ·   // 06c = tên sách giữa trang cho cả Thi-thiên/Nhã-ca (khối chiếm chỗ ép sang cột phải), nới chân cột không giới hạn · 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
+const APP_VERSION = '2026.12.06o';   // 06o = mục lục sách: chữ gợi ý "Tìm sách…" biến mất khi con trỏ vào ô; bàn phím bung mượt hơn (transform, bỏ làm mờ nền, gộp sự kiện) · // 06n = mục lục sách trên điện thoại: ô nhập thật đặt cố định ở đỉnh màn hình (vô hình), thanh tìm ở chân trang chỉ phản chiếu chữ → bàn phím bung ra không còn đẩy/nhảy trang · // 06m = mục lục sách trên điện thoại: khung đứng yên kín màn hình, bàn phím phủ lên danh sách, ô tìm nổi ngay trên bàn phím, không nhảy/co khung · // 06i = mục lục sách: bỏ nhãn "Mở ›" ở kết quả tìm (vẫn tô sáng dòng sẽ mở) · // 06h = Cài đặt › Cập nhật: dòng phiên bản chỉ còn "Phiên bản + số" (bỏ dòng chẩn đoán iPhone/iPad · menu · bàn phím số) · // 06g = trang giấy 2 cột: cột còn ngắn được giãn nhẹ dòng để chân hai cột bằng nhau (mọi cỡ chữ) · // 06f = mục lục sách: tìm xong chạm tên sách vào thẳng sách ngay lần chạm đầu (không phải hạ bàn phím rồi chạm lại), kết quả đầu tô sẵn kèm nút “Mở ›”, ↑↓ + Enter chọn kết quả trên máy tính · // 06e = mục lục sách: khung cố định chiều cao (không co khi bật bàn phím), ô tìm sách chuyển xuống mép dưới · // 06d = Cài đặt hiện thêm dòng chẩn đoán bàn phím số (iPhone / Màn hình chính / vị trí menu) ·   // 06c = tên sách giữa trang cho cả Thi-thiên/Nhã-ca (khối chiếm chỗ ép sang cột phải), nới chân cột không giới hạn · 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
 const DB_NAME = 'kinhthanh-pwa';
 
 const DEFAULT_FILE = 'kinhthanh-data.json';
@@ -2116,7 +2119,7 @@ function openBookPick(){
     qi.addEventListener('input', apply);
     qi.addEventListener('focus', () => sb.classList.add('foc')); qi.addEventListener('blur', () => sb.classList.remove('foc'));
     if (matchMedia('(max-width:639px) and (pointer:coarse)').matches){   // điện thoại: chạm thanh tìm ở chân trang → gõ vào ô thật ở đỉnh màn hình (không cuộn trang)
-      el.classList.add('bkfk');
+      el.classList.add('bkfk'); el.querySelector('.bksheet').appendChild(qi);   // ô nhập thật ra khỏi .bksearch (đang transform) để cố định ở đỉnh màn hình
       sb.addEventListener('click', e => { if (e.target.closest('.bkqc')) return; try { qi.focus({ preventScroll:true }); } catch (_) {} });
     }
     qi.addEventListener('keydown', e => {
@@ -2139,12 +2142,12 @@ function openBookPick(){
       const fit = () => {
         const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
         if (big){ el.style.setProperty('--bkkb', kb + 'px'); el.classList.toggle('kb', kb > 80); sh0.style.maxHeight = kb > 80 ? Math.round(vv.height - 8) + 'px' : ''; return; }
-        /* điện thoại: iOS có thể cuộn vùng nhìn thấy lên khi bàn phím bung → khung bám theo (top = offsetTop) để đứng yên trước mắt; chiều cao khung giữ nguyên */
-        const cover = Math.max(0, Math.round(window.innerHeight - vv.height));   // phần bàn phím phủ lên
-        el.style.top = Math.round(vv.offsetTop) + 'px'; el.style.bottom = 'auto'; el.style.height = H0 + 'px';
-        el.style.setProperty('--bkkb', (cover > 80 ? cover : 0) + 'px'); el.classList.toggle('kb', cover > 80);
+        /* điện thoại: khung đứng yên; chỉ cập nhật độ cao bàn phím (khi đổi) để ô tìm nổi trên bàn phím */
+        const cover = Math.max(0, Math.round(window.innerHeight - vv.height)), v = cover > 80 ? cover : 0;
+        if (el._bkv !== v){ el._bkv = v; el.style.setProperty('--bkkb', v + 'px'); el.classList.toggle('kb', v > 0); }
       };
-      vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); el._bkfit = fit; fit();
+      let raf = 0; const fitR = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; fit(); }); };   // gộp các sự kiện dồn dập khi bàn phím trượt
+      vv.addEventListener('resize', fitR); vv.addEventListener('scroll', fitR); el._bkfit = fitR; fit();
     }
   } catch (_) {}
   document.addEventListener('keydown', bkPickKey, true);
