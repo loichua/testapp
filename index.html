@@ -1241,6 +1241,7 @@ body.pg2 .pgv::after{content:"";position:absolute;left:50%;top:calc(var(--coltop
 body.pg2 .reader .chhead{min-height:0;margin:0;padding:0 0 var(--lh,1.6em);box-sizing:border-box;width:calc(200% + 2 * var(--pgm));position:relative;z-index:1;background:var(--bg)}   /* tên sách nằm GIỮA trang, trải qua cả hai cột như Kinh Thánh in (vạch giữa bị che ở đoạn này); cột bên phải chừa chỗ bằng .pgcs */
 body.pg2 .reader .chhead.nospan{width:auto;background:none}
 body.pg2 .reader .pgcs.pgcb{float:none;clear:both;-webkit-column-break-before:always;break-before:column}   /* khối chiếm chỗ ép sang cột phải; cột trái phần dư được pgJustify bù */
+body.pg2 .reader .pgbal{display:block;height:0;margin:0;padding:0;border:0;pointer-events:none;break-before:column;-webkit-column-break-before:always}   /* ngắt cột ép buộc: chia đều hai cột trang cuối (pgBalance) */
 body.pg2 .reader .pgcs{float:left;display:block;width:100%;margin:0;padding:0;border:0;pointer-events:none;-webkit-column-break-inside:avoid;break-inside:avoid}
 body.pg2 .pgv::after{z-index:-1}
 body.pg2 .reader .chhead .ch{display:none}
@@ -1654,7 +1655,7 @@ try { const v = localStorage.getItem('kt.sbx'); document.documentElement.style.s
   addEventListener('pageshow', () => { drop(); [100, 500, 1200].forEach(t => setTimeout(drop, t)); });     // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.06t';   // 06t = khôi phục sửa lỗi: bấm dải trên bằng CHUỘT (máy tính) hiện thanh công cụ ở chế độ Trang giấy · // 06s = lật trang máy tính hết khựng: ẩn/hiện tờ giấy bằng opacity thay vì visibility (visibility kế thừa nên mỗi lần lật trình duyệt tính lại kiểu của cả nghìn câu) · // 06r = trang giấy 2 cột: mở sách dài (Thi-thiên…) nhanh hơn nhiều — giãn dòng chỉ đo các khối chữ quanh cột đang xử lý, đếm trang chỉ xét phần tử cuối · // 06q = mục lục sách: chờ bàn phím hạ hẳn rồi mới dựng sách mới (hết nháy khi trang chính hiện) · // 06p = mục lục sách: chọn sách xong dựng sách mới trước rồi mới mờ mục lục đi (hết nháy giật) · // 06o = mục lục sách: chữ gợi ý "Tìm sách…" biến mất khi con trỏ vào ô; bàn phím bung mượt hơn (transform, bỏ làm mờ nền, gộp sự kiện) · // 06n = mục lục sách trên điện thoại: ô nhập thật đặt cố định ở đỉnh màn hình (vô hình), thanh tìm ở chân trang chỉ phản chiếu chữ → bàn phím bung ra không còn đẩy/nhảy trang · // 06m = mục lục sách trên điện thoại: khung đứng yên kín màn hình, bàn phím phủ lên danh sách, ô tìm nổi ngay trên bàn phím, không nhảy/co khung · // 06i = mục lục sách: bỏ nhãn "Mở ›" ở kết quả tìm (vẫn tô sáng dòng sẽ mở) · // 06h = Cài đặt › Cập nhật: dòng phiên bản chỉ còn "Phiên bản + số" (bỏ dòng chẩn đoán iPhone/iPad · menu · bàn phím số) · // 06g = trang giấy 2 cột: cột còn ngắn được giãn nhẹ dòng để chân hai cột bằng nhau (mọi cỡ chữ) · // 06f = mục lục sách: tìm xong chạm tên sách vào thẳng sách ngay lần chạm đầu (không phải hạ bàn phím rồi chạm lại), kết quả đầu tô sẵn kèm nút “Mở ›”, ↑↓ + Enter chọn kết quả trên máy tính · // 06e = mục lục sách: khung cố định chiều cao (không co khi bật bàn phím), ô tìm sách chuyển xuống mép dưới · // 06d = Cài đặt hiện thêm dòng chẩn đoán bàn phím số (iPhone / Màn hình chính / vị trí menu) ·   // 06c = tên sách giữa trang cho cả Thi-thiên/Nhã-ca (khối chiếm chỗ ép sang cột phải), nới chân cột không giới hạn · 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
+const APP_VERSION = '2026.12.07a';   // 07a = trang giấy 2 cột: TRANG CUỐI mỗi cuốn hai cột bằng nhau như Kinh Thánh giấy (ngắt cột ép buộc ở dòng chữ chia đều + giãn nhẹ phần lệch dưới 1 dòng) · // 06t = khôi phục sửa lỗi: bấm dải trên bằng CHUỘT (máy tính) hiện thanh công cụ ở chế độ Trang giấy · // 06s = lật trang máy tính hết khựng: ẩn/hiện tờ giấy bằng opacity thay vì visibility (visibility kế thừa nên mỗi lần lật trình duyệt tính lại kiểu của cả nghìn câu) · // 06r = trang giấy 2 cột: mở sách dài (Thi-thiên…) nhanh hơn nhiều — giãn dòng chỉ đo các khối chữ quanh cột đang xử lý, đếm trang chỉ xét phần tử cuối · // 06q = mục lục sách: chờ bàn phím hạ hẳn rồi mới dựng sách mới (hết nháy khi trang chính hiện) · // 06p = mục lục sách: chọn sách xong dựng sách mới trước rồi mới mờ mục lục đi (hết nháy giật) · // 06o = mục lục sách: chữ gợi ý "Tìm sách…" biến mất khi con trỏ vào ô; bàn phím bung mượt hơn (transform, bỏ làm mờ nền, gộp sự kiện) · // 06n = mục lục sách trên điện thoại: ô nhập thật đặt cố định ở đỉnh màn hình (vô hình), thanh tìm ở chân trang chỉ phản chiếu chữ → bàn phím bung ra không còn đẩy/nhảy trang · // 06m = mục lục sách trên điện thoại: khung đứng yên kín màn hình, bàn phím phủ lên danh sách, ô tìm nổi ngay trên bàn phím, không nhảy/co khung · // 06i = mục lục sách: bỏ nhãn "Mở ›" ở kết quả tìm (vẫn tô sáng dòng sẽ mở) · // 06h = Cài đặt › Cập nhật: dòng phiên bản chỉ còn "Phiên bản + số" (bỏ dòng chẩn đoán iPhone/iPad · menu · bàn phím số) · // 06g = trang giấy 2 cột: cột còn ngắn được giãn nhẹ dòng để chân hai cột bằng nhau (mọi cỡ chữ) · // 06f = mục lục sách: tìm xong chạm tên sách vào thẳng sách ngay lần chạm đầu (không phải hạ bàn phím rồi chạm lại), kết quả đầu tô sẵn kèm nút “Mở ›”, ↑↓ + Enter chọn kết quả trên máy tính · // 06e = mục lục sách: khung cố định chiều cao (không co khi bật bàn phím), ô tìm sách chuyển xuống mép dưới · // 06d = Cài đặt hiện thêm dòng chẩn đoán bàn phím số (iPhone / Màn hình chính / vị trí menu) ·   // 06c = tên sách giữa trang cho cả Thi-thiên/Nhã-ca (khối chiếm chỗ ép sang cột phải), nới chân cột không giới hạn · 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
 const DB_NAME = 'kinhthanh-pwa';
 
 const DEFAULT_FILE = 'kinhthanh-data.json';
@@ -6680,7 +6681,7 @@ function pgRangeLabel(){                                           // như đầ
 }
 function pgViewVars(view, r){ if (view){ view.style.setProperty('--colh', r.colh + 'px'); view.style.setProperty('--coltop', r.top + 'px'); } }
 function pgResetSpread(art){
-  pgSpanClear(art);
+  pgSpanClear(art); pgBalClear(art);
   art.querySelectorAll('[data-jx]').forEach(e => { e.style.marginTop = ''; delete e.dataset.jx; });
   art.querySelectorAll('[data-jl]').forEach(e => { e.style.lineHeight = ''; e.style.removeProperty('--lh'); delete e.dataset.jl; });
   Array.from(art.children).forEach(e => { if (e.classList.contains('chhead')){ e.style.height = ''; e.classList.remove('nospan'); } });
@@ -6692,6 +6693,7 @@ function pgApplyRec(a, r){                                          // dựng l�
   a.style.setProperty('--lh', r.lh);
   (r.chh || []).forEach(([i, h]) => { if (ch[i]){ ch[i].style.height = h; if (r.ns) ch[i].classList.add('nospan'); } });
   if (r.cs) pgSpanPut(a, r.cs);
+  if (r.bl){ pgBalPut(a, r.bl); const e = r.bh && a.querySelector('.pgbal'); if (e) e.style.height = r.bh; }
   (r.jm || []).forEach(([i, m]) => { if (ch[i]){ ch[i].style.marginTop = m; ch[i].dataset.jx = '1'; } });
   (r.jn || []).forEach(([i, j, m]) => { const e = ch[i] && ch[i].querySelectorAll('.pl')[j]; if (e){ e.style.marginTop = m; e.dataset.jx = '1'; } });
   (r.jl || []).forEach(([i, k, px]) => { const b = ch[i], e = b && (k < 0 ? b : b.querySelectorAll(k >= 1000 ? '.pl' : '.v')[k >= 1000 ? k - 1000 : k]); if (e){ e.style.lineHeight = px; e.style.setProperty('--lh', px); e.dataset.jl = '1'; } });
@@ -6717,6 +6719,7 @@ function pgFitSpread(art){
   pgBrk(art, W / 2, lh);
   pgSpanFit(art, W, lh, rec);
   pgJustify(art, W, lh, n, TOP, rec);
+  pgBalance(art, W, lh, TOP, rec);
   art._rec = rec; pgViewVars(view, rec);
 }
 /* Tên sách trải qua cả hai cột: cột phải phải chừa đúng chỗ ở đầu cột. Một phần tử nổi (.pgcs) cao bằng tiêu đề được đặt ngay ở ký tự đầu của cột phải → chữ cột phải bắt đầu thấp hơn đúng bằng tiêu đề, thẳng hàng với cột trái. */
@@ -6832,21 +6835,113 @@ function pgJustify(art, W, lh, n, TOP, rec){
   rec.jn = put.filter(([d]) => d.j >= 0).map(([d, m]) => [d.i, d.j, m.toFixed(2) + 'px']);
   pgStretch(art, W, lh, TOP, rec, P0);
 }
+/* Trang cuối của cuốn (2026.12.07a): hai cột phải BẰNG NHAU như Kinh Thánh giấy. Cột trái đầy, cột phải ngắn → chọn một dòng chữ ở cột trái, đặt ngay trước nó một ngắt cột ép buộc (.pgbal) để từ dòng đó chữ sang đầu cột phải;
+   thử vài vị trí rồi lấy chỗ chân hai cột lệch ít nhất. Phần lệch còn lại (< 1 dòng khi tổng số dòng lẻ) được giãn nhẹ vào chính cột phải. Không áp dụng cho trang đầu cuốn (có tên sách trải 2 cột). */
+function pgTn(blk){                                                // các đoạn chữ của một khối (bỏ phần tử chừa chỗ / ngắt cột do app chèn) — thứ tự này dùng để ghi nhớ vị trí
+  const w = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && n.parentElement.closest('.pgcs,.pgbal') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }), a = [];
+  for (let n; (n = w.nextNode());) a.push(n); return a;
+}
+function pgBalClear(art){
+  art.querySelectorAll('.pgbal').forEach(f => { const q = f.parentNode; f.remove(); if (q) q.normalize(); });
+}
+function pgBalPut(art, p){                                         // p = [số thứ tự khối, số thứ tự đoạn chữ (-1: đặt trước khối), vị trí ký tự, số phần tử số-câu/khoảng trắng đứng trước cần nhảy qua, 1 nếu đầu dòng thơ]
+  const blk = art.children[p[0]]; if (!blk) return false;
+  const d = document.createElement('div'); d.className = 'pgbal'; d.setAttribute('aria-hidden', 'true');
+  if (p[1] < 0){ art.insertBefore(d, blk); return true; }
+  const n = pgTn(blk)[p[1]]; if (!n) return false;
+  if (p[4]){ const pl = n.parentElement.closest('.pl'); if (!pl) return false; pl.parentNode.insertBefore(d, pl); return true; }
+  let ref = n; for (let h = 0; h < p[3]; h++) ref = ref.previousSibling || ref;
+  if (p[3] > 0 || p[2] === 0){ ref.parentNode.insertBefore(d, ref); return true; }
+  const rg = document.createRange(); rg.setStart(n, Math.min(p[2], n.nodeValue.length)); rg.collapse(true); rg.insertNode(d); return true;
+}
+function pgBalSpot(art, blks, col, cutTop){                        // ký tự đầu tiên của dòng chữ cột `col` có đỉnh ≥ cutTop → vị trí để đặt ngắt cột (hoặc null)
+  const rg = document.createRange(), skip = n => !n.nodeValue.trim() || n.parentElement.closest('sup,.vn,.dc,.fnk,.chhead,.pgcs,.pgbal');
+  const reach = (n, k) => { rg.setStart(n, 0); rg.setEnd(n, k); return Array.from(rg.getClientRects()).some(r => r.width > .3 && r.height > 1 && col(r.left) === col.c && r.top >= cutTop - 1.5); };
+  for (const blk of blks){
+    const tn = pgTn(blk);
+    for (let ti = 0; ti < tn.length; ti++){
+      const n = tn[ti], len = n.nodeValue.length; if (skip(n) || !reach(n, len)) continue;
+      let lo = 1, hi = len; while (lo < hi){ const m = (lo + hi) >> 1; if (reach(n, m)) hi = m; else lo = m + 1; }
+      let off = lo - 1; while (off < len - 1 && !n.nodeValue[off].trim()) off++;
+      const bi = Array.prototype.indexOf.call(art.children, blk), pl = n.parentElement.closest('.pl');
+      const only = (root, upTo, upOff) => { const r = document.createRange(); r.setStart(root, 0); r.setEnd(upTo, upOff); const f = r.cloneContents(); f.querySelectorAll('sup,.vn,.dc,.pgcs,.pgbal').forEach(x => x.remove()); return !f.textContent.trim(); };
+      if (pl && only(pl, n, off)) return [bi, ti, off, 0, 1];     // đầu một dòng thơ
+      if (only(blk, n, off)){                                       // đầu khối: đặt trước khối (và trước các tiêu đề đi kèm khối đó)
+        let top = blk; while (top.previousElementSibling && top.previousElementSibling.matches('.hd')) top = top.previousElementSibling;
+        return [Array.prototype.indexOf.call(art.children, top), -1, 0, 0, 0];
+      }
+      let hops = 0, ref = n;                                        // số câu (chữ nhỏ trên) / khoảng trắng đứng ngay trước chữ đầu dòng phải đi cùng dòng đó
+      if (!n.nodeValue.slice(0, off).trim()) for (;;){ const ps = ref.previousSibling; if (ps && ((ps.nodeType === 1 && ps.matches('sup.vn,.vn')) || (ps.nodeType === 3 && !ps.nodeValue.trim()))){ ref = ps; hops++; } else break; }
+      return [bi, ti, off, hops, 0];
+    }
+  }
+  return null;
+}
+function pgJlUndo(art, rec, n0){                                   // bỏ các mức giãn dòng ghi thêm vào rec.jl từ vị trí n0 (phương án thử không đạt)
+  const ch = art.children;
+  (rec.jl || []).splice(n0).forEach(([i, k]) => { const b = ch[i], e = b && (k < 0 ? b : b.querySelectorAll(k >= 1000 ? '.pl' : '.v')[k >= 1000 ? k - 1000 : k]); if (e){ e.style.lineHeight = ''; e.style.removeProperty('--lh'); delete e.dataset.jl; } });
+}
+function pgBalance(art, W, lh, TOP, rec){
+  const kids = Array.from(art.children), aR = art.getBoundingClientRect(), base = aR.top + TOP, S2 = W / 2;
+  const col = x => Math.max(0, Math.floor((x - aR.left + 2) / S2));
+  const bt = (blks, tb = new Map()) => { blks.forEach(b => pgTextRects(b).forEach(rc => { const c = col(rc.left); tb.set(c, Math.max(tb.has(c) ? tb.get(c) : -1e9, rc.bottom - base)); })); return tb; };
+  const tb0 = bt(kids), maxCol = Math.max(-1, ...tb0.keys());
+  if (maxCol < 2) return;                                          // trang đầu cuốn (tên sách trải hai cột): để nguyên
+  const R = maxCol % 2 ? maxCol : maxCol + 1, L = R - 1, blks = kids.filter(b => { for (const rc of b.getClientRects()) if (rc.height > .5 && col(rc.left) >= L) return true; return false; });
+  const tbL = tb0.get(L); let tbR = tb0.has(R) ? tb0.get(R) : 0; if (!(tbL - tbR > lh * 0.9)){                                      // đã gần bằng nhau (lệch < 1 dòng): chỉ giãn nhẹ cột phải nếu cột trái dài hơn
+    if (tb0.has(R) && tbL - tbR > 0.6) pgStretch(art, W, lh, TOP, rec, pgPagesOf(art, W), { c:R, tgt:tbL });
+    return;
+  }
+  const lines = [];                                                // các dòng chữ của cột trái: [đỉnh, đáy] theo toạ độ trang
+  blks.forEach(b => pgTextRects(b).forEach(rc => { if (col(rc.left) !== L) return; const t = Math.round(rc.top * 2) / 2; const x = lines.find(l => Math.abs(l[0] - t) < 2); if (x) x[1] = Math.max(x[1], rc.bottom); else lines.push([t, rc.bottom]); }));
+  lines.sort((a, b) => a[0] - b[0]); if (lines.length < 2) return;
+  if (!tb0.has(R)) tbR = lines[0][0] - base;                        // cột phải trống: chân cột phải khi bắt đầu = đỉnh cột
+  const cand = lines.slice(1).map((l, j) => ({ top:l[0], est:Math.abs((lines[j][1] - base) - ((tbL - (l[0] - base)) + tbR + (lines[0][0] - base))) })).sort((a, b) => a.est - b.est).slice(0, 12);
+  const P0 = pgPagesOf(art, W); col.c = L;
+  const trials = [];
+  for (const c of cand){                                           // thử từng vị trí ngắt: đo xem hai cột lệch bao nhiêu
+    const pos = pgBalSpot(art, blks, col, c.top); if (!pos) continue;
+    if (!pgBalPut(art, pos)) { pgBalClear(art); continue; }
+    const tb = bt(blks), mc = Math.max(...tb.keys()), ok = mc === R && tb.has(L) && tb.has(R) && pgPagesOf(art, W) === P0;
+    pgBalClear(art);
+    if (!ok) continue;
+    const dl = tb.get(L) - tb.get(R), sc = dl > 0 ? R : L, nl = Math.max(1, Math.round((tb.get(sc) - TOP) / lh));
+    trials.push({ pos, dl, score:Math.abs(dl) <= 1 ? 0 : Math.abs(dl) / nl });   // score = mức giãn dòng mỗi dòng cần để cột ngắn bằng cột dài
+  }
+  trials.sort((a, b) => a.score - b.score);
+  const attempt = pos => {                                         // đặt chỗ ngắt, giãn nhẹ dòng cột ngắn; còn lệch thì đẩy chữ cột phải xuống cho chân bằng nhau
+    pgBalPut(art, pos); const n0 = (rec.jl || []).length, e = art.querySelector('.pgbal'); let tb = bt(blks), d = tb.get(L) - tb.get(R);
+    if (Math.abs(d) > 0.6){ pgStretch(art, W, lh, TOP, rec, P0, { c:d > 0 ? R : L, tgt:Math.max(tb.get(L), tb.get(R)) }); tb = bt(blks); d = tb.get(L) - tb.get(R); }
+    let bh = '';
+    if (d > 0.8 && e){ bh = d.toFixed(2) + 'px'; e.style.height = bh; tb = bt(blks); if (pgPagesOf(art, W) !== P0 || Math.abs(tb.get(L) - tb.get(R)) > Math.abs(d)){ e.style.height = ''; bh = ''; tb = bt(blks); } }
+    return { n0, bh, res:Math.abs(tb.get(L) - tb.get(R)) };
+  };
+  let best = null;
+  for (const t of trials.slice(0, 6)){                             // nhận ngay phương án đầu tiên cho hai cột bằng nhau
+    const r = attempt(t.pos);
+    if (r.res <= 0.8){ rec.bl = t.pos; if (r.bh) rec.bh = r.bh; return; }
+    if (!best || r.res < best.res) best = { pos:t.pos, res:r.res };
+    pgJlUndo(art, rec, r.n0); pgBalClear(art);
+  }
+  if (best && best.res < tbL - tbR - 1){                           // không phương án nào khít hẳn: lấy phương án lệch ít nhất
+    const r = attempt(best.pos); rec.bl = best.pos; if (r.bh) rec.bh = r.bh;
+  }
+}
 /* Giai đoạn 2 (2026.12.06g): cột nào còn ngắn hơn cột dài nhất (không có chỗ để nới khoảng cách mục/đoạn/câu) → giãn nhẹ chiều cao dòng của CHÍNH cột đó cho chân hai cột bằng nhau.
    Chỉ giãn đúng các dòng nằm gọn trong cột ngắn; mỗi dòng tối đa +30% chiều cao dòng; sai lệch còn lại sau vài lượt đo được chấp nhận và để nguyên. Chạy lại mỗi khi đổi cỡ chữ vì nằm trong cùng bước dàn trang. */
-function pgStretch(art, W, lh, TOP, rec, P0){
-  const kids = Array.from(art.children), S2 = W / 2, MAXE = 0.3 * lh;
+function pgStretch(art, W, lh, TOP, rec, P0, bal){                  // bal = { c, tgt }: chỉ giãn cột c cho chân bằng tgt (cân hai cột trang cuối)
+  const kids = Array.from(art.children), S2 = W / 2, MAXE = (bal ? 0.6 : 0.3) * lh;
   const meas = sub => {                                              // sub: chỉ đo các khối chữ này (mặc định cả sách)
     const aR = art.getBoundingClientRect(), base = aR.top + TOP, col = x => Math.max(0, Math.floor((x - aR.left + 2) / S2)), tb = new Map(), cn = new Map();
     (sub || kids).forEach(b => pgTextRects(b).forEach(rc => { const c = col(rc.left); tb.set(c, Math.max(tb.has(c) ? tb.get(c) : -1e9, rc.bottom - base)); cn.set(c, (cn.get(c) || 0) + 1); }));
     return { tb, cn, col, base, aR };
   };
   let m = meas(); const maxCol = Math.max(-1, ...m.tb.keys()); if (maxCol < 1) return;
-  const tmax = Math.max(...m.tb.values());                           // chiều cao cột dài nhất (các cột ngắn chỉ được giãn tới mức này nên không đổi)
+  const tmax = bal ? bal.tgt : Math.max(...m.tb.values());           // chiều cao cột dài nhất (các cột ngắn chỉ được giãn tới mức này nên không đổi)
   const sp = kids.map(b => { let lo = 1e9, hi = -1; pgTextRects(b).forEach(rc => { const c = m.col(rc.left); if (c < lo) lo = c; if (c > hi) hi = c; }); return [lo, hi]; });   // mỗi khối chữ nằm ở những cột nào
 
   const jl = [], same = (a, b, c) => a.cn.get(c) === b.cn.get(c) && a.cn.get(c + 1) === b.cn.get(c + 1) && (c < 1 || a.cn.get(c - 1) === b.cn.get(c - 1));   // số mảnh chữ mỗi cột không đổi = không có chữ nào bị đẩy sang cột khác
-  for (let c = 0; c < maxCol; c++){
+  for (let c = bal ? bal.c : 0, ce = bal ? bal.c + 1 : maxCol - (maxCol % 2); c < ce; c++){   // trang cuối (cả cột trái) do pgBalance lo
     const near = kids.filter((b, i) => sp[i][1] >= c - 1 && sp[i][0] <= c + 1);   // chỉ các khối chạm cột c-1…c+1: đo cả sách mỗi lượt thì sách dài (Thi-thiên) mất hàng chục giây
     m = meas(near); if (!m.tb.has(c)) continue;
     let slack = tmax - m.tb.get(c) - 0.1; if (slack < 1) continue;
@@ -6868,7 +6963,7 @@ function pgStretch(art, W, lh, TOP, rec, P0){
     for (let it = 0; it < 9 && ex > 0.05; it++){
       setEx(ex);
       const m2 = meas(near), nb = m2.tb.get(c), ok = nb <= tgt + 0.6 && same(m, m2, c) && pgPagesOf(art, W) === P0;
-      if (ok){ lo = ex; if (nb > bestNb){ best = ex; bestNb = nb; } if (tgt - nb < 2.5) break; const gain = nb - before; ex = hi > 0 ? (lo + hi) / 2 : Math.min(MAXE, ex * (1 + (tgt - nb) / Math.max(gain, 0.01))); if (ex <= lo + 0.02) break; }
+      if (ok){ lo = ex; if (nb > bestNb){ best = ex; bestNb = nb; } if (tgt - nb < (bal ? 0.4 : 2.5)) break; const gain = nb - before; ex = hi > 0 ? (lo + hi) / 2 : Math.min(MAXE, ex * (1 + (tgt - nb) / Math.max(gain, 0.01))); if (ex <= lo + 0.02) break; }
       else { hi = ex; ex = (lo + hi) / 2; if (hi - lo < 0.04) break; }
     }
     clr(); if (best > 0.05) setEx(best);
@@ -6876,7 +6971,7 @@ function pgStretch(art, W, lh, TOP, rec, P0){
     if (bad){ clr(); continue; }
     els.forEach(([e, i, k]) => jl.push([i, k, e.style.lineHeight]));
   }
-  if (jl.length) rec.jl = jl;
+  if (jl.length) rec.jl = (rec.jl || []).concat(jl);
 }
 /* Chạm vào câu của chương khác (cột bên cạnh đang hiện chương kế) → chuyển chương đang đọc trước khi các thao tác chạm giữ / chọn câu chạy */
 ['touchstart', 'mousedown', 'click'].forEach(ev => document.addEventListener(ev, e => {
