@@ -1658,7 +1658,7 @@ try { const v = localStorage.getItem('kt.sbx'); document.documentElement.style.s
   addEventListener('pageshow', () => { drop(); [100, 500, 1200].forEach(t => setTimeout(drop, t)); });     // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.09b';   // 09b = đổi cỡ chữ / phông ở Trang giấy giữ đúng CÂU đang đọc (trước giữ số trang nên 2 cột bị nhảy chương) · 09a = sửa lỗi an toàn dữ liệu: ghi chú không mất khi đóng khung soạn / app tải lại · dữ liệu lưu hỏng không làm app trắng · bản dự phòng ngoại tuyến không bị ghi đè bằng trang lỗi · thay nội dung Kinh Thánh trong một giao dịch · “Thay hoàn toàn” thay đủ · 08i = trang giấy 2 cột: mở app / chọn sách HIỆN CHỮ NGAY (dựng trước vài chương đang đọc, vẽ ra màn hình, rồi mới dàn cả cuốn) · bỏ hai lần dàn trang thừa · 08h = trang giấy 2 cột: (1) bỏ dàn trang LẶP khi không có gì đổi (lúc mở app font tải xong làm 2–3 lần làm mới liên tiếp → trước đây dàn cả cuốn 2–3 lần) · (2) bỏ lần đo kích thước làm trình duyệt dàn cả cuốn sớm thừa (lấy kích thước khung từ bộ theo dõi) · (3) bảng đo thời gian từng bước: mở ?perf=1 (tắt: ?perf=0) · // 08g = trang giấy 2 cột (iPad / máy tính): (1) HIỆN CHỮ NGAY – dàn trang nhanh trước, còn giãn dòng cho chân hai cột bằng nhau + cân trang cuối chạy NGẦM lúc máy rảnh (giữ nguyên tổng số trang, chỉ nhích nhẹ khoảng cách dòng) · (2) LƯU CACHE VÀO MÁY theo (sách, cỡ chữ, font, cỡ màn hình) kèm mã băm nội dung sách → mở lại tức thì, sách đổi nội dung / mã dàn trang đổi thì tự làm mới · điện thoại 1 cột giữ nguyên · // 08f = mở app không còn trang trắng 3–5 giây: chữ không chờ font qua mạng quá ~0,5–0,9 giây (trước đây chờ tới 2,5 giây + dàn trang); font chưa về thì tải ngầm sẵn cho lần mở sau · // 08e = ổn định trên iPhone cũ: (1) font tải trễ qua mạng không còn làm chữ/trang nhảy giữa chừng (quá hạn thì giữ font dự phòng suốt phiên, lần mở sau thử lại) · (2) cài đặt lưu hỏng được tự sửa · (3) mở lại app từ nền: đo lại màn hình, gỡ trạng thái bàn phím/chiều cao kẹt · (4) lật trang nhẹ hơn: ô Chương/Câu không đo lại bố cục khi số không đổi · // 08d = Mục lục: phản hồi ngay khi chọn sách ("Đang mở…") · // 08c = sửa lỗi phải bấm 2 lần (menu chạm giữ · chạm ngay sau khi lật trang) // 08b = trang giấy 2 cột: không còn dòng lẻ cuối đoạn nằm đầu cột (widows 2) · // 08a = trang giấy: số trang + tên sách dưới chân trang nằm trong khổ giấy · tên riêng ≤3 âm (Giê-hô-va) không tách dòng · phần dư cột chia đều (nới vừa phải ở tiêu đề/đoạn + giãn nhẹ dòng) · tờ giấy rộng hơn trên màn hình lớn · // 07a = trang giấy 2 cột: TRANG CUỐI mỗi cuốn hai cột bằng nhau như Kinh Thánh giấy (ngắt cột ép buộc ở dòng chữ chia đều + giãn nhẹ phần lệch dưới 1 dòng) · // 06t = khôi phục sửa lỗi: bấm dải trên bằng CHUỘT (máy tính) hiện thanh công cụ ở chế độ Trang giấy · // 06s = lật trang máy tính hết khựng: ẩn/hiện tờ giấy bằng opacity thay vì visibility (visibility kế thừa nên mỗi lần lật trình duyệt tính lại kiểu của cả nghìn câu) · // 06r = trang giấy 2 cột: mở sách dài (Thi-thiên…) nhanh hơn nhiều — giãn dòng chỉ đo các khối chữ quanh cột đang xử lý, đếm trang chỉ xét phần tử cuối · // 06q = mục lục sách: chờ bàn phím hạ hẳn rồi mới dựng sách mới (hết nháy khi trang chính hiện) · // 06p = mục lục sách: chọn sách xong dựng sách mới trước rồi mới mờ mục lục đi (hết nháy giật) · // 06o = mục lục sách: chữ gợi ý "Tìm sách…" biến mất khi con trỏ vào ô; bàn phím bung mượt hơn (transform, bỏ làm mờ nền, gộp sự kiện) · // 06n = mục lục sách trên điện thoại: ô nhập thật đặt cố định ở đỉnh màn hình (vô hình), thanh tìm ở chân trang chỉ phản chiếu chữ → bàn phím bung ra không còn đẩy/nhảy trang · // 06m = mục lục sách trên điện thoại: khung đứng yên kín màn hình, bàn phím phủ lên danh sách, ô tìm nổi ngay trên bàn phím, không nhảy/co khung · // 06i = mục lục sách: bỏ nhãn "Mở ›" ở kết quả tìm (vẫn tô sáng dòng sẽ mở) · // 06h = Cài đặt › Cập nhật: dòng phiên bản chỉ còn "Phiên bản + số" (bỏ dòng chẩn đoán iPhone/iPad · menu · bàn phím số) · // 06g = trang giấy 2 cột: cột còn ngắn được giãn nhẹ dòng để chân hai cột bằng nhau (mọi cỡ chữ) · // 06f = mục lục sách: tìm xong chạm tên sách vào thẳng sách ngay lần chạm đầu (không phải hạ bàn phím rồi chạm lại), kết quả đầu tô sẵn kèm nút “Mở ›”, ↑↓ + Enter chọn kết quả trên máy tính · // 06e = mục lục sách: khung cố định chiều cao (không co khi bật bàn phím), ô tìm sách chuyển xuống mép dưới · // 06d = Cài đặt hiện thêm dòng chẩn đoán bàn phím số (iPhone / Màn hình chính / vị trí menu) ·   // 06c = tên sách giữa trang cho cả Thi-thiên/Nhã-ca (khối chiếm chỗ ép sang cột phải), nới chân cột không giới hạn · 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
+const APP_VERSION = '2026.12.09a';   // 09a = trang giấy 2 cột nhẹ hơn: (1) mở sách / đổi cỡ chữ dàn trang nhanh hơn (bọc tên riêng ngay trên chuỗi HTML thay vì tạo hàng nghìn phần tử; cân trang cuối chỉ đo phần đuôi cuốn và chia lát nhỏ) (2) hết nhích chữ khi mở sách mới: trang đang xem được cân sẵn trước khi vẽ, phần còn lại cân ngầm · // 08k = lật sang sách mới hết nhích chữ cột phải (sách kế được cân sẵn ở nền và dùng đúng bản đã cân, không bị bỏ nhầm vì đo số trang trong khung ẩn) · chép câu có cách dự phòng, không bắt chạm lần hai · // 08j = hết chỗ chữ thưa ở cuối chương: giãn dòng để cân chân cột tối đa +8% (trước +30%; cân trang cuối +15%, trước +60%) · lật trang liên tục mượt hơn (không đổi thuộc tính kế thừa pointer-events trên tờ giấy lân cận → hết tính lại kiểu cả nghìn câu mỗi lần lật) · bấm A−/A+ liên tục: số đổi ngay, dàn lại trang một lần sau khi ngừng bấm · 08i = trang giấy 2 cột: mở app / chọn sách HIỆN CHỮ NGAY (dựng trước vài chương đang đọc, vẽ ra màn hình, rồi mới dàn cả cuốn) · bỏ hai lần dàn trang thừa · 08h = trang giấy 2 cột: (1) bỏ dàn trang LẶP khi không có gì đổi (lúc mở app font tải xong làm 2–3 lần làm mới liên tiếp → trước đây dàn cả cuốn 2–3 lần) · (2) bỏ lần đo kích thước làm trình duyệt dàn cả cuốn sớm thừa (lấy kích thước khung từ bộ theo dõi) · (3) bảng đo thời gian từng bước: mở ?perf=1 (tắt: ?perf=0) · // 08g = trang giấy 2 cột (iPad / máy tính): (1) HIỆN CHỮ NGAY – dàn trang nhanh trước, còn giãn dòng cho chân hai cột bằng nhau + cân trang cuối chạy NGẦM lúc máy rảnh (giữ nguyên tổng số trang, chỉ nhích nhẹ khoảng cách dòng) · (2) LƯU CACHE VÀO MÁY theo (sách, cỡ chữ, font, cỡ màn hình) kèm mã băm nội dung sách → mở lại tức thì, sách đổi nội dung / mã dàn trang đổi thì tự làm mới · điện thoại 1 cột giữ nguyên · // 08f = mở app không còn trang trắng 3–5 giây: chữ không chờ font qua mạng quá ~0,5–0,9 giây (trước đây chờ tới 2,5 giây + dàn trang); font chưa về thì tải ngầm sẵn cho lần mở sau · // 08e = ổn định trên iPhone cũ: (1) font tải trễ qua mạng không còn làm chữ/trang nhảy giữa chừng (quá hạn thì giữ font dự phòng suốt phiên, lần mở sau thử lại) · (2) cài đặt lưu hỏng được tự sửa · (3) mở lại app từ nền: đo lại màn hình, gỡ trạng thái bàn phím/chiều cao kẹt · (4) lật trang nhẹ hơn: ô Chương/Câu không đo lại bố cục khi số không đổi · // 08d = Mục lục: phản hồi ngay khi chọn sách ("Đang mở…") · // 08c = sửa lỗi phải bấm 2 lần (menu chạm giữ · chạm ngay sau khi lật trang) // 08b = trang giấy 2 cột: không còn dòng lẻ cuối đoạn nằm đầu cột (widows 2) · // 08a = trang giấy: số trang + tên sách dưới chân trang nằm trong khổ giấy · tên riêng ≤3 âm (Giê-hô-va) không tách dòng · phần dư cột chia đều (nới vừa phải ở tiêu đề/đoạn + giãn nhẹ dòng) · tờ giấy rộng hơn trên màn hình lớn · // 07a = trang giấy 2 cột: TRANG CUỐI mỗi cuốn hai cột bằng nhau như Kinh Thánh giấy (ngắt cột ép buộc ở dòng chữ chia đều + giãn nhẹ phần lệch dưới 1 dòng) · // 06t = khôi phục sửa lỗi: bấm dải trên bằng CHUỘT (máy tính) hiện thanh công cụ ở chế độ Trang giấy · // 06s = lật trang máy tính hết khựng: ẩn/hiện tờ giấy bằng opacity thay vì visibility (visibility kế thừa nên mỗi lần lật trình duyệt tính lại kiểu của cả nghìn câu) · // 06r = trang giấy 2 cột: mở sách dài (Thi-thiên…) nhanh hơn nhiều — giãn dòng chỉ đo các khối chữ quanh cột đang xử lý, đếm trang chỉ xét phần tử cuối · // 06q = mục lục sách: chờ bàn phím hạ hẳn rồi mới dựng sách mới (hết nháy khi trang chính hiện) · // 06p = mục lục sách: chọn sách xong dựng sách mới trước rồi mới mờ mục lục đi (hết nháy giật) · // 06o = mục lục sách: chữ gợi ý "Tìm sách…" biến mất khi con trỏ vào ô; bàn phím bung mượt hơn (transform, bỏ làm mờ nền, gộp sự kiện) · // 06n = mục lục sách trên điện thoại: ô nhập thật đặt cố định ở đỉnh màn hình (vô hình), thanh tìm ở chân trang chỉ phản chiếu chữ → bàn phím bung ra không còn đẩy/nhảy trang · // 06m = mục lục sách trên điện thoại: khung đứng yên kín màn hình, bàn phím phủ lên danh sách, ô tìm nổi ngay trên bàn phím, không nhảy/co khung · // 06i = mục lục sách: bỏ nhãn "Mở ›" ở kết quả tìm (vẫn tô sáng dòng sẽ mở) · // 06h = Cài đặt › Cập nhật: dòng phiên bản chỉ còn "Phiên bản + số" (bỏ dòng chẩn đoán iPhone/iPad · menu · bàn phím số) · // 06g = trang giấy 2 cột: cột còn ngắn được giãn nhẹ dòng để chân hai cột bằng nhau (mọi cỡ chữ) · // 06f = mục lục sách: tìm xong chạm tên sách vào thẳng sách ngay lần chạm đầu (không phải hạ bàn phím rồi chạm lại), kết quả đầu tô sẵn kèm nút “Mở ›”, ↑↓ + Enter chọn kết quả trên máy tính · // 06e = mục lục sách: khung cố định chiều cao (không co khi bật bàn phím), ô tìm sách chuyển xuống mép dưới · // 06d = Cài đặt hiện thêm dòng chẩn đoán bàn phím số (iPhone / Màn hình chính / vị trí menu) ·   // 06c = tên sách giữa trang cho cả Thi-thiên/Nhã-ca (khối chiếm chỗ ép sang cột phải), nới chân cột không giới hạn · 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
 const DB_NAME = 'kinhthanh-pwa';
 
 const DEFAULT_FILE = 'kinhthanh-data.json';
@@ -1713,25 +1713,6 @@ function choose(title, msg, opts){
   });
 }
 
-/* §§ ▼▼▼ MỤC 3 · BỘ NHỚ LƯU TRỮ TRÊN MÁY — Kiểm tra dữ liệu cá nhân trước khi đọc ▼▼▼ */
-/* 09a: dữ liệu lưu sai kiểu (vd. "null", "{}", [null]) từng làm cả script dừng → app trắng. Bản gốc được cất vào <khóa>.hong rồi mới sửa. */
-(function(){
-  const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
-  const fix = (k, ok, clean) => {
-    try {
-      const raw = localStorage.getItem(k); if (raw === null) return;
-      let v; try { v = JSON.parse(raw); } catch(e){}
-      const out = ok(v) ? clean(v) : undefined;
-      if (out !== undefined && JSON.stringify(out) === JSON.stringify(v)) return;
-      try { localStorage.setItem(k + '.hong', raw); } catch(e){ return; }       // không cất được bản gốc thì không sửa
-      if (out === undefined) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(out));
-    } catch(e){}
-  };
-  fix('kt.lessons', Array.isArray, a => a.filter(isObj).map(x => typeof x.text === 'string' ? x : Object.assign({}, x, { text:String(x.text || '') })));
-  ['kt.marks', 'kt.rshist', 'kt.pinhist'].forEach(k => fix(k, Array.isArray, a => a.filter(isObj)));
-  fix('kt.reads', isObj, o => Object.fromEntries(Object.entries(o).filter(e => Array.isArray(e[1]))));
-})();
-
 /* §§ ▼▼▼ MỤC 3 · BỘ NHỚ LƯU TRỮ TRÊN MÁY — Cài đặt lưu localStorage ▼▼▼ */
 /* ============ CÀI ĐẶT (localStorage) ============ */
 const PAPER_PAGED = true;   // true: Trang giấy chia trang ngang, cạnh trên/dưới đứng yên, chỉ lật trái–phải. false: cuộn dọc như trang chủ
@@ -1774,7 +1755,6 @@ function applyTheme(){
   $$('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.theme));
 }
 function applyFs(){
-  pgHold();                                       // 09b: nhớ câu đang đọc TRƯỚC khi chữ đổi cỡ
   document.documentElement.style.setProperty('--fs', S.fs + 'px');
   $('#fsSel').value = String(S.fs);
   applyBig();
@@ -1819,7 +1799,6 @@ function loadFont(name){                                  // trả về Promise:
 function applyFont(){
   if (!FONTS[S.font] || FONTS[S.font].hidden) S.font = 'Merriweather';
   /* Chữ chỉ hiện khi font đã sẵn sàng (tối đa 1,5 giây): không còn cảnh số chương to / chữ nháy đổi kiểu khi mở lại app */
-  pgHold();
   const de = document.documentElement; de.classList.add('fw');
   /* 2026.12.08a: font tải qua mạng. Trước đây nếu quá 2,5 giây thì chữ hiện bằng font dự phòng, rồi font thật về TRỄ (có khi nhiều giây sau, lúc iPhone vừa có mạng lại) → chữ đổi hình, số trang đổi, trang nhảy giữa lúc đang đọc.
      Nay: quá hạn → bỏ hẳn việc nạp font đó trong phiên này (gỡ liên kết), giữ font dự phòng ổn định từ đầu đến cuối; lần mở app sau sẽ thử lại. Lần đổi font do người dùng chọn thì chờ lâu hơn (8 giây). */
@@ -3174,23 +3153,8 @@ window.addEventListener('openLesson', e => {
     setTimeout(() => { try { if (!lsEl.hidden && document.activeElement !== lsRich) lsFocus(); } catch(e){} }, 280);
   }
 });
-lsEl.addEventListener('click', e => { if (e.target === lsEl) lsUserClose(); });
-$('#lsClose').onclick = lsUserClose;
-/* 09a: đóng khung soạn (nút ✕ / chạm nền) khi còn chữ chưa lưu → tự lưu, có nút Hoàn tác */
-function lsUserClose(){
-  if (lsCur && !lsEl.hidden && lsDirty){
-    const before = JSON.stringify(LS);
-    if (lsPersist() && JSON.stringify(LS) !== before){
-      toastAct('✍️ Đã tự lưu ghi chú', 'Hoàn tác', () => { LS = JSON.parse(before); saveLS(); });
-    }
-    lsDirty = false;
-  }
-  lsClose();
-}
-/* 09a: ẩn app, đóng trang hoặc app tự tải lại bản mới → lưu ngay phần đang gõ */
-const lsAutoKeep = () => { try { if (lsCur && !lsEl.hidden && lsDirty) lsPersist(); } catch(e){} };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') lsAutoKeep(); });
-addEventListener('pagehide', lsAutoKeep);
+lsEl.addEventListener('click', e => { if (e.target === lsEl) lsClose(); });
+$('#lsClose').onclick = lsClose;
 function lsPersist(){                                         // lưu ghi chú đang soạn; trả về true nếu có lưu
   if (!lsCur) return false;
   if (lsDirty) lsSyncNow();
@@ -4044,8 +4008,15 @@ $('#copyGo').onclick = async () => {
     body += (body ? ((poemV(v) || poemV(verses[i - 1] || {})) ? '\n' : ' ') : '') + t;
   });   // không kèm số câu, bỏ dấu chú thích (giữ lời trong ngoặc là chữ của câu)
   const text = `\u201C${body}\u201D (${ref})`;
-  try { await navigator.clipboard.writeText(text); toast('Đã sao chép ' + ref); }
-  catch(e){ prompt('Sao chép đoạn văn:', text); }
+  let ok = false;                                                  // 2026.12.08k: chép ngay trong cú chạm (iPhone/iPad bắt buộc); lỗi thì thử cách dự phòng thay vì hiện hộp thoại bắt chạm lần hai
+  try { ok = !!(navigator.clipboard && navigator.clipboard.writeText); if (ok) await navigator.clipboard.writeText(text); } catch(e){ ok = false; }
+  if (!ok){
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length); ok = document.execCommand('copy'); ta.remove();
+    } catch(e){ ok = false; }
+  }
+  if (ok) toast('Đã sao chép ' + ref); else prompt('Sao chép đoạn văn:', text);
   clearSelection();
 };
 function compressRange(a){ // [1,2,3,5] -> "1-3,5"
@@ -4459,8 +4430,8 @@ function fixMk(ch){
   return ch;
 }
 function normVerses(ch){
-  if (Array.isArray(ch)) return ch.map((v, i) => (v === null || typeof v !== 'object')
-    ? { n:i + 1, t:String(v ?? '') }
+  if (Array.isArray(ch)) return ch.map((v, i) => typeof v === 'string'
+    ? { n:i + 1, t:v }
     : Object.assign(
         { n:Number(v.n ?? v.verse ?? v.number ?? i + 1), t:String(v.t ?? v.text ?? '') },
         v.h ? { h:String(v.h) } : {}, v.pre ? { pre:String(v.pre) } : {}, v.p ? { p:true } : {}, +v.e > +v.n ? { e:+v.e } : {},
@@ -4483,26 +4454,11 @@ function normBible(j){
 
 
 /* --- Ghi vào IndexedDB --- */
-/* 09a: xóa cũ + ghi mới trong MỘT giao dịch: app bị tắt giữa chừng hoặc máy đầy thì nội dung cũ vẫn còn nguyên */
-async function dbWriteBible(recs, metas, replace){
-  if (MEM.on){
-    if (replace){ await dbClear('bookMeta'); await dbClear('books'); }
-    await dbPut('books', recs); await dbPut('bookMeta', metas); return;
-  }
-  return new Promise((res, rej) => {
-    const tx = db.transaction(['books', 'bookMeta'], 'readwrite');
-    tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error || new Error('Không ghi được vào bộ nhớ.'));
-    try {
-      const B = tx.objectStore('books'), M = tx.objectStore('bookMeta');
-      if (replace){ B.clear(); M.clear(); }
-      recs.forEach(x => B.put(x)); metas.forEach(x => M.put(x));
-    } catch(e){ try { tx.abort(); } catch(x){} rej(e); }
-  });
-}
 async function importBible(books, mode){
-  books = books.filter(b => !isDemoBook(b));
   if (!books.length) throw new Error('Không tìm thấy sách Kinh Thánh hợp lệ.');
-  const existing = mode === 'replace' ? [] : await dbAll('bookMeta');
+  books = books.filter(b => !isDemoBook(b));
+  if (mode === 'replace'){ await dbClear('bookMeta'); await dbClear('books'); }
+  const existing = await dbAll('bookMeta');
   const map = new Map(existing.map(m => [m.name, m]));
   let max = existing.reduce((a, m) => Math.max(a, m.order), 0);
   const metas = books.map(b => {
@@ -4510,7 +4466,8 @@ async function importBible(books, mode){
     const m = map.get(b.name) || { name:b.name, order:(b.no && !taken.has(b.no)) ? (max = Math.max(max, b.no), b.no) : ++max };   // sách mới có số thứ tự (từ tệp xuất) → về đúng vị trí 1–66
     m.abbr = b.abbr || m.abbr || ''; if (b.sub) m.sub = b.sub; if (b.title) m.title = b.title; if (b.subPos) m.subPos = b.subPos; if (b.dc) m.dc = b.dc; m.chapterCount = b.chapters.length; return m;
   });
-  await dbWriteBible(books.map(b => ({ name:b.name, chapters:b.chapters })), metas, mode === 'replace');
+  await dbPut('books', books.map(b => ({ name:b.name, chapters:b.chapters })));
+  await dbPut('bookMeta', metas);
   return { msg:`${books.length} sách Kinh Thánh`, first:books.length ? books[0].name : null };
 }
 
@@ -4658,9 +4615,6 @@ async function rawFetch(){
 const DATA_CACHE = 'kt-data-v1', dataKeyUrl = () => new URL('./__ktdata__.json', location.href).href;
 async function dataCachePut(text){
   try { if (!('caches' in self) || !text || !GH.repo) return;
-    /* 09a: chỉ cất khi đúng là tệp Kinh Thánh đọc được (không cất trang đăng nhập wifi, tệp tải dở, thông báo lỗi) */
-    const j = JSON.parse(String(text).replace(/^\uFEFF/, '')), b = j && (j.bible || j), list = b && (Array.isArray(b) ? b : b.books);
-    if (!(list ? list.some(x => x && x.chapters) : b && Object.values(b).some(v => v && typeof v === 'object'))) return;
     const c = await caches.open(DATA_CACHE);
     await c.put(dataKeyUrl(), new Response(text, { headers:{ 'content-type':'application/json', 'x-kt-repo':GH.repo } }));
   } catch(e){}
@@ -4760,11 +4714,9 @@ async function syncReadOnly(A, o){
   if (r.version === SY.sha && hasLocal){ SY.at = Date.now(); if (r.blob) SY.blob = r.blob; saveSY(); setSync('ok', 'Nội dung đã là bản mới nhất.'); return; }
   if (!normBible((r.payload || {}).bible || r.payload || {}).length) throw new Error(`Dữ liệu trên ${A.label} chưa có nội dung Kinh Thánh.`);
   if (!SY.sha && hasLocal){                       // máy này có dữ liệu riêng chưa từng đồng bộ
-    if (o.auto){ setSync('conflict', `Máy này đã có dữ liệu riêng khác với ${A.label}. Vào Cài đặt → Cập nhật ứng dụng → Kiểm tra để chọn.`); toast(`Dữ liệu máy này khác ${A.label} – vào Cài đặt → Cập nhật ứng dụng → Kiểm tra để chọn`); return; }
+    if (o.auto){ setSync('conflict', `Máy này đã có dữ liệu riêng khác với ${A.label}. Vào Quản lý dữ liệu → Đồng bộ ngay để chọn.`); toast(`Dữ liệu máy này khác ${A.label} – vào Quản lý dữ liệu → Đồng bộ ngay để chọn`); return; }
     syncBusy = false;
-    syncAsking = true;
     const c = await choose('Dữ liệu khác nhau', 'Máy này đang có dữ liệu riêng. Thay bằng dữ liệu từ ' + A.label + '?', [{ t:`⬇️ Lấy dữ liệu từ ${A.label} (bỏ bản trong máy)`, cls:'primary' }, { t:'Để sau' }]);
-    syncAsking = false;
     syncBusy = true;
     if (c !== 0){ setSync('conflict', 'Chưa chọn bản nào.'); return; }
   }
@@ -4774,7 +4726,7 @@ async function syncReadOnly(A, o){
 
 /* --- Trạng thái hiển thị --- */
 const SYNC_TXT = { off:'', ok:'☁ Đã đồng bộ', busy:'⟳ Đang đồng bộ…', dirty:'● Chờ đồng bộ', err:'⚠ Lỗi đồng bộ', conflict:'⚠ Cần chọn', offline:'☁ Chưa có mạng' };
-let syncState = 'off', syncMsg = '', syncBusy = false, syncAsking = false, lastCheck = 0;
+let syncState = 'off', syncMsg = '', syncBusy = false, lastCheck = 0;
 function setSync(st, msg){ syncState = st; syncMsg = msg || ''; updateSyncUI(); }
 function updateSyncUI(){
   const on = syncOn();
@@ -4788,7 +4740,7 @@ function updateSyncUI(){
 
 async function syncNow(o = {}){
   const A = Store.cur();
-  if (!A || !A.configured() || syncBusy || syncAsking) return;   // 09a: đang chờ người dùng chọn thì không chạy lượt đồng bộ khác
+  if (!A || !A.configured() || syncBusy) return;
   if (!navigator.onLine){ setSync('offline', 'Sẽ tự đồng bộ khi có mạng.'); return; }
   if (SY.store !== A.id){ SY = { sha:SY.store ? '' : SY.sha, dirty:SY.dirty, at:SY.store ? 0 : SY.at, store:A.id }; saveSY(); }   // đổi nơi lưu → coi như chưa từng đồng bộ với nơi mới
   syncBusy = true; setSync('busy'); lastCheck = Date.now();
@@ -4804,15 +4756,13 @@ async function syncNow(o = {}){
     } else {
       const conflict = SY.dirty || (!SY.sha && hasLocal);
       if (!conflict){ await pullFrom(A); setSync('ok', `Đã cập nhật nội dung mới từ ${A.label}.`); toast('Đã cập nhật nội dung mới'); }
-      else if (o.auto){ setSync('conflict', `Máy này và ${A.label} đều có nội dung khác nhau. Vào Cài đặt → Cập nhật ứng dụng → Kiểm tra để chọn.`); toast(`Dữ liệu máy này và ${A.label} khác nhau – vào Cài đặt → Cập nhật ứng dụng → Kiểm tra để chọn bản giữ lại`); }
+      else if (o.auto){ setSync('conflict', `Máy này và ${A.label} đều có nội dung khác nhau. Vào Quản lý dữ liệu → Đồng bộ ngay để chọn.`); toast(`Dữ liệu máy này và ${A.label} khác nhau – vào Quản lý dữ liệu → Đồng bộ ngay để chọn bản giữ lại`); }
       else {
         syncBusy = false;
         const opts = [{ t:`⬇️ Lấy dữ liệu từ ${A.label} (bỏ bản trong máy)` }];
         opts.unshift({ t:`⬆️ Giữ dữ liệu máy này (ghi đè ${A.label})`, cls:'primary' });
         opts.push({ t:'Để sau' });
-        syncAsking = true;
         const c = await choose('Dữ liệu khác nhau', `Nội dung trong máy và trên ${A.label} không giống nhau. Bạn muốn giữ bản nào?`, opts);
-        syncAsking = false;
         const pick = opts[c] ? opts[c].t : '';
         syncBusy = true; setSync('busy');
         if (pick.startsWith('⬆️')){ await pushTo(A, false); setSync('ok', `Đã ghi đè ${A.label} bằng dữ liệu máy này.`); }
@@ -4994,7 +4944,7 @@ $('#updBkNow').onclick = async () => { try { await dtExport(); } catch(e){ toast
    IndexedDB và localStorage (dấu trang, ghim, ghi chú, tô màu, cài đặt) → dữ liệu cá nhân của người đọc còn nguyên. */
 async function ktPurgeShell(){
   try { if ('caches' in window){ const ks = await caches.keys(); await Promise.all(ks.filter(k => k !== MEM_CACHE && k !== DATA_CACHE).map(k => caches.delete(k))); } } catch(e){}
-  try { if ('serviceWorker' in navigator){ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.filter(r => r.scope === new URL('./', location.href).href).map(r => r.unregister())); /* 09a: không gỡ nhầm app khác cùng tên miền */ } } catch(e){}
+  try { if ('serviceWorker' in navigator){ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } } catch(e){}
 }
 $('#btnUpd').onclick = async () => {
   const btn = $('#btnUpd'), msg = $('#updMsg'); if (btn.disabled) return;
@@ -5007,7 +4957,6 @@ $('#btnUpd').onclick = async () => {
       say('Đang kiểm tra nội dung mới…');
       for (let k = 0; k < 30 && syncBusy; k++) await new Promise(r => setTimeout(r, 500));
       const before = SY.sha; await syncNow({ auto:true, force:true });
-      if (syncState === 'conflict') await syncNow({ force:true });       // 09a: hiện hộp chọn bản dữ liệu ngay tại đây
       pre = syncState === 'ok' ? (SY.sha !== before ? '✔ Đã cập nhật nội dung mới (gồm phần Giới thiệu).' : '✔ Nội dung đã là bản mới nhất.')
           : syncState === 'offline' ? 'Chưa có mạng nên chưa kiểm tra được nội dung.' : '⚠ Nội dung chưa cập nhật được: ' + (syncMsg || 'hãy thử lại sau.');
       say('Đang kiểm tra phiên bản app…');
@@ -6276,6 +6225,7 @@ function pgBrk0(art, W, lh){
    Vì cả từ luôn nằm trên một dòng nên không thể bị chia sang hai trang. Không dựa vào đo đạc toạ độ (Safari/iPhone đo sai trong cột) → kết quả giống nhau trên mọi máy.
    Chữ không đổi (textContent y nguyên); chỉ làm trong chế độ Trang giấy, thoát chế độ này thì gỡ sạch (pgNmClear). */
 function pgNmClear(art){
+  art._nmH = false;
   const ps = new Set();
   art.querySelectorAll('span.pgnm').forEach(sp => { const p = sp.parentNode; sp.replaceWith(document.createTextNode(sp.textContent)); if (p) ps.add(p); });
   art.querySelectorAll('wbr.pgw').forEach(w => { const p = w.parentNode; w.remove(); if (p) ps.add(p); });
@@ -6300,6 +6250,7 @@ function pgNmGroups(word){
   return out;
 }
 function pgNmWrap(art){
+  if (art._nmH) return;                                            // 2026.12.09a: chuỗi HTML đã được bọc sẵn (pgNmHTML) → khỏi duyệt lại hàng nghìn nút chữ
   const list = [], vw = art.parentElement ? art.parentElement.clientWidth : 0, fsz = parseFloat(getComputedStyle(art).fontSize) || 18;
   const maxCh = vw ? Math.floor(vw * 0.9 / (fsz * 0.56)) : 99;      // cụm quá dài so với bề ngang trang (cỡ chữ rất lớn + máy rất hẹp) thì không bọc, để còn xuống dòng được
   const w = document.createTreeWalker(art, NodeFilter.SHOW_TEXT, { acceptNode: n =>
@@ -6375,6 +6326,9 @@ function pgCountIn(){
     if (e){ pg.pages = e.pages; pgIndexFlow({ cr:e.cr || {}, pv:e.pv || [] }); a._lay = st0; pfm('pgCount: dùng bản đã lưu', t0); if (a._rec && a._rec.q) pgRefineSoon(); return; }
     let t1 = pfm('pgCount: tra bản lưu (không có/không khớp)', t0);
     pgFitArt(a, true); t1 = pfm('pgCount: dàn nhanh (pgFitSpread)', t1);
+    if (pg.preview && a._rec && a._rec.q){                          // 2026.12.09a: bản xem ngay chỉ vài chương → cân luôn cho xong (rẻ) để lúc dàn cả cuốn không còn nhích chữ; bỏ cân trang cuối vì chưa phải cuối cuốn
+      try { const r = a._rec, lh = parseFloat(r.lh), n = Math.max(1, Math.round(r.colh / lh)); if (lh > 0 && r.colh > 0){ const g = pgJustifyGen(a, pgW(), lh, n, r.top, r); while (!g.next().done); } delete r.q; } catch(e){}
+    }
     pg.pages = pgPagesOf(a, pgW()); t1 = pfm('pgCount: đếm trang', t1);
     pgIndexFlow(); pfm('pgCount: lập bảng tra trang (đo từng câu)', t1);
     a._lay = st0; pgcStore(a, ck, pg.pages, { cr:pg.cr, pv:pg.pv }); pgRefineSoon();
@@ -6386,25 +6340,12 @@ function pgFoot(){
   $('#pgPos').innerHTML = pg.preview ? '<span class="pglab">Đang đánh số trang…</span>' : `<span class="pglab">Trang</span><b class="pgcur">${pg.page + 1}</b><span class="pgtot"> / ${pg.pages}</span>`;
   $('#pgBook').textContent = curBook ? (pg2On() ? pgRangeLabel() : `${curBook.name} · ${S.chapter}`) : '';
 }
-/* 09b: câu đầu trang trước khi đổi cỡ chữ / phông. Giữ nguyên cho tới khi người đọc sang trang khác, nên chỉnh nhiều lần vẫn không trôi. */
-function pgHold(){
-  try {
-    if (!pgOn()) return;
-    if (!pgWantEl()) pg.vWant = null;               // dấu “câu vừa nhảy tới” đã cũ: bỏ, kẻo trùng số trang sau khi dàn lại rồi kéo người đọc về chỗ cũ
-    if (pg.hold && pg.hold.page === pg.page && pg.hold.book === S.book) return;
-    pg.hold = pgNoChrome(() => {
-      const left = $('#pgView').getBoundingClientRect().left;
-      const v = $$(pgVsSel().replace(/\[data-ch="\d+"\]/, '')).find(e => { const r = e.getClientRects()[0]; return r && r.left >= left - 2; });
-      return v ? { ch:pg2On() ? +v.dataset.ch : S.chapter, n:v.dataset.n, page:pg.page, book:S.book } : null;
-    });
-  } catch(e){}                                      // gọi lúc khởi động, khi phần chia trang chưa sẵn sàng
-}
 function pgGo(p){
   if (!pgOn()) return;
   fnPopClose();
   if (!pg.pages || pg.dirty){ pgCount(); pg.dirty = false; }
   pg.page = Math.max(0, Math.min(p, pg.pages - 1));
-  if (pg.hold && pg.hold.page !== pg.page) pg.hold = null;
+  try { pgRefineHead(); } catch(e){}                                // cân sẵn trang đang xem (2 cột) trước khi vẽ
   pgSetX($('#bibleText'), pg.page, pgW()); pgFoot(); pgLiveSync(); clearTimeout(pg.svT); pg.svT = setTimeout(syncVerse, 250); pgPrep(); rsTrack();
 }
 /* Khi menu dưới đang hiện (class pgchrome), khung trang bị thu nhẹ bằng scale(--pgfit): mọi phép đo theo toạ độ màn hình bị co theo → số trang của câu bị tính LỆCH (câu nằm ở trang sau mà app tưởng ở trang trước).
@@ -6449,11 +6390,6 @@ function pgRefresh(keepVerse){                                     // dựng l�
   if (pg.toEnd){ pg.toEnd = false; return pgGo(pg.pages - 1); }
   const wv = pgWantEl();
   if (wv){ pgGo(pgPageOf(wv)); if (pg.vWant) pg.vWant.page = pg.page; return; }   // vừa nhảy tới câu ghim: bám theo câu, không bám số trang
-  const h = pg.hold;                                                // 09b: vừa đổi cỡ chữ / phông → về trang chứa câu đã nhớ
-  if (keepVerse === undefined && h && h.page === pg.page && h.book === S.book){
-    const held = pgVerseEl(h.ch, +h.n);
-    if (held){ pgGo(pgPageOf(held)); h.page = pg.page; pg.hold = h; return; }
-  }
   if (keepVerse === undefined && widthSame) return pgGo(pg.page);   // chỉ đổi chiều cao (thanh địa chỉ iPhone co giãn) → giữ nguyên trang, không nhảy
   const n = keepVerse === undefined ? pgFirstVisible() : keepVerse, el = n ? $('#v' + n) : null;
   if (el) pgGo(pgPageOf(el)); else pgGo(pg.page);
@@ -6587,6 +6523,20 @@ function pgShadow(){
   document.body.appendChild(node); pg.sh = { key, node }; return node;
 }
 const pgSnap = () => S.book + '|' + S.chapter + '|' + pg.page + '|' + pg.pages;
+function pgRefineNb(a2, ck, W, pages){                              // cân ngầm bản dựng sẵn của sách kế (cùng cách cân như sách đang đọc), xong thì ghi lại để lật sang dùng bản đã cân
+  const r = a2._rec, lh = parseFloat(r.lh), n = Math.max(1, Math.round(r.colh / lh)), TOP = r.top; if (!(lh > 0) || !(r.colh > 0)) return;
+  const gen = (function*(){ yield* pgJustifyGen(a2, W, lh, n, TOP, r); yield* pgBalanceGen(a2, W, lh, TOP, r); })();
+  const step = () => {
+    if (!a2.isConnected || !r.q) return;
+    if (pgcBusy()){ setTimeout(step, 400); return; }
+    let done = false, bad = null; const t0 = performance.now();
+    pgNoChrome(() => { try { while (!done && performance.now() - t0 < 9) done = !!gen.next().done; } catch(err){ bad = err; done = true; } });
+    if (!done){ pgcIdle(step); return; }
+    if (bad) return; delete r.q;
+    try { const idx = pgNoChrome(() => pgIndexOf(a2, W)); if (pg.fit && pg.fit.rec === r) pg.fit.idx = idx; pgcStore(a2, ck, pages, idx); } catch(e){}
+  };
+  setTimeout(step, 400);
+}
 async function pgMake(dir){                                        // trả về { node, commit, page?, shadow? } hoặc null nếu hết sách
   const W = pgW(), snap = pgSnap();
   if (dir > 0 ? pg.page < pg.pages - 1 : pg.page > 0){
@@ -6598,8 +6548,8 @@ async function pgMake(dir){                                        // trả về
   const html = nb.html;
   const nx = pgDiv('pgv'); nx.innerHTML = `<article class="reader${S.view !== 'verse' ? ' print' : ''}${html.includes('class="poem"') ? ' poetry' : ''}">${html}</article>`;
   nx.style.opacity = '0'; document.body.appendChild(nx);     // đo số trang của chương kế khi chưa lật
-  const a2 = nx.firstElementChild; let ent = null, ck = '';
-  if (nb.flow && pg2On()){ ck = pgcKey(nb.name); a2._sig = pgcSig(html); try { await pgcLoad(ck); ent = pgcApply(a2, ck, W); } catch(e){ ent = null; } }   // 2026.12.08g: sách kế đã có bản lưu → khỏi dàn lại
+  const a2 = nx.firstElementChild; let ent = null, ck = ''; if (nb.flow) a2._nmH = true;
+  if (nb.flow && pg2On()){ ck = pgcKey(nb.name); a2._sig = pgcSig(html); try { await pgcLoad(ck); ent = pgcApply(a2, ck, W, true); } catch(e){ ent = null; } }   // bản dựng sẵn nằm trong khung ẩn (bề rộng đo = 0) → không đo lại số trang ở đây, tin số trang đã lưu   // 2026.12.08g: sách kế đã có bản lưu → khỏi dàn lại
   if (!ent) pgFitArt(a2, nb.flow && pg2On());
   const pages = ent ? ent.pages : pgPagesOf(a2, W);
   pgSetX(a2, dir > 0 ? 0 : pages - 1, W);
@@ -6607,6 +6557,7 @@ async function pgMake(dir){                                        // trả về
   if (!ent && ck) pgcStore(a2, ck, pages, idx2);
   { const st = a2.style;      // nhớ kết quả dàn trang của chương kế: khi lật xong không phải đo lại lần nữa (đây là phần gây khựng ở cuối chương)
     pg.fit = { key:[nb.name, nb.ch, S.view, S.fs, S.font, innerWidth, innerHeight, S.paper ? 1 : 0].join('|'), lh:st.lineHeight, pt:st.paddingTop, pb:st.paddingBottom, h:st.height, pages, brk:(a2._brk || []).slice(), rec:a2._rec || null, idx:idx2 }; }
+  if (nb.flow && pg2On() && ck && a2._rec && a2._rec.q) pgRefineNb(a2, ck, W, pages);   // 2026.12.08k: cân sẵn sách kế ở nền → lật sang khỏi nhích chữ
   return { node:nx, commit: async () => { if (pgSnap() !== snap) return; pg.toEnd = dir < 0; await (nb.flow ? openBook(nb.name, nb.ch) : stepChapter(dir)); } };
 }
 function pgSync(){                                                  // đo lại số trang ngay trước khi lật: số trang cũ có thể đã lỗi thời (font tải xong, đổi cỡ chữ…)
@@ -6623,7 +6574,7 @@ async function pgBegin(dir){                                       // trả về
   else m = await pgMake(dir);
   if (!m) return null;
   if (m.shadow) pgSetX(m.node.firstElementChild, m.page, pgW());
-  m.node.style.opacity = ''; m.node.style.pointerEvents = '';
+  m.node.style.opacity = '';                                      // pointer-events giữ nguyên 'none' từ lúc dựng: đổi thuộc tính KẾ THỪA này làm trình duyệt tính lại kiểu của cả ~7.500 phần tử trong bản sao trang → khựng mỗi lần lật
   return { sg:pgStage(dir, m.node, m.shadow), commit:m.commit };
 }
 function pgTween(sg, from, to, ms, ease){
@@ -6776,7 +6727,36 @@ function pgColsSync(){ pgIntVars();                                             
 function flowHTML(rec, live, view, pl, po, from, to){              // cả cuốn (hoặc đoạn chương [from, to)): chương đang đọc dùng id {pl}{n}, các chương khác {po}{ch}_{n}
   let h = '';
   for (let i = from || 0, end = to || rec.chapters.length; i < end; i++){ const ch = i + 1; h += paperHTML(rec.name, ch, rec.chapters[i] || [], view, ch === live ? pl : po + ch + '_', true); }
-  return h;
+  return pgNmHTML(h);
+}
+/* 2026.12.09a: bọc tên riêng nhiều âm ngay trên CHUỖI HTML (trình duyệt dựng một lượt) thay vì chui vào từng nút chữ để tạo hàng nghìn <span>/<wbr> (trước đây ~0,2 giây mỗi lần mở sách trên máy yếu).
+   Cùng luật với pgNmWrap (bỏ qua chữ trong sup / .vn / .dc / .fnk / [hidden]); pgNmWrap sau đó chỉ còn việc duyệt nhẹ vì chữ đã nằm trong .pgnm. */
+function pgNmHTML(html){
+  if (html.indexOf('-') < 0 && html.indexOf('\u2010') < 0 && html.indexOf('\u2011') < 0) return html;
+  const ar = document.getElementById('bibleText'), vw = ar && ar.parentElement ? ar.parentElement.clientWidth : 0, fsz = (ar && parseFloat(getComputedStyle(ar).fontSize)) || 18;
+  const maxCh = vw ? Math.floor(vw * 0.9 / (fsz * 0.56)) : 99;
+  const VOID = /^(br|wbr|img|hr|input|meta|link)$/i, parts = html.split(/(<[^>]*>)/), stack = []; let ex = 0, out = '';
+  for (let i = 0; i < parts.length; i++){
+    const p = parts[i];
+    if (!p) continue;
+    if (p.charCodeAt(0) === 60){                                    // thẻ
+      if (p.charCodeAt(1) === 47){ const e = stack.pop(); if (e) ex -= e; }
+      else if (p.charCodeAt(1) !== 33 && !/\/>$/.test(p)){
+        const tag = (p.match(/^<([a-zA-Z0-9]+)/) || [])[1] || '';
+        if (!VOID.test(tag)){ const e = (/^sup$/i.test(tag) || /\sclass="[^"]*\b(vn|dc|fnk|pgnm)\b/.test(p) || /\shidden[\s>=]/.test(p)) ? 1 : 0; stack.push(e); ex += e; }
+      }
+      out += p; continue;
+    }
+    if (ex || !/[-\u2010\u2011]/.test(p)){ out += p; continue; }
+    PGNM_RE.lastIndex = 0; let m, pos = 0, r = '';
+    while ((m = PGNM_RE.exec(p))){
+      if (m.index > pos) r += p.slice(pos, m.index);
+      pgNmGroups(m[0]).forEach((g, k) => { if (k) r += '<wbr class="pgw">'; r += g.length > maxCh ? g : '<span class="pgnm">' + g + '</span>'; });
+      pos = m.index + m[0].length;
+    }
+    out += r + p.slice(pos);
+  }
+  return out;
 }
 function flowSetLive(ch){
   const a = $('#bibleText'), old = a._live; if (old === ch) return;
@@ -6796,7 +6776,7 @@ function flowRender(verses){
   a.classList.toggle('ktpv', !!pv);
   if (!pv && f && f.book === curBook && f.view === S.view && f.len === len && a.querySelector('.v[data-ch]')){ flowSetLive(S.chapter); return; }   // cùng cuốn, nội dung không đổi: không dựng lại
   let _t = pfN(); const html = flowHTML(curBook, S.chapter, S.view, 'v', 'c', pv && pv.from, pv && pv.to); _t = pfm('flowHTML (ghép chuỗi HTML cả cuốn)', _t);
-  a.innerHTML = html; a._lay = ''; _t = pfm('innerHTML (trình duyệt dựng DOM)', _t); a._sig = pv ? '' : pgcSig(html); pfm('mã băm nội dung', _t);                       // 2026.12.08g: mã băm nội dung cả cuốn (bỏ id) → kiểm tra bản dàn trang đã lưu còn đúng không
+  a.innerHTML = html; a._nmH = true; a._lay = ''; _t = pfm('innerHTML (trình duyệt dựng DOM)', _t); a._sig = pv ? '' : pgcSig(html); pfm('mã băm nội dung', _t);                       // 2026.12.08g: mã băm nội dung cả cuốn (bỏ id) → kiểm tra bản dàn trang đã lưu còn đúng không
   a._flow = pv ? null : { book:curBook, view:S.view, len }; a._live = S.chapter; a._fresh = true;
 }
 function pgSetLive(c){
@@ -7065,9 +7045,16 @@ function pgJlUndo(art, rec, n0){                                   // bỏ các 
   const ch = art.children;
   (rec.jl || []).splice(n0).forEach(([i, k]) => { const b = ch[i], e = b && (k < 0 ? b : b.querySelectorAll(k >= 1000 ? '.pl' : '.v')[k >= 1000 ? k - 1000 : k]); if (e){ e.style.lineHeight = ''; e.style.removeProperty('--lh'); delete e.dataset.jl; } });
 }
-function pgBalance(art, W, lh, TOP, rec){
-  const kids = Array.from(art.children), aR = art.getBoundingClientRect(), base = aR.top + TOP, S2 = W / 2;
+function pgBalance(...a){ const g = pgBalanceGen(...a); while (!g.next().done); }   // bản chạy một lèo
+function* pgBalanceGen(art, W, lh, TOP, rec){   // 2026.12.09a: dạng generator — mỗi lần thử vị trí ngắt là một lát nhỏ, không chặn máy cả trăm ms
+  const kids0 = Array.from(art.children), aR = art.getBoundingClientRect(), base = aR.top + TOP, S2 = W / 2;
   const col = x => Math.max(0, Math.floor((x - aR.left + 2) / S2));
+  /* 2026.12.09a: chỉ đo phần đuôi của cuốn (các khối nằm ở hai cột cuối) thay vì mọi khối của cả cuốn — trước đây cân trang cuối đo hàng nghìn khối → đứng máy gần nửa giây */
+  let kids = kids0;
+  { let cm = -1, i0 = kids0.length - 1;
+    for (; i0 >= 0; i0--){ const rs = kids0[i0].getClientRects(); if (!rs.length) continue; let h = false; for (const rc of rs) if (rc.height > .5){ cm = Math.max(cm, col(rc.left)); h = true; } if (h) break; }
+    if (cm >= 0){ let j = i0; for (; j > 0; j--){ const rs = kids0[j].getClientRects(); let mx = -1; for (const rc of rs) if (rc.height > .5) mx = Math.max(mx, col(rc.left)); if (mx >= 0 && mx < cm - 2) break; }
+      kids = kids0.slice(Math.max(0, j)); } }
   const bt = (blks, tb = new Map()) => { blks.forEach(b => pgTextRects(b).forEach(rc => { const c = col(rc.left); tb.set(c, Math.max(tb.has(c) ? tb.get(c) : -1e9, rc.bottom - base)); })); return tb; };
   const tb0 = bt(kids), maxCol = Math.max(-1, ...tb0.keys());
   if (maxCol < 2) return;                                          // trang đầu cuốn (tên sách trải hai cột): để nguyên
@@ -7089,6 +7076,7 @@ function pgBalance(art, W, lh, TOP, rec){
     if (!pgBalPut(art, pos)) { pgBalClear(art); continue; }
     const tb = bt(blks), mc = Math.max(...tb.keys()), ok = mc === R && tb.has(L) && tb.has(R) && pgPagesOf(art, W) === P0;
     pgBalClear(art);
+    yield;
     if (!ok) continue;
     const dl = tb.get(L) - tb.get(R), sc = dl > 0 ? R : L, nl = Math.max(1, Math.round((tb.get(sc) - TOP) / lh));
     trials.push({ pos, dl, score:Math.abs(dl) <= 1 ? 0 : Math.abs(dl) / nl });   // score = mức giãn dòng mỗi dòng cần để cột ngắn bằng cột dài
@@ -7103,7 +7091,7 @@ function pgBalance(art, W, lh, TOP, rec){
   };
   let best = null;
   for (const t of trials.slice(0, 12)){                             // nhận ngay phương án đầu tiên cho hai cột bằng nhau
-    const r = attempt(t.pos);
+    const r = attempt(t.pos); yield;
     if (r.res <= 0.8){ rec.bl = t.pos; if (r.bh) rec.bh = r.bh; return; }
     if (!best || r.res < best.res) best = { pos:t.pos, res:r.res };
     pgJlUndo(art, rec, r.n0); pgBalClear(art);
@@ -7120,7 +7108,7 @@ function pgBalance(art, W, lh, TOP, rec){
    Chỉ giãn đúng các dòng nằm gọn trong cột ngắn; mỗi dòng tối đa +30% chiều cao dòng; sai lệch còn lại sau vài lượt đo được chấp nhận và để nguyên. Chạy lại mỗi khi đổi cỡ chữ vì nằm trong cùng bước dàn trang. */
 function pgStretch(...a){ const g = pgStretchGen(...a); while (!g.next().done); }   // bản chạy một lèo (cân trang cuối)
 function* pgStretchGen(art, W, lh, TOP, rec, P0, bal){                  // bal = { c, tgt }: chỉ giãn cột c cho chân bằng tgt (cân hai cột trang cuối)
-  const kids = Array.from(art.children), S2 = W / 2, MAXE = (bal ? 0.6 : 0.3) * lh;
+  const kids = Array.from(art.children), S2 = W / 2, MAXE = (bal ? 0.15 : 0.08) * lh;   // 08j: giãn dòng tối đa +8% (cân trang cuối +15%) — trước đây +30% / +60% làm cột cuối chương trông thưa hẳn
   const meas = sub => {                                              // sub: chỉ đo các khối chữ này (mặc định cả sách)
     const aR = art.getBoundingClientRect(), base = aR.top + TOP, col = x => Math.max(0, Math.floor((x - aR.left + 2) / S2)), tb = new Map(), cn = new Map();
     (sub || kids).forEach(b => pgTextRects(b).forEach(rc => { const c = col(rc.left); tb.set(c, Math.max(tb.has(c) ? tb.get(c) : -1e9, rc.bottom - base)); cn.set(c, (cn.get(c) || 0) + 1); }));
@@ -7132,7 +7120,7 @@ function* pgStretchGen(art, W, lh, TOP, rec, P0, bal){                  // bal =
 
   const jl = [], same = (a, b, c) => a.cn.get(c) === b.cn.get(c) && a.cn.get(c + 1) === b.cn.get(c + 1) && (c < 1 || a.cn.get(c - 1) === b.cn.get(c - 1));   // số mảnh chữ mỗi cột không đổi = không có chữ nào bị đẩy sang cột khác
   for (let c = bal ? bal.c : 0, ce = bal ? bal.c + 1 : maxCol - (maxCol % 2); c < ce; c++){   // trang cuối (cả cột trái) do pgBalance lo
-    if (!bal) yield;                                                 // 2026.12.08g: nhường máy sau mỗi cột khi chạy ngầm
+    if (!bal) yield c;                                               // 2026.12.08g: nhường máy sau mỗi cột khi chạy ngầm · 2026.12.09a: báo cột đang tới để biết đã cân xong những trang nào
     const near = kids.filter((b, i) => sp[i][1] >= c - 1 && sp[i][0] <= c + 1);   // chỉ các khối chạm cột c-1…c+1: đo cả sách mỗi lượt thì sách dài (Thi-thiên) mất hàng chục giây
     m = meas(near); if (!m.tb.has(c)) continue;
     let slack = tmax - m.tb.get(c) - 0.1; if (slack < 1) continue;
@@ -7209,7 +7197,7 @@ async function pgcLoad(key){                                        // nạp b�
   })();
   await Promise.race([job, new Promise(r => setTimeout(r, 250))]);
 }
-function pgcApply(a, key, W){                                       // áp bản đã lưu lên khung chữ; trả về bản ghi nếu dùng được, null nếu phải dàn lại
+function pgcApply(a, key, W, noCheck){                                       // áp bản đã lưu lên khung chữ; trả về bản ghi nếu dùng được, null nếu phải dàn lại
   if (!key || !a || !a._sig || !pgcFontOK()) return null;
   const e = PGC.mem.get(key);
   if (!e || e.v !== PGC.v || e.sig !== a._sig || e.lay !== pgcLay() || !e.rec || !(e.pages >= 1)) return null;
@@ -7220,7 +7208,7 @@ function pgcApply(a, key, W){                                       // áp bản
     const st = a.style; st.lineHeight = r.lh; st.paddingTop = r.pt; st.paddingBottom = r.pb; st.height = r.h;
     const hds = a.querySelectorAll('.hd'); a._brk = (e.brk || []).slice(); a._brk.forEach(i => { if (hds[i]) hds[i].classList.add('pgbrk'); });
     pgApplyRec(a, r);
-    if (pgPagesOf(a, W) !== e.pages) throw new Error('pages');       // đo lại số trang thật: lệch bản lưu (máy/phông khác…) → bỏ bản lưu, dàn lại
+    if (!noCheck && a.getBoundingClientRect().width > W * 0.5 && pgPagesOf(a, W) !== e.pages) throw new Error('pages');       // đo lại số trang thật: lệch bản lưu (máy/phông khác…) → bỏ bản lưu, dàn lại
     return e;
   } catch(err){ try { pgResetSpread(a); } catch(_){} PGC.mem.set(key, null); return null; }
 }
@@ -7256,7 +7244,23 @@ try { if (PERF.on){ const de = document.documentElement; let had = de.classList.
 const pgcIdle = fn => { try { if (window.requestIdleCallback){ requestIdleCallback(fn, { timeout:500 }); return; } } catch(e){} setTimeout(fn, 32); };   // Safari chưa có requestIdleCallback → nghỉ 32ms giữa các lát
 const pgcBusy = () => pg.busy || pg.touching || document.hidden || selected.size > 0 || !!document.querySelector('.vmenu-bg');   // đang lật / chạm / chọn câu / mở menu → chờ, không nhích chữ dưới tay người đọc
 function pgRefineSoon(ms){ clearTimeout(PGC.rt); PGC.rt = setTimeout(pgRefineStart, ms == null ? 300 : ms); }
-function pgRefineStart(){
+/* 2026.12.09a: cân NGAY (đồng bộ, trước khi vẽ) các trang đang xem + 1 trang kế, phần còn lại của cuốn cân ngầm như cũ → trang đang đọc không bao giờ nhích chữ giữa chừng.
+   Làm ở pgGo (mọi lần đặt trang) nên cũng đúng khi lật nhanh hơn tốc độ cân ngầm, đổi cỡ chữ, mở sách... */
+function pgRefineHead(){
+  if (!pg2On() || !pgOn() || pg.preview || !curBook) return;
+  const a = document.getElementById('bibleText'), r = a && a._rec; if (!a || !r || !r.q) return;
+  const want = 2 * pg.page + 3;
+  let job = PGC.job && PGC.job.rec === r ? PGC.job : null;
+  if (!job){ pgRefineStart(want); return; }
+  pgRefineAdvance(job, want);
+}
+function pgRefineAdvance(job, want){
+  if (!job || PGC.job !== job || job.done || (job.col != null && job.col > want)) return;
+  let bad = null;
+  pgNoChrome(() => { try { for (;;){ const x = job.gen.next(); if (x.done){ job.done = true; break; } if (typeof x.value === 'number'){ job.col = x.value; if (x.value > want) break; } } } catch(err){ bad = err; job.done = true; job.bad = err; } });
+  if (job.done) pgRefineStep(job);                                 // xong hẳn → để pgRefineStep chốt (lưu bản đã cân)
+}
+function pgRefineStart(headCol){
   const a = document.getElementById('bibleText'), r = a && a._rec;
   if (!a || !r || !r.q || !pg2On() || !pgOn() || !curBook) return;
   if (PGC.job && PGC.job.rec === r) return;                          // bản này đang được cân rồi
@@ -7264,16 +7268,17 @@ function pgRefineStart(){
   if (!view || !(lh > 0) || !(r.colh > 0)) return;
   const W = pgW(view.clientWidth), n = Math.max(1, Math.round(r.colh / lh)), TOP = r.top;
   const job = PGC.job = { art:a, rec:r, sig:pgShKey(), ck, W, t0:pfN(), cpu:0 };
-  job.gen = (function*(){ yield* pgJustifyGen(a, W, lh, n, TOP, r); pgBalance(a, W, lh, TOP, r); })();
-  pgRefineStep(job);
+  job.gen = (function*(){ yield* pgJustifyGen(a, W, lh, n, TOP, r); yield* pgBalanceGen(a, W, lh, TOP, r); })();
+  if (typeof headCol === 'number') pgRefineAdvance(job, headCol);
+  if (PGC.job === job && !job.done) pgRefineStep(job); else if (PGC.job === job) pgRefineStep(job);
 }
 function pgRefineStep(job){
   if (PGC.job !== job) return;
   const a = job.art;
   if (!a.isConnected || a !== document.getElementById('bibleText') || a._rec !== job.rec || job.sig !== pgShKey() || job.ck !== pgcKey(curBook && curBook.name) || !pg2On() || !pgOn()){ PGC.job = null; return; }   // đổi sách / cỡ chữ / dàn lại → bỏ; lần dàn mới tự hẹn lịch cân mới
   if (pgcBusy()){ setTimeout(() => pgRefineStep(job), document.hidden ? 1000 : 350); return; }
-  let done = false, bad = null; const t0 = performance.now();
-  pgNoChrome(() => { try { while (!done && performance.now() - t0 < 9) done = !!job.gen.next().done; } catch(err){ bad = err; done = true; } });
+  let done = !!job.done, bad = job.bad || null; const t0 = performance.now();
+  if (!done) pgNoChrome(() => { try { while (!done && performance.now() - t0 < 9){ const x = job.gen.next(); done = !!x.done; if (!done && typeof x.value === 'number') job.col = x.value; } } catch(err){ bad = err; done = true; } });
   job.cpu += performance.now() - t0;
   if (!done){ pgcIdle(() => pgRefineStep(job)); return; }
   PGC.job = null; delete job.rec.q;
@@ -7281,10 +7286,6 @@ function pgRefineStep(job){
   if (bad){ try { console.warn('[Trang giấy] cân cột ngầm gặp lỗi, giữ bản dàn nhanh:', bad); } catch(_){} return; }
   try { pgNoChrome(() => pgIndexFlow()); pgFoot(); } catch(_){}      // đo lại bảng tra trang sau khi nhích dòng (an toàn, và để bản lưu chính xác)
   pgcStore(a, job.ck, pg.pages, { cr:pg.cr, pv:pg.pv });
-  try {                                                              // 09b: cân cột xong mà câu đang giữ sang trang khác → đi theo câu
-    const h = pg.hold;
-    if (h && h.page === pg.page && h.book === S.book){ const el = pgVerseEl(h.ch, +h.n); if (el){ h.page = pgPageOf(el); if (h.page !== pg.page) pgGo(h.page); } }
-  } catch(_){}
   pgPrepClear(true); pgPrep();                                       // bản dựng sẵn cho lật trang phải lấy theo bố cục đã cân
 }
 try { const _obPg = openBook;                                       // mở sách: nạp sẵn bản dàn trang đã lưu để lần dàn đầu dùng được ngay (đồng bộ)
@@ -7374,8 +7375,7 @@ async function dtApply(j, srcName){          // khôi phục từ một đối t
     [{ t:'Khôi phục (khuyên dùng)', cls:'primary' }, { t:'Thay hoàn toàn bằng bản này', cls:'danger' }, { t:'Hủy' }]);
   if (i !== 0 && i !== 1) return;
   await PStore.safety('Lưu tạm trước khi khôi phục');      // giữ lại bản hiện tại phòng khi chọn nhầm
-  if (i === 1){ RD = {}; LS = []; BM = []; RSH = []; saveRsh(); PH = []; savePH();
-    PLAN = null; savePlan(); RESUME = null; saveResume(); PCUST = null; try { localStorage.removeItem('kt.planCustom'); } catch(e){} }   // 09a: “Thay hoàn toàn” gồm cả kế hoạch và chỗ đọc tiếp
+  if (i === 1){ RD = {}; LS = []; BM = []; RSH = []; saveRsh(); PH = []; savePH(); }
   if (planOK(j.plan) && (i === 1 || !PLAN)){ PLAN = planNorm(j.plan); savePlan(); }
   if (j.planCustom && (i === 1 || !PCUST) && (j.planCustom.mode === 'days' || j.planCustom.mode === 'chapters')){ PCUST = { mode:j.planCustom.mode, val:j.planCustom.val }; try { localStorage.setItem('kt.planCustom', JSON.stringify(PCUST)); } catch(e){} }
   if (j.resume && j.resume.book && j.resume.ch >= 1 && (i === 1 || !RESUME)){ RESUME = { book:String(j.resume.book), ch:+j.resume.ch, n:+j.resume.n || 0, at:+j.resume.at || Date.now() }; saveResume(); }
@@ -7387,7 +7387,7 @@ async function dtApply(j, srcName){          // khôi phục từ một đối t
   const mm = new Map(BM.map(x => [`${x.book}|${x.ch}|${x.n}`, x])); M.forEach(x => { const k = `${x.book}|${x.ch}|${x.n}`; if (!mm.has(k)) mm.set(k, x); });
   BM = [...mm.values()].sort((a, b) => (b.at || 0) - (a.at || 0)); if (BM.length > BM_MAX) BM.length = BM_MAX;
   try { localStorage.setItem('kt.reads', JSON.stringify(RD)); } catch(e){}
-  saveLS(); saveBM(); markBookmarks(); try { markResume(); } catch(e){}
+  saveLS(); saveBM(); markBookmarks();
   notifyRestored();
 }
 async function dtReset(){
@@ -7429,7 +7429,12 @@ $$('#bigSeg button').forEach(b => b.onclick = () => {
     $('#fsVal').textContent = S.fs;
     $('#fsMinus').disabled = S.fs <= MIN; $('#fsPlus').disabled = S.fs >= MAX;
   };
-  const set = v => { v = Math.max(MIN, Math.min(MAX, v)); if (v === S.fs) return; S.fs = v; saveS(); applyFs(); try { pgRefresh(); } catch(e){} };
+  let ft = 0;
+  const set = v => {                                               // bấm A−/A+ liên tiếp: số hiện ngay, dàn lại trang MỘT lần sau khi ngừng bấm (trước đây mỗi lần bấm dàn lại cả cuốn → khựng, bấm nhanh càng chậm)
+    v = Math.max(MIN, Math.min(MAX, v)); if (v === S.fs) return;
+    S.fs = v; saveS(); ui(); clearTimeout(ft);
+    ft = setTimeout(() => { applyFs(); try { pgRefresh(); } catch(e){} }, 180);
+  };
   $('#fsMinus').onclick = () => set(S.fs - STEP);
   $('#fsPlus').onclick = () => set(S.fs + STEP);
   const _afs = applyFs; applyFs = function(){ _afs.apply(this, arguments); ui(); };     // mọi nơi đổi cỡ chữ (Chữ lớn, hướng dẫn…) đều cập nhật số hiển thị
@@ -7872,7 +7877,7 @@ function plCountedOn(k, ctx){
   return r ? r.slice() : raw;
 }
 
-/* Bộ đếm lượt truy cập: dịch vụ thay thế CountAPI (bản gốc api.countapi.xyz đã ngừng nên bỏ); mỗi lần mở app (một phiên) cộng 1 lượt */
+/* Bộ đếm lượt truy cập: CountAPI (bản thay thế còn hoạt động trước, bản gốc api.countapi.xyz làm dự phòng); mỗi lần mở app (một phiên) cộng 1 lượt */
 const CT = { key:'kinhthanh-luot-truy-cap', ns:'kinhthanh-vn' };
 async function ctFetch(url){
   const c = new AbortController(), t = setTimeout(() => c.abort(), 6000);
@@ -7881,7 +7886,7 @@ async function ctFetch(url){
 }
 async function ctCount(hit){
   const op = hit ? 'hit' : 'get';
-  for (const u of [`https://countapi.mileshilliard.com/api/v1/${op}/${CT.key}`]){
+  for (const u of [`https://countapi.mileshilliard.com/api/v1/${op}/${CT.key}`, `https://api.countapi.xyz/${op}/${CT.ns}/${CT.key}`]){
     try { return await ctFetch(u); } catch(e){}
   }
   return null;
@@ -8510,8 +8515,8 @@ const UserSync = (() => {
           busy = false;
           const i = await choose('Dữ liệu ở máy khác mới hơn', 'Bản sao lưu trên máy chủ khác với bản bạn đã đồng bộ lần trước. Bạn muốn làm gì?',
             [{ t:'⬇ Khôi phục (gộp) rồi sao lưu lại', cls:'primary' }, { t:'⬆ Ghi đè bằng dữ liệu máy này', cls:'danger' }, { t:'Để sau' }]);
-          if (i === 0) return await restore({ mode:'merge', silent:true });
-          if (i === 1) return await push({ force:true, base:(e.body && e.body.sha) || '' });
+          if (i === 0) return restore({ mode:'merge', silent:true });
+          if (i === 1) return push({ force:true, base:(e.body && e.body.sha) || '' });
         }
       } else { setState(e.network ? 'offline' : 'err', e.message || String(e)); if (!o.auto) toast('Lỗi: ' + (e.message || e)); }
     } finally { busy = false; }
@@ -8708,7 +8713,7 @@ PStore.init();
     + '@media (prefers-reduced-motion:reduce){.updcard{animation:none}}';
   document.head.appendChild(css);
   var dismissed = '', lastCheck = 0, busy = false, tries = 0;
-  var busyUI = function(){ var e = document.getElementById('lsSheet'); return !!e && !e.hidden; };
+  var busyUI = function(){ return false; };
   function close(){ var c = document.getElementById('updCard'); if (c) c.remove(); }
   function show(ver){
     if (document.getElementById('updCard')) return;
