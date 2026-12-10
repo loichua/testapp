@@ -1750,7 +1750,7 @@ try {
   if (S.fsAuto === undefined) S.fsAuto = (S.fs === 20);                         // người dùng cũ đang ở 20 (mặc định cũ) → coi như chưa tự chọn
   else if (S.fsAuto && S.fs !== S.fsAutoVal) S.fsAuto = false;                  // cỡ chữ đã bị đổi tay so với giá trị tự gán lần trước → giữ lựa chọn của người dùng
   if (S.fsAuto){ S.fs = DEV_FS; S.fsAutoVal = DEV_FS; }
-  if (S.fontV !== 2){ if (S.font === 'Lora') S.font = 'Merriweather'; S.fontV = 2; }   // một lần: font mặc định cũ (Lora) chuyển sang Merriweather; font khác do người dùng chọn thì giữ
+  if (S.fontV !== 3){ S.font = 'Merriweather'; S.fontV = 3; }   // một lần (v3): mọi máy đặt lại font về Merriweather (font mặc định); sau đó người dùng chọn font khác trong Cài đặt thì được giữ
   localStorage.setItem('kt.settings', JSON.stringify(S));
 } catch(e){}
 
