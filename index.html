@@ -5,6 +5,10 @@
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
+<link rel="preload" href="./fonts/merriweather-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/merriweather-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/merriweather-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/merriweather-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,14 +25,21 @@
 §§   DÙNG CHUNG: tiện ích, thông báo, khởi động. Không đặt nhãn bên TRONG 5 hàm lật trang (buildStage/apply/tween/finish/begin): đổi mã băm FLIP_HASH_OK.
 §§ ===== -->
 <style>
+/* Font Merriweather tự host (cùng nơi với app, không phụ thuộc Google Fonts) */
+@font-face{font-family:'Merriweather';font-style:normal;font-weight:400;font-display:block;src:url('./fonts/merriweather-vietnamese-400-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Merriweather';font-style:normal;font-weight:700;font-display:block;src:url('./fonts/merriweather-vietnamese-700-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Merriweather';font-style:italic;font-weight:400;font-display:block;src:url('./fonts/merriweather-vietnamese-400-italic.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Merriweather';font-style:normal;font-weight:400;font-display:block;src:url('./fonts/merriweather-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Merriweather';font-style:normal;font-weight:700;font-display:block;src:url('./fonts/merriweather-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Merriweather';font-style:italic;font-weight:400;font-display:block;src:url('./fonts/merriweather-latin-400-italic.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* §§ ▼▼▼ MỤC 1 · GIAO DIỆN & HÌNH THỨC HIỂN THỊ — Màu sắc, chủ đề sáng/tối/Trang giấy, bố cục chung ▼▼▼ */
 /* ============ GIAO DIỆN ============ */
 :root{
   --bg:#f7f3ea; --card:#fffdf8; --fg:#2a2118; --muted:#7a6e60;
   --accent:#8a5a1f; --accent-soft:#f0e3cc; --line:#e4dccb; --hl:#fff1c2;
   --danger:#b3261e; --fs:18px; --hh:calc(46px + env(safe-area-inset-top)); --tabh:0px;
-  --serif:"Merriweather",Georgia,"Times New Roman",serif;
-  --sans:"Merriweather",Georgia,"Times New Roman",serif;   /* Merriweather là font mặc định cho TOÀN trang (chữ đọc lẫn nút/nhãn); đổi font trong Cài đặt sẽ ghi đè 2 biến này */
+  --serif:"Merriweather","Times New Roman",Georgia,serif;
+  --sans:"Merriweather","Times New Roman",Georgia,serif;   /* Merriweather là font mặc định cho TOÀN trang (chữ đọc lẫn nút/nhãn); đổi font trong Cài đặt sẽ ghi đè 2 biến này */
 }
 [data-theme=dark]{
   --bg:#121212; --card:#1c1b19; --fg:#e8e2d6; --muted:#9a9080;
@@ -1763,7 +1774,7 @@ function applyFs(){
    Font được tải từ Google Fonts khi chọn (chỉ tải font đang dùng); chưa có mạng thì dùng font dự phòng. */
 const FONTS = {
   'Lora':         { q:'Lora:ital,wght@0,400;0,600;0,700;1,400',         s:'"Lora",Georgia,"Times New Roman",serif' },
-  'Merriweather': { q:'Merriweather:ital,wght@0,400;0,700;1,400',       s:'"Merriweather",Georgia,"Times New Roman",serif' },
+  'Merriweather': { q:'Merriweather:ital,wght@0,400;0,700;1,400',       local:true, s:'"Merriweather","Times New Roman",Georgia,serif' },
   'Inter':        { q:'Inter:wght@400;600;700',                         s:'"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif' },
   'Roboto':       { q:'Roboto:ital,wght@0,400;0,500;0,700;1,400',       s:'"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif' },
   'Open Sans':    { q:'Open+Sans:ital,wght@0,400;0,600;0,700;1,400',    s:'"Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif' },
@@ -1774,7 +1785,7 @@ const FONTS = {
 };
 const fontP = {}, fontOK = {};
 function fontWarm(name){                                   // font chưa về kịp: tải NGẦM file font (không áp vào trang) để lần mở sau có sẵn trong bộ nhớ máy → hiện chữ ngay
-  const f = FONTS[name]; if (!f || fontWarm[name] || !navigator.onLine) return; fontWarm[name] = 1;
+  const f = FONTS[name]; if (!f || f.local || fontWarm[name] || !navigator.onLine) return; fontWarm[name] = 1;
   fetch('https://fonts.googleapis.com/css2?family=' + f.q + '&display=swap').then(r => r.text()).then(css => {
     const us = []; css.replace(/\/\*\s*(vietnamese|latin|latin-ext)\s*\*\/[^}]*?url\(([^)]+)\)/g, (m, k, u) => { us.push(u.replace(/['"]/g, '')); return m; });
     us.reduce((p, u) => p.then(() => fetch(u).then(r => r.blob()).catch(() => {})), Promise.resolve());
@@ -1785,7 +1796,7 @@ function loadFont(name){                                  // trả về Promise:
   if (fontP[name]) return fontP[name];
   const l = document.createElement('link'); l.id = 'gf-' + name; l.rel = 'stylesheet';
   l.href = 'https://fonts.googleapis.com/css2?family=' + f.q + '&display=swap';
-  fontP[name] = new Promise(res => { l.onload = res; l.onerror = res; })
+  fontP[name] = new Promise(res => { if (f.local) return res(); l.onload = res; l.onerror = res; })
     .then(() => {
       /* Tải TRỌN các bộ chữ tiếng Việt của font (Google Fonts chia nhỏ theo vùng ký tự): nếu để tải rời rạc, chương nào có chữ mới
          thì font về trễ → dòng chữ bị tính lại, chữ từ “CHƯƠNG” trở xuống nhảy giật. Tải sẵn hết thì không còn cảnh đó. */
@@ -1793,7 +1804,7 @@ function loadFont(name){                                  // trả về Promise:
       const specs = ['400 20px', '600 20px', '700 20px', 'italic 400 20px', 'italic 700 20px'];
       return Promise.all(specs.map(sp => document.fonts.load(sp + ' "' + name + '"', VN))).then(r => { fontOK[name] = r.every(x => x && x.length); if (fontOK[name]) try { const a = (localStorage.getItem('kt.fontok') || '').split('|').filter(Boolean); if (a.indexOf(name) < 0){ a.push(name); localStorage.setItem('kt.fontok', a.join('|')); } } catch(e){} });
     }).catch(() => {});
-  document.head.appendChild(l);
+  if (!f.local) document.head.appendChild(l);
   return fontP[name];
 }
 function applyFont(){
@@ -1803,7 +1814,7 @@ function applyFont(){
   /* 2026.12.08a: font tải qua mạng. Trước đây nếu quá 2,5 giây thì chữ hiện bằng font dự phòng, rồi font thật về TRỄ (có khi nhiều giây sau, lúc iPhone vừa có mạng lại) → chữ đổi hình, số trang đổi, trang nhảy giữa lúc đang đọc.
      Nay: quá hạn → bỏ hẳn việc nạp font đó trong phiên này (gỡ liên kết), giữ font dự phòng ổn định từ đầu đến cuối; lần mở app sau sẽ thử lại. Lần đổi font do người dùng chọn thì chờ lâu hơn (8 giây). */
   let known = false; try { known = (localStorage.getItem('kt.fontok') || '').split('|').indexOf(S.font) >= 0; } catch(e){}
-  const nm = S.font, dl = window.ktFontBoot ? 8000 : (known ? 900 : 500);   // 08f: lần mở app đầu tiên chỉ chờ font tối đa 0,5 giây (font đã từng về → có sẵn trong bộ nhớ máy nên 0,9 giây là dư) → không còn trang trắng khi mạng chậm/không mạng
+  const nm = S.font, dl = window.ktFontBoot ? 8000 : (FONTS[S.font].local ? 3000 : (known ? 900 : 500));   // 08f: lần mở app đầu tiên chỉ chờ font tối đa 0,5 giây (font đã từng về → có sẵn trong bộ nhớ máy nên 0,9 giây là dư) → không còn trang trắng khi mạng chậm/không mạng
   Promise.race([loadFont(nm).then(() => 0), new Promise(r => setTimeout(() => r(1), dl))]).then(late => {
     window.ktFontBoot = true;
     if (late && !fontOK[nm]){
@@ -4422,7 +4433,8 @@ $('#bsItems').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key
 function fixMk(ch){
   if (!Array.isArray(ch)) return ch;
   for (let i = 0; i < ch.length; i++){
-    const v = ch[i]; if (!v || typeof v.t !== 'string' || v.t.indexOf('\u2063') < 0) continue;
+    const v = ch[i]; if (v && typeof v.t === 'string'){ v.t = v.t.normalize('NFC'); if (typeof v.h === 'string') v.h = v.h.normalize('NFC'); if (typeof v.pre === 'string') v.pre = v.pre.normalize('NFC'); }   /* NFC: chữ + dấu ghép sẵn → không bị dấu rời khi dùng font dự phòng */
+    if (!v || typeof v.t !== 'string' || v.t.indexOf('\u2063') < 0) continue;
     const k = v.t.indexOf('\u2063'), pre = v.t.slice(0, k).trim(), post = v.t.slice(k).replace(/\u2063/g, '').trim();
     if (pre && v.h && !v.pre){ v.pre = pre; v.t = post; }          // dữ liệu cũ: chữ trước dấu ẩn = chữ mở đầu đoạn dưới tiêu đề (v.pre), số câu đứng giữa đoạn như sách giấy
     else v.t = (pre ? pre + ' ' : '') + post;
@@ -8859,14 +8871,19 @@ PStore.init();
     busy = true; lastCheck = Date.now();
     try {
       var u = new URL(location.href); u.hash = ''; u.searchParams.set('_u', Date.now());           // đuôi ngẫu nhiên để vượt bộ nhớ đệm CDN
-      var res = await fetch(u.href, { cache:'no-store' }); if (!res.ok) throw 0;
-      var m = (await res.text()).match(/const APP_VERSION\s*=\s*'([^']+)'/);
-      if (m && m[1] && m[1] !== APP_VERSION && m[1] !== dismissed) show(m[1]);
-      else if (m && m[1] === APP_VERSION) close();
+      /* Tối ưu: đọc tệp version.json nhỏ (vài chục byte) thay vì tải lại cả trang ~770 KB; không có version.json thì quay về cách cũ */
+      var nv = '';
+      try { var r0 = await fetch('./version.json?_u=' + Date.now(), { cache:'no-store' }); if (r0.ok){ var j0 = await r0.json(); nv = (j0 && typeof j0.version === 'string') ? j0.version : ''; } } catch(e0){}
+      if (!nv){
+        var res = await fetch(u.href, { cache:'no-store' }); if (!res.ok) throw 0;
+        var m = (await res.text()).match(/const APP_VERSION\s*=\s*'([^']+)'/); nv = m && m[1] ? m[1] : '';
+      }
+      if (nv && nv !== APP_VERSION && nv !== dismissed) show(nv);
+      else if (nv === APP_VERSION) close();
     } catch(e){}
     busy = false;
   }
-  window.addEventListener('load', function(){ setTimeout(check, 3500); });
+  window.addEventListener('load', function(){ setTimeout(check, 6000); });   /* chờ lâu hơn để không tranh mạng với lúc nạp chữ */
   window.addEventListener('online', function(){ setTimeout(check, 1500); });
   document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && Date.now() - lastCheck > 5 * 60000) check(); });
 })();
