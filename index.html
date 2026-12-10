@@ -5,10 +5,7 @@
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
-<link rel="preload" href="./fonts/merriweather-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/merriweather-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/merriweather-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/merriweather-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{if(/^https?:$/.test(location.protocol)){["vietnamese-400","vietnamese-700","latin-400","latin-700"].forEach(function(k){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";l.href="./fonts/merriweather-"+k+"-normal.woff2";document.head.appendChild(l)})}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1802,7 +1799,11 @@ function loadFont(name){                                  // trả về Promise:
          thì font về trễ → dòng chữ bị tính lại, chữ từ “CHƯƠNG” trở xuống nhảy giật. Tải sẵn hết thì không còn cảnh đó. */
       const VN = 'aàáảãạăằắẳẵặâầấẩẫậbcdđeèéẻẽẹêềếểễệfghiìíỉĩịjklmnoòóỏõọôồốổỗộơờớởỡợpqrstuùúủũụưừứửữựvwxyỳýỷỹỵzAÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬBCDĐEÈÉẺẼẸÊỀẾỂỄỆFGHIÌÍỈĨỊJKLMNOÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢPQRSTUÙÚỦŨỤƯỪỨỬỮỰVWXYỲÝỶỸỴZ0123456789 .,;:!?()[]“”‘’—–…«»-';
       const specs = ['400 20px', '600 20px', '700 20px', 'italic 400 20px', 'italic 700 20px'];
-      return Promise.all(specs.map(sp => document.fonts.load(sp + ' "' + name + '"', VN))).then(r => { fontOK[name] = r.every(x => x && x.length); if (fontOK[name]) try { const a = (localStorage.getItem('kt.fontok') || '').split('|').filter(Boolean); if (a.indexOf(name) < 0){ a.push(name); localStorage.setItem('kt.fontok', a.join('|')); } } catch(e){} });
+      const ld = () => Promise.all(specs.map(sp => document.fonts.load(sp + ' "' + name + '"', VN).catch(() => [])));
+      return ld().then(r => { fontOK[name] = r.every(x => x && x.length); if (fontOK[name]) try { const a = (localStorage.getItem('kt.fontok') || '').split('|').filter(Boolean); if (a.indexOf(name) < 0){ a.push(name); localStorage.setItem('kt.fontok', a.join('|')); } } catch(e){}
+        /* font tự host không tải được (thiếu thư mục fonts/) → quay về Google Fonts như bản gốc */
+        if (!fontOK[name] && f.local && !f.gf && navigator.onLine){ f.gf = 1; document.head.appendChild(l); return new Promise(res => { l.onload = res; l.onerror = res; }).then(ld).then(r2 => { fontOK[name] = r2.every(x => x && x.length); }); }
+      });
     }).catch(() => {});
   if (!f.local) document.head.appendChild(l);
   return fontP[name];
@@ -4433,8 +4434,7 @@ $('#bsItems').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key
 function fixMk(ch){
   if (!Array.isArray(ch)) return ch;
   for (let i = 0; i < ch.length; i++){
-    const v = ch[i]; if (v && typeof v.t === 'string'){ v.t = v.t.normalize('NFC'); if (typeof v.h === 'string') v.h = v.h.normalize('NFC'); if (typeof v.pre === 'string') v.pre = v.pre.normalize('NFC'); }   /* NFC: chữ + dấu ghép sẵn → không bị dấu rời khi dùng font dự phòng */
-    if (!v || typeof v.t !== 'string' || v.t.indexOf('\u2063') < 0) continue;
+    const v = ch[i]; if (!v || typeof v.t !== 'string' || v.t.indexOf('\u2063') < 0) continue;
     const k = v.t.indexOf('\u2063'), pre = v.t.slice(0, k).trim(), post = v.t.slice(k).replace(/\u2063/g, '').trim();
     if (pre && v.h && !v.pre){ v.pre = pre; v.t = post; }          // dữ liệu cũ: chữ trước dấu ẩn = chữ mở đầu đoạn dưới tiêu đề (v.pre), số câu đứng giữa đoạn như sách giấy
     else v.t = (pre ? pre + ' ' : '') + post;
@@ -8866,7 +8866,7 @@ PStore.init();
     document.body.appendChild(c);
   }
   async function check(){
-    if (busy || !navigator.onLine) return;
+    if (busy || !navigator.onLine || !/^https?:$/.test(location.protocol)) return;
     if (busyUI()){ if (tries++ < 8) setTimeout(check, 60000); return; }       // đang soạn thảo → thử lại sau, không làm gián đoạn
     busy = true; lastCheck = Date.now();
     try {
