@@ -53,7 +53,6 @@ html[data-paper][data-theme=dark] .v.flash .vn{background:#f2f1ec;color:#0e0e0d;
 html[data-paper][data-theme=dark] .btn.primary,html[data-paper][data-theme=dark] .seg button.on{color:#0e0e0d}
 html[data-paper] *{transition:none!important;animation:none!important;box-shadow:none!important;text-shadow:none!important}
 html.fw .reader{visibility:hidden}
-html.fw .reader.ktpv{visibility:visible}
 html[data-paper] .fnm{color:var(--accent);text-decoration:underline;text-underline-offset:.18em}
 html[data-paper] .reader{-webkit-font-smoothing:antialiased;font-weight:400}
 html[data-paper] .vn{font-weight:600}
@@ -1241,7 +1240,7 @@ html[data-paper] .reader.print{text-align:justify}
 
 /* §§ ▼▼▼ MỤC 1 · TRANG GIẤY 2 CỘT (iPad · máy tính bảng · máy tính) — body.pg2 chỉ bật khi màn hình đủ rộng; điện thoại giữ nguyên 1 cột ▼▼▼
    Dàn trang kiểu Kinh Thánh in: mỗi trang = 2 cột bằng nhau, cùng mép trên – cùng mép dưới, có vạch kẻ giữa; các chương chạy nối tiếp nhau liền mạch trong cả cuốn.
-   Mọi khoảng cách dọc đều là bội số của chiều cao dòng (--lh, do JS đặt) nên dòng của hai cột thẳng hàng; phần dư cuối cột được chia đều (pgJustify) để chân cột luôn bằng nhau. */
+   Mọi khoảng cách dọc đều là bội số của chiều cao dòng (--lh, do JS đặt) nên dòng của hai cột thẳng hàng; phần dư cuối cột được chia đều  để chân cột luôn bằng nhau. */
 body.pg2{--pw:var(--pwi,100vw)}   /* --pwi / --pgi: số NGUYÊN px do pgIntVars() đặt — chiều rộng trang / lề lẻ làm mỗi lần lật lệch vài phần mười px, tới trang ~100 chữ lệch cả trăm px */
 @media (min-width:1101px){body.pg2{--pw:var(--pwi,min(100vw,max(780px,calc((100vh - 36px) * 1.2))))}}   /* màn hình rộng: trang có tỉ lệ khổ sách (cao > rộng) như Kinh Thánh giấy, đặt giữa màn hình */
 body.pg2 .pgv{left:calc((100vw - var(--pw)) / 2);right:calc((100vw - var(--pw)) / 2)}
@@ -1250,10 +1249,6 @@ body.pg2 #pgFoot{padding-left:calc((100vw - var(--pw)) / 2 + var(--pgi,24px));pa
 body.pg2 .pgv>.reader,body.pg2 .pgv>.reader.poetry{--pgm:var(--pgi,clamp(18px,3vw,40px));width:100%;column-width:auto;column-count:2;column-gap:calc(2 * var(--pgm));padding:18px var(--pgm) 0;line-height:1.6;orphans:1;widows:2}   /* không để 1 dòng lẻ (cuối đoạn) nằm đầu cột như sách in; phần hụt chiều cao do kéo dòng được pgJustify/pgStretch chia đều. orphans giữ 1: đặt 2 làm cột hụt đáy nhiều dòng */
 body.pg2 .pgv::after{content:"";position:absolute;left:50%;top:calc(var(--coltop,18px) + 2px);height:calc(var(--colh,0px) - 4px);width:0;border-left:1px solid var(--line);pointer-events:none;opacity:.8}
 body.pg2 .reader .chhead{min-height:0;margin:0;padding:0 0 var(--lh,1.6em);box-sizing:border-box;width:calc(200% + 2 * var(--pgm));position:relative;z-index:1;background:var(--bg)}   /* tên sách nằm GIỮA trang, trải qua cả hai cột như Kinh Thánh in (vạch giữa bị che ở đoạn này); cột bên phải chừa chỗ bằng .pgcs */
-body.pg2 .reader .chhead.nospan{width:auto;background:none}
-body.pg2 .reader .pgcs.pgcb{float:none;clear:both;-webkit-column-break-before:always;break-before:column}   /* khối chiếm chỗ ép sang cột phải; cột trái phần dư được pgJustify bù */
-body.pg2 .reader .pgbp,body.pg2 .reader .pgbal{display:block;height:0;margin:0;padding:0;border:0;pointer-events:none;break-before:column;-webkit-column-break-before:always}   /* ngắt cột ép buộc: chia đều hai cột trang cuối (pgBalance) */
-body.pg2 .reader .pgcs{float:left;display:block;width:100%;margin:0;padding:0;border:0;pointer-events:none;-webkit-column-break-inside:avoid;break-inside:avoid}
 body.pg2 .pgv::after{z-index:-1}
 body.pg2 .reader .chhead .ch{display:none}
 body.pg2 .reader .hd{margin:var(--lh,1.6em) 0 0;text-align:center}
@@ -1678,7 +1673,7 @@ try { const v = localStorage.getItem('kt.sbx'); document.documentElement.style.s
   addEventListener('pageshow', () => { drop(); [100, 500, 1200].forEach(t => setTimeout(drop, t)); });     // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.12b';   // 12b = (1) trang giấy 2 cột: không còn dòng trống chèn giữa TIÊU ĐỀ và đoạn của nó (94 chỗ trên 2086 trang) (2) xoay máy / đổi cỡ chữ nhiều lần không còn trôi dần khỏi câu đang đọc, quay về cỡ cũ là về đúng câu cũ (3) bỏ mã thừa của engine mới // 12a = DÀN LẠI TRANG GIẤY 2 CỘT bằng engine mới (tính sẵn từng cột đúng N dòng, hai cột luôn bằng nhau, không nhảy chữ, đổi cỡ chữ giữ đúng câu đang đọc, mở sách & lật trang nhanh) // 11f = bỏ dòng "Đang mở …" trên tiêu đề mục lục khi bấm mở sách // 11e = MỞ SÁCH TỪ MỤC LỤC NHANH HƠN (iPhone cũ): nạp sẵn sách song song với lúc bàn phím hạ (trước đây chờ tuần tự), nhận biết bàn phím cả khi cửa sổ co theo bàn phím, chờ tối đa 320ms (trước 800+160ms), bỏ chờ thừa 2 khung hình + 90ms, mục lục mờ nhanh 110ms, không dàn lại lần 2 khi kích thước cửa sổ trở về như cũ // 11d = trang cuối chỉ còn ≤ 5 dòng thì để hết ở cột trái, không chia hai cột (Dân-số ký 36: câu cuối 3 dòng bị xé 2 + 1) // 11c = cân ngầm chỉ chạy khi đo được chữ: trước đây mở sách ngay sau khi lật qua sách kế thì khung đang bị thu ~0 → cân trên số đo rỗng, gỡ cờ và LƯU bản chưa cân như đã cân → lệch cột 1,5–2 dòng tùy thứ tự đọc (Ma-thi-ơ 8, Gia-cơ 4, II Các Vua 16…) // 11b = cân trang cuối TRƯỚC khi cân ngầm cả cuốn (chương cuối luôn bằng nhau ngay khi mở) // 10l = lật trang: giữ trạng thái 'bận' suốt lúc tự thử lại, hết lật đôi 2 trang khi bấm liền tay // 10k = 10k = lật trang: số chương tự cập nhật trễ làm hủy lần lật đầu (phải bấm 2 lần, hoặc nhảy cóc 2 trang khi bấm nhanh) → không tính chương vào dấu 'trạng thái đã đổi' ở chế độ 2 cột // 10j = 10j = hai cột cân lại tới chỗ lệch ≥ 2 dòng (10d nâng ngưỡng lên 2,5 dòng nên còn sót trang lệch 2 dòng ở Xuất Ê-díp-tô 75, Dân-số 27…), vẫn giữ giới hạn 250ms chống treo // 10i = 10e = đang mở Cài đặt thì bấm A+/A−/đổi kiểu chữ chỉ cập nhật chữ mẫu, đóng Cài đặt mới dàn lại sách một lần (hết đơ nút) // 10d = sửa treo app khi bật Trang giấy / đổi kiểu chữ, cỡ chữ trên màn hình rộng: cân cột (pgPageBal) có giới hạn thời gian 250ms + trả ngưỡng 2,5 dòng + bỏ nhánh trang đầu cuốn nặng; cân đồng bộ ở pgGo tối đa 120ms, phần còn lại cân ngầm // 10c = (1) cân cả chỗ lệch ~2 dòng và trang đầu cuốn (Đa-ni-ên, Ma-la-chi); (2) lật phím không đổi trang thì tự thử lại 1 lần // 10b = nhanh hơn: kiểm tra tiêu đề kẹt cuối cột bằng khung phần tử (rẻ) thay vì đo từng chữ, cân trang chỉ xét lại 1 lần (bố cục y hệt 10a, Thi-thiên mở nhanh hơn ~20%) // 10a = (1) cân hai cột từng trang (pgPageBal): cột hụt vì tiêu đề bị đẩy sang cột sau thì chuyển/bớt dòng để hai cột bằng nhau; (2) mở thẳng chương giữa sách không còn bản xem nhanh đặt sai chỗ rồi nhảy; (3) tên riêng 3 âm được ngắt ở gạch nối (bớt chữ thưa); (4) phím lật bấm lúc đang lật không bị bỏ // 09a = trang giấy 2 cột nhẹ hơn: (1) mở sách / đổi cỡ chữ dàn trang nhanh hơn (bọc tên riêng ngay trên chuỗi HTML thay vì tạo hàng nghìn phần tử; cân trang cuối chỉ đo phần đuôi cuốn và chia lát nhỏ) (2) hết nhích chữ khi mở sách mới: trang đang xem được cân sẵn trước khi vẽ, phần còn lại cân ngầm · // 08k = lật sang sách mới hết nhích chữ cột phải (sách kế được cân sẵn ở nền và dùng đúng bản đã cân, không bị bỏ nhầm vì đo số trang trong khung ẩn) · chép câu có cách dự phòng, không bắt chạm lần hai · // 08j = hết chỗ chữ thưa ở cuối chương: giãn dòng để cân chân cột tối đa +8% (trước +30%; cân trang cuối +15%, trước +60%) · lật trang liên tục mượt hơn (không đổi thuộc tính kế thừa pointer-events trên tờ giấy lân cận → hết tính lại kiểu cả nghìn câu mỗi lần lật) · bấm A−/A+ liên tục: số đổi ngay, dàn lại trang một lần sau khi ngừng bấm · 08i = trang giấy 2 cột: mở app / chọn sách HIỆN CHỮ NGAY (dựng trước vài chương đang đọc, vẽ ra màn hình, rồi mới dàn cả cuốn) · bỏ hai lần dàn trang thừa · 08h = trang giấy 2 cột: (1) bỏ dàn trang LẶP khi không có gì đổi (lúc mở app font tải xong làm 2–3 lần làm mới liên tiếp → trước đây dàn cả cuốn 2–3 lần) · (2) bỏ lần đo kích thước làm trình duyệt dàn cả cuốn sớm thừa (lấy kích thước khung từ bộ theo dõi) · (3) bảng đo thời gian từng bước: mở ?perf=1 (tắt: ?perf=0) · // 08g = trang giấy 2 cột (iPad / máy tính): (1) HIỆN CHỮ NGAY – dàn trang nhanh trước, còn giãn dòng cho chân hai cột bằng nhau + cân trang cuối chạy NGẦM lúc máy rảnh (giữ nguyên tổng số trang, chỉ nhích nhẹ khoảng cách dòng) · (2) LƯU CACHE VÀO MÁY theo (sách, cỡ chữ, font, cỡ màn hình) kèm mã băm nội dung sách → mở lại tức thì, sách đổi nội dung / mã dàn trang đổi thì tự làm mới · điện thoại 1 cột giữ nguyên · // 08f = mở app không còn trang trắng 3–5 giây: chữ không chờ font qua mạng quá ~0,5–0,9 giây (trước đây chờ tới 2,5 giây + dàn trang); font chưa về thì tải ngầm sẵn cho lần mở sau · // 08e = ổn định trên iPhone cũ: (1) font tải trễ qua mạng không còn làm chữ/trang nhảy giữa chừng (quá hạn thì giữ font dự phòng suốt phiên, lần mở sau thử lại) · (2) cài đặt lưu hỏng được tự sửa · (3) mở lại app từ nền: đo lại màn hình, gỡ trạng thái bàn phím/chiều cao kẹt · (4) lật trang nhẹ hơn: ô Chương/Câu không đo lại bố cục khi số không đổi · // 08d = Mục lục: phản hồi ngay khi chọn sách ("Đang mở…") · // 08c = sửa lỗi phải bấm 2 lần (menu chạm giữ · chạm ngay sau khi lật trang) // 08b = trang giấy 2 cột: không còn dòng lẻ cuối đoạn nằm đầu cột (widows 2) · // 08a = trang giấy: số trang + tên sách dưới chân trang nằm trong khổ giấy · tên riêng ≤3 âm (Giê-hô-va) không tách dòng · phần dư cột chia đều (nới vừa phải ở tiêu đề/đoạn + giãn nhẹ dòng) · tờ giấy rộng hơn trên màn hình lớn · // 07a = trang giấy 2 cột: TRANG CUỐI mỗi cuốn hai cột bằng nhau như Kinh Thánh giấy (ngắt cột ép buộc ở dòng chữ chia đều + giãn nhẹ phần lệch dưới 1 dòng) · // 06t = khôi phục sửa lỗi: bấm dải trên bằng CHUỘT (máy tính) hiện thanh công cụ ở chế độ Trang giấy · // 06s = lật trang máy tính hết khựng: ẩn/hiện tờ giấy bằng opacity thay vì visibility (visibility kế thừa nên mỗi lần lật trình duyệt tính lại kiểu của cả nghìn câu) · // 06r = trang giấy 2 cột: mở sách dài (Thi-thiên…) nhanh hơn nhiều — giãn dòng chỉ đo các khối chữ quanh cột đang xử lý, đếm trang chỉ xét phần tử cuối · // 06q = mục lục sách: chờ bàn phím hạ hẳn rồi mới dựng sách mới (hết nháy khi trang chính hiện) · // 06p = mục lục sách: chọn sách xong dựng sách mới trước rồi mới mờ mục lục đi (hết nháy giật) · // 06o = mục lục sách: chữ gợi ý "Tìm sách…" biến mất khi con trỏ vào ô; bàn phím bung mượt hơn (transform, bỏ làm mờ nền, gộp sự kiện) · // 06n = mục lục sách trên điện thoại: ô nhập thật đặt cố định ở đỉnh màn hình (vô hình), thanh tìm ở chân trang chỉ phản chiếu chữ → bàn phím bung ra không còn đẩy/nhảy trang · // 06m = mục lục sách trên điện thoại: khung đứng yên kín màn hình, bàn phím phủ lên danh sách, ô tìm nổi ngay trên bàn phím, không nhảy/co khung · // 06i = mục lục sách: bỏ nhãn "Mở ›" ở kết quả tìm (vẫn tô sáng dòng sẽ mở) · // 06h = Cài đặt › Cập nhật: dòng phiên bản chỉ còn "Phiên bản + số" (bỏ dòng chẩn đoán iPhone/iPad · menu · bàn phím số) · // 06g = trang giấy 2 cột: cột còn ngắn được giãn nhẹ dòng để chân hai cột bằng nhau (mọi cỡ chữ) · // 06f = mục lục sách: tìm xong chạm tên sách vào thẳng sách ngay lần chạm đầu (không phải hạ bàn phím rồi chạm lại), kết quả đầu tô sẵn kèm nút “Mở ›”, ↑↓ + Enter chọn kết quả trên máy tính · // 06e = mục lục sách: khung cố định chiều cao (không co khi bật bàn phím), ô tìm sách chuyển xuống mép dưới · // 06d = Cài đặt hiện thêm dòng chẩn đoán bàn phím số (iPhone / Màn hình chính / vị trí menu) ·   // 06c = tên sách giữa trang cho cả Thi-thiên/Nhã-ca (khối chiếm chỗ ép sang cột phải), nới chân cột không giới hạn · 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
+const APP_VERSION = '2026.12.12d';   // 12d = trang giấy 2 cột: cột trái/phải không còn hụt 8–11 dòng ở cuối trang (cụm tiêu đề được đi cùng 1 dòng khi đẩy cả cụm làm hụt quá nhiều; cột phải hụt thì hạ chiều cao trang để hai cột sâu bằng nhau) // 12c = SỬA LỖI iPhone 1 cột: lật ngược/lật qua chương báo "pgIndexFlow is not defined" (mã engine cũ còn sót) + dọn sạch toàn bộ mã/CSS của engine cũ (pgRefineNb, pgBrk0, .pgcs/.pgbp/.pgbal…) // 12b = (1) trang giấy 2 cột: không còn dòng trống chèn giữa TIÊU ĐỀ và đoạn của nó (94 chỗ trên 2086 trang) (2) xoay máy / đổi cỡ chữ nhiều lần không còn trôi dần khỏi câu đang đọc, quay về cỡ cũ là về đúng câu cũ (3) bỏ mã thừa của engine mới // 12a = DÀN LẠI TRANG GIẤY 2 CỘT bằng engine mới (tính sẵn từng cột đúng N dòng, hai cột luôn bằng nhau, không nhảy chữ, đổi cỡ chữ giữ đúng câu đang đọc, mở sách & lật trang nhanh) // 11f = bỏ dòng "Đang mở …" trên tiêu đề mục lục khi bấm mở sách // 11e = MỞ SÁCH TỪ MỤC LỤC NHANH HƠN (iPhone cũ): nạp sẵn sách song song với lúc bàn phím hạ (trước đây chờ tuần tự), nhận biết bàn phím cả khi cửa sổ co theo bàn phím, chờ tối đa 320ms (trước 800+160ms), bỏ chờ thừa 2 khung hình + 90ms, mục lục mờ nhanh 110ms, không dàn lại lần 2 khi kích thước cửa sổ trở về như cũ // 11d = trang cuối chỉ còn ≤ 5 dòng thì để hết ở cột trái, không chia hai cột (Dân-số ký 36: câu cuối 3 dòng bị xé 2 + 1) // 11c = cân ngầm chỉ chạy khi đo được chữ: trước đây mở sách ngay sau khi lật qua sách kế thì khung đang bị thu ~0 → cân trên số đo rỗng, gỡ cờ và LƯU bản chưa cân như đã cân → lệch cột 1,5–2 dòng tùy thứ tự đọc (Ma-thi-ơ 8, Gia-cơ 4, II Các Vua 16…) // 11b = cân trang cuối TRƯỚC khi cân ngầm cả cuốn (chương cuối luôn bằng nhau ngay khi mở) // 10l = lật trang: giữ trạng thái 'bận' suốt lúc tự thử lại, hết lật đôi 2 trang khi bấm liền tay // 10k = 10k = lật trang: số chương tự cập nhật trễ làm hủy lần lật đầu (phải bấm 2 lần, hoặc nhảy cóc 2 trang khi bấm nhanh) → không tính chương vào dấu 'trạng thái đã đổi' ở chế độ 2 cột // 10j = 10j = hai cột cân lại tới chỗ lệch ≥ 2 dòng (10d nâng ngưỡng lên 2,5 dòng nên còn sót trang lệch 2 dòng ở Xuất Ê-díp-tô 75, Dân-số 27…), vẫn giữ giới hạn 250ms chống treo // 10i = 10e = đang mở Cài đặt thì bấm A+/A−/đổi kiểu chữ chỉ cập nhật chữ mẫu, đóng Cài đặt mới dàn lại sách một lần (hết đơ nút) // 10d = sửa treo app khi bật Trang giấy / đổi kiểu chữ, cỡ chữ trên màn hình rộng: cân cột (pgPageBal) có giới hạn thời gian 250ms + trả ngưỡng 2,5 dòng + bỏ nhánh trang đầu cuốn nặng; cân đồng bộ ở pgGo tối đa 120ms, phần còn lại cân ngầm // 10c = (1) cân cả chỗ lệch ~2 dòng và trang đầu cuốn (Đa-ni-ên, Ma-la-chi); (2) lật phím không đổi trang thì tự thử lại 1 lần // 10b = nhanh hơn: kiểm tra tiêu đề kẹt cuối cột bằng khung phần tử (rẻ) thay vì đo từng chữ, cân trang chỉ xét lại 1 lần (bố cục y hệt 10a, Thi-thiên mở nhanh hơn ~20%) // 10a = (1) cân hai cột từng trang (pgPageBal): cột hụt vì tiêu đề bị đẩy sang cột sau thì chuyển/bớt dòng để hai cột bằng nhau; (2) mở thẳng chương giữa sách không còn bản xem nhanh đặt sai chỗ rồi nhảy; (3) tên riêng 3 âm được ngắt ở gạch nối (bớt chữ thưa); (4) phím lật bấm lúc đang lật không bị bỏ // 09a = trang giấy 2 cột nhẹ hơn: (1) mở sách / đổi cỡ chữ dàn trang nhanh hơn (bọc tên riêng ngay trên chuỗi HTML thay vì tạo hàng nghìn phần tử; cân trang cuối chỉ đo phần đuôi cuốn và chia lát nhỏ) (2) hết nhích chữ khi mở sách mới: trang đang xem được cân sẵn trước khi vẽ, phần còn lại cân ngầm · // 08k = lật sang sách mới hết nhích chữ cột phải (sách kế được cân sẵn ở nền và dùng đúng bản đã cân, không bị bỏ nhầm vì đo số trang trong khung ẩn) · chép câu có cách dự phòng, không bắt chạm lần hai · // 08j = hết chỗ chữ thưa ở cuối chương: giãn dòng để cân chân cột tối đa +8% (trước +30%; cân trang cuối +15%, trước +60%) · lật trang liên tục mượt hơn (không đổi thuộc tính kế thừa pointer-events trên tờ giấy lân cận → hết tính lại kiểu cả nghìn câu mỗi lần lật) · bấm A−/A+ liên tục: số đổi ngay, dàn lại trang một lần sau khi ngừng bấm · 08i = trang giấy 2 cột: mở app / chọn sách HIỆN CHỮ NGAY (dựng trước vài chương đang đọc, vẽ ra màn hình, rồi mới dàn cả cuốn) · bỏ hai lần dàn trang thừa · 08h = trang giấy 2 cột: (1) bỏ dàn trang LẶP khi không có gì đổi (lúc mở app font tải xong làm 2–3 lần làm mới liên tiếp → trước đây dàn cả cuốn 2–3 lần) · (2) bỏ lần đo kích thước làm trình duyệt dàn cả cuốn sớm thừa (lấy kích thước khung từ bộ theo dõi) · (3) bảng đo thời gian từng bước: mở ?perf=1 (tắt: ?perf=0) · // 08g = trang giấy 2 cột (iPad / máy tính): (1) HIỆN CHỮ NGAY – dàn trang nhanh trước, còn giãn dòng cho chân hai cột bằng nhau + cân trang cuối chạy NGẦM lúc máy rảnh (giữ nguyên tổng số trang, chỉ nhích nhẹ khoảng cách dòng) · (2) LƯU CACHE VÀO MÁY theo (sách, cỡ chữ, font, cỡ màn hình) kèm mã băm nội dung sách → mở lại tức thì, sách đổi nội dung / mã dàn trang đổi thì tự làm mới · điện thoại 1 cột giữ nguyên · // 08f = mở app không còn trang trắng 3–5 giây: chữ không chờ font qua mạng quá ~0,5–0,9 giây (trước đây chờ tới 2,5 giây + dàn trang); font chưa về thì tải ngầm sẵn cho lần mở sau · // 08e = ổn định trên iPhone cũ: (1) font tải trễ qua mạng không còn làm chữ/trang nhảy giữa chừng (quá hạn thì giữ font dự phòng suốt phiên, lần mở sau thử lại) · (2) cài đặt lưu hỏng được tự sửa · (3) mở lại app từ nền: đo lại màn hình, gỡ trạng thái bàn phím/chiều cao kẹt · (4) lật trang nhẹ hơn: ô Chương/Câu không đo lại bố cục khi số không đổi · // 08d = Mục lục: phản hồi ngay khi chọn sách ("Đang mở…") · // 08c = sửa lỗi phải bấm 2 lần (menu chạm giữ · chạm ngay sau khi lật trang) // 08b = trang giấy 2 cột: không còn dòng lẻ cuối đoạn nằm đầu cột (widows 2) · // 08a = trang giấy: số trang + tên sách dưới chân trang nằm trong khổ giấy · tên riêng ≤3 âm (Giê-hô-va) không tách dòng · phần dư cột chia đều (nới vừa phải ở tiêu đề/đoạn + giãn nhẹ dòng) · tờ giấy rộng hơn trên màn hình lớn · // 07a = trang giấy 2 cột: TRANG CUỐI mỗi cuốn hai cột bằng nhau như Kinh Thánh giấy (ngắt cột ép buộc ở dòng chữ chia đều + giãn nhẹ phần lệch dưới 1 dòng) · // 06t = khôi phục sửa lỗi: bấm dải trên bằng CHUỘT (máy tính) hiện thanh công cụ ở chế độ Trang giấy · // 06s = lật trang máy tính hết khựng: ẩn/hiện tờ giấy bằng opacity thay vì visibility (visibility kế thừa nên mỗi lần lật trình duyệt tính lại kiểu của cả nghìn câu) · // 06r = trang giấy 2 cột: mở sách dài (Thi-thiên…) nhanh hơn nhiều — giãn dòng chỉ đo các khối chữ quanh cột đang xử lý, đếm trang chỉ xét phần tử cuối · // 06q = mục lục sách: chờ bàn phím hạ hẳn rồi mới dựng sách mới (hết nháy khi trang chính hiện) · // 06p = mục lục sách: chọn sách xong dựng sách mới trước rồi mới mờ mục lục đi (hết nháy giật) · // 06o = mục lục sách: chữ gợi ý "Tìm sách…" biến mất khi con trỏ vào ô; bàn phím bung mượt hơn (transform, bỏ làm mờ nền, gộp sự kiện) · // 06n = mục lục sách trên điện thoại: ô nhập thật đặt cố định ở đỉnh màn hình (vô hình), thanh tìm ở chân trang chỉ phản chiếu chữ → bàn phím bung ra không còn đẩy/nhảy trang · // 06m = mục lục sách trên điện thoại: khung đứng yên kín màn hình, bàn phím phủ lên danh sách, ô tìm nổi ngay trên bàn phím, không nhảy/co khung · // 06i = mục lục sách: bỏ nhãn "Mở ›" ở kết quả tìm (vẫn tô sáng dòng sẽ mở) · // 06h = Cài đặt › Cập nhật: dòng phiên bản chỉ còn "Phiên bản + số" (bỏ dòng chẩn đoán iPhone/iPad · menu · bàn phím số) · // 06g = trang giấy 2 cột: cột còn ngắn được giãn nhẹ dòng để chân hai cột bằng nhau (mọi cỡ chữ) · // 06f = mục lục sách: tìm xong chạm tên sách vào thẳng sách ngay lần chạm đầu (không phải hạ bàn phím rồi chạm lại), kết quả đầu tô sẵn kèm nút “Mở ›”, ↑↓ + Enter chọn kết quả trên máy tính · // 06e = mục lục sách: khung cố định chiều cao (không co khi bật bàn phím), ô tìm sách chuyển xuống mép dưới · // 06d = Cài đặt hiện thêm dòng chẩn đoán bàn phím số (iPhone / Màn hình chính / vị trí menu) ·   // 06c = tên sách giữa trang cho cả Thi-thiên/Nhã-ca (khối chiếm chỗ ép sang cột phải), nới chân cột không giới hạn · 06b = hết trôi trang khi lật (kích thước nguyên px) + chân 2 cột bằng nhau (đo theo chữ, cột cao dư 2px, nới cả đầu câu thơ) · 06a = tên sách nằm giữa trang trải 2 cột (trang giấy) + hết nhảy chữ sau khi lật trang (bộ nhớ dàn trang giữ nguyên khi sang chương) · hiện ở cuối Cài đặt để biết máy đang chạy bản nào · 26l = “Mẫu C · Giáo án” cho Bài học cá nhân (xem + xuất Word) · 26m = thêm ô tiêu đề cả bài · 26n = tiêu đề hiện đúng như người dùng gõ (không gắn nhãn “Đề tài”) · 26o = bỏ chữ mờ gợi ý trong ô Tiêu đề · 26p = câu gốc chữ thường to hơn 1 cỡ (không đậm/nghiêng), ô Tiêu đề kiểu gạch chân · 26q = khung soạn ghi chú trên máy tính rộng, cân đối, bỏ dòng chữ thừa; Word: vạch dưới tiêu đề mảnh, máy tính lưu bằng một hộp “Lưu thành” như Word · 26r = gọn giao diện bài học trên điện thoại (đầu trang, bảng định dạng, trang xem) · 27a = điện thoại đặt được tên tệp trước khi lưu Word (bàn phím tự mở, hộp nằm trên bàn phím, nút ✕ xóa nhanh tên) · 27b = ô Phông chữ / Cỡ / Giãn dòng hiện đúng giá trị đang dùng; chọn phông, cỡ khi chỉ đặt con trỏ áp được cho chữ gõ tiếp · 27c = dọn mã thừa / biến chết / CSS không dùng, không đổi tính năng · 27d = font mặc định Merriweather cho toàn trang; cỡ chữ mặc định tự nhận theo thiết bị (điện thoại 18, máy tính bảng / máy tính 20) · 27e = lời chia sẻ liên kết chỉ còn “Kinh Thánh Tin Lành 1925r” · 28b = sửa đếm chương cho kế hoạch 1 năm / 2 năm / 6 tháng (planDef đặt per:0 để plEnd chia đều theo số ngày) · 28c = hết hạn kế hoạch mà chưa đọc đủ thì báo “đã hết thời gian” + số chương đã đọc, không báo “hoàn thành” sai · 28d = lời chúc đọc trọn bộ Kinh Thánh nêu rõ lần thứ mấy · 12.03a = ô tìm sách trong cửa sổ Mục lục (gõ không dấu, "1 co" = I Cô-rinh-tô); chỉ lọc danh sách, không đụng dữ liệu người dùng
 const DB_NAME = 'kinhthanh-pwa';
 
 const DEFAULT_FILE = 'kinhthanh-data.json';
@@ -6275,9 +6270,10 @@ function pgTextRects(el){
   for (let n; (n = w.nextNode());){ r.selectNodeContents(n); for (const rc of r.getClientRects()) if (rc.height > 1 && rc.width > 0.5) out.push(rc); }
   return out;
 }
-function pgBrk0(art, W, lh, keep){                                 // keep: giữ các dấu .pgbrk đã có, chỉ thêm dấu cho tiêu đề mới bị kẹt (dùng sau khi pgPageBal dời chữ)
-  if (!keep) art.querySelectorAll('.pgbrk').forEach(e => e.classList.remove('pgbrk'));
-  const idx = keep ? (art._brk || []) : []; art._brk = idx;
+function pgBrk(art, W, lh){                                         // đặt dấu .pgbrk cho tiêu đề bị kẹt cuối trang (chế độ 1 cột)
+  pgNmWrap(art);
+  art.querySelectorAll('.pgbrk').forEach(e => e.classList.remove('pgbrk'));
+  const idx = []; art._brk = idx;
   const hds = art.querySelectorAll('.hd'); if (!hds.length) return idx;
   const aR = art.getBoundingClientRect(), aL = aR.left, top0 = aR.top + (parseFloat(art.style.paddingTop) || 0);
   const col = rc => Math.floor((rc.left - aL + 1) / W);
@@ -6289,7 +6285,7 @@ function pgBrk0(art, W, lh, keep){                                 // keep: gi�
     let bad = c0 !== c1;                                              // khối tiêu đề bị cắt đôi giữa hai trang
     const nx = h.nextElementSibling;
     if (!bad && nx){
-      if (!nx.matches('.pgbp,.pgbal,.pgcs')){                           // 2026.12.10a: thử bằng khung phần tử (rẻ) trước; chỉ khi nhập nhằng mới đo từng chữ
+      {                                                                  // 2026.12.10a: thử bằng khung phần tử (rẻ) trước; chỉ khi nhập nhằng mới đo từng chữ
         const fr = []; let amb = false; for (const r of nx.getClientRects()) if (r.height > .5) fr.push(r);
         if (fr.length){
           if (col(fr[0]) > c1) bad = true;
@@ -6360,8 +6356,7 @@ function pgNmWrap(art){
     n.replaceWith(frag);
   });
 }
-function pgBrk(art, W, lh){ pgNmWrap(art); return pgBrk0(art, W, lh); }
-function pgFitArt(art, quick){
+function pgFitArt(art){
   poemLayout(art);
   const view = art.parentElement; if (!view) return;
   const H = view.clientHeight, cw = view.clientWidth; if (!H || !cw) return;
@@ -6402,7 +6397,7 @@ function pgCountIn(){
   const a = $('#bibleText'), f = pg.fit;
   pg.sig = pgShKey();
   if (pg.useFit && f && f.key === [S.book, S.chapter, S.view, S.fs, S.font, innerWidth, innerHeight, S.paper ? 1 : 0].join('|')){
-    pgNmWrap(a); const st = a.style; st.lineHeight = f.lh; st.paddingTop = f.pt; st.paddingBottom = f.pb; st.height = f.h; (f.brk || []).forEach(i => { const h = a.querySelectorAll('.hd')[i]; if (h) h.classList.add('pgbrk'); }); if (f.rec) pgApplyRec(a, f.rec); pg.pages = f.pages; pg.fit = null; pgIndexFlow(f.idx);
+    pgNmWrap(a); const st = a.style; st.lineHeight = f.lh; st.paddingTop = f.pt; st.paddingBottom = f.pb; st.height = f.h; (f.brk || []).forEach(i => { const h = a.querySelectorAll('.hd')[i]; if (h) h.classList.add('pgbrk'); }); pg.pages = f.pages; pg.fit = null; pgIndexFlow1();
     return;
   }
   pgFitArt(a); pg.pages = pgPagesOf(a, pgW()); pgIndexFlow1();
@@ -6592,21 +6587,6 @@ function pgShadow(){
   document.body.appendChild(node); pg.sh = { key, node }; return node;
 }
 const pgSnap = () => S.book + '|' + (pg2On() ? '' : S.chapter) + '|' + pg.page + '|' + pg.pages;   // 2026.12.10k: ở chế độ 2 cột chương chỉ là nhãn theo trang (cập nhật trễ sau khi nhảy) → đừng để nó làm hủy lệnh lật đang chạy
-function pgRefineNb(a2, ck, W, pages){                              // cân ngầm bản dựng sẵn của sách kế (cùng cách cân như sách đang đọc), xong thì ghi lại để lật sang dùng bản đã cân
-  const r = a2._rec, lh = parseFloat(r.lh), n = Math.max(1, Math.round(r.colh / lh)), TOP = r.top; if (!(lh > 0) || !(r.colh > 0)) return;
-  { const w0 = a2.getBoundingClientRect().width; if (!(w0 > W * 0.5)) return; }   // 2026.12.11c: bản dựng sẵn bị đo ở bề rộng ~0 (không có chữ để đo) thì cân ngầm không làm được gì nhưng vẫn gỡ cờ 'chưa cân' và lưu như đã cân → sách mở ra lệch cột vĩnh viễn; để nguyên cờ, mở sách xong sẽ cân ngay trên trang đang đọc
-  const gen = (function*(){ yield* pgBalanceGen(a2, W, lh, TOP, r); yield* pgJustifyGen(a2, W, lh, n, TOP, r); yield* pgPairFixGen(a2, W, lh, TOP, r); })();   /* 2026.12.11b: cân TRANG CUỐI trước (chỉ đo phần đuôi, rẻ) → mở thẳng chương cuối luôn thấy hai cột bằng nhau, không phải chờ cân ngầm cả cuốn */
-  const step = () => {
-    if (!a2.isConnected || !r.q) return;
-    if (pgcBusy()){ setTimeout(step, 400); return; }
-    let done = false, bad = null; const t0 = performance.now();
-    pgNoChrome(() => { try { while (!done && performance.now() - t0 < 9) done = !!gen.next().done; } catch(err){ bad = err; done = true; } });
-    if (!done){ pgcIdle(step); return; }
-    if (bad) return; delete r.q;
-    try { const idx = pgNoChrome(() => pgIndexOf(a2, W)); if (pg.fit && pg.fit.rec === r) pg.fit.idx = idx; pgcStore(a2, ck, pages, idx); } catch(e){}
-  };
-  setTimeout(step, 400);
-}
 async function pgMake(dir){                                        // trả về { node, commit, page?, shadow? } hoặc null nếu hết sách
   if (pg2On()) return pgxMake(dir);
   const W = pgW(), snap = pgSnap();
@@ -6619,16 +6599,12 @@ async function pgMake(dir){                                        // trả về
   const html = nb.html;
   const nx = pgDiv('pgv'); nx.innerHTML = `<article class="reader${S.view !== 'verse' ? ' print' : ''}${html.includes('class="poem"') ? ' poetry' : ''}">${html}</article>`;
   nx.style.opacity = '0'; document.body.appendChild(nx);     // đo số trang của chương kế khi chưa lật
-  const a2 = nx.firstElementChild; let ent = null, ck = ''; if (nb.flow) a2._nmH = true;
-  if (nb.flow && pg2On()){ ck = pgcKey(nb.name); a2._sig = pgcSig(html); try { await pgcLoad(ck); ent = pgcApply(a2, ck, W, true); } catch(e){ ent = null; } }   // bản dựng sẵn nằm trong khung ẩn (bề rộng đo = 0) → không đo lại số trang ở đây, tin số trang đã lưu   // 2026.12.08g: sách kế đã có bản lưu → khỏi dàn lại
-  if (!ent) pgFitArt(a2, nb.flow && pg2On());
-  const pages = ent ? ent.pages : pgPagesOf(a2, W);
+  const a2 = nx.firstElementChild; if (nb.flow) a2._nmH = true;
+  pgFitArt(a2);
+  const pages = pgPagesOf(a2, W);
   pgSetX(a2, dir > 0 ? 0 : pages - 1, W);
-  const idx2 = ent ? { cr:ent.cr || {}, pv:ent.pv || [] } : (pg2On() ? pgIndexOf(a2, W) : null);
-  if (!ent && ck) pgcStore(a2, ck, pages, idx2);
   { const st = a2.style;      // nhớ kết quả dàn trang của chương kế: khi lật xong không phải đo lại lần nữa (đây là phần gây khựng ở cuối chương)
-    pg.fit = { key:[nb.name, nb.ch, S.view, S.fs, S.font, innerWidth, innerHeight, S.paper ? 1 : 0].join('|'), lh:st.lineHeight, pt:st.paddingTop, pb:st.paddingBottom, h:st.height, pages, brk:(a2._brk || []).slice(), rec:a2._rec || null, idx:idx2 }; }
-  if (nb.flow && pg2On() && ck && a2._rec && a2._rec.q) pgRefineNb(a2, ck, W, pages);   // 2026.12.08k: cân sẵn sách kế ở nền → lật sang khỏi nhích chữ
+    pg.fit = { key:[nb.name, nb.ch, S.view, S.fs, S.font, innerWidth, innerHeight, S.paper ? 1 : 0].join('|'), lh:st.lineHeight, pt:st.paddingTop, pb:st.paddingBottom, h:st.height, pages, brk:(a2._brk || []).slice() }; }
   return { node:nx, commit: async () => { if (pgSnap() !== snap) return; pg.toEnd = dir < 0; await (nb.flow ? openBook(nb.name, nb.ch) : stepChapter(dir)); } };
 }
 async function pgxMake(dir){                                      // 2 cột: dựng đúng MỘT tờ giấy (trang kế/trước, hoặc trang đầu/cuối của sách bên cạnh)
@@ -6884,7 +6860,7 @@ const pgcIdle = fn => { try { if (window.requestIdleCallback){ requestIdleCallba
 const pgcBusy = () => pg.busy || pg.touching || document.hidden || selected.size > 0 || !!document.querySelector('.vmenu-bg');
 
 /* ───────────── PGX: mô hình (đo) ───────────── */
-const PGX = { anc:null, keep:false, cur:null, models:new Map(), max:4, shown:null, warm:null, store:new Map(), ver:3, cname:'kt-pgx-v3', fl:new Set() };
+const PGX = { anc:null, keep:false, cur:null, models:new Map(), max:4, shown:null, store:new Map(), ver:3, cname:'kt-pgx-v3', fl:new Set() };
 const K_OTHER = 0, K_CHHEAD = 1, K_HD = 2, K_PARA = 3, K_POEM = 4, K_VLINE = 5, K_FN = 6, K_FNS = 7, K_SUB = 8;
 function pgxKind(h){
   const m = /^<\w+[^>]*?\bclass="([^"]*)"/.exec(h); if (!m) return K_OTHER;
@@ -7003,7 +6979,7 @@ function pgxBandLines(M, g, lh){
 
 /* ───────────── PGX: phân trang bằng số học ───────────── */
 const PGX_ORPH = 2, PGX_WID = 2; let PGX_FOLLOW = 2;
-function pgxRun(M, b0, f0, capOf, XG){
+function pgxRun(M, b0, f0, capOf, XG, FL){
   const L = M.L, G = M.G, K = M.K, NB = M.nb, cols = []; let col = null;
   const gp = b => G[b] + (XG ? XG[b] : 0);
   const open = () => { col = { cap:capOf(cols.length), used:0, s:[] }; cols.push(col); };
@@ -7017,7 +6993,7 @@ function pgxRun(M, b0, f0, capOf, XG){
     if (k === K_HD && from === 0){                                 // cụm tiêu đề: đi cùng ít nhất vài dòng của khối sau, không bị bỏ lại cuối cột
       let j = b, tot = 0;
       while (j < NB && K[j] === K_HD){ tot += (j === b && col.used === 0 ? 0 : gp(j)) + L[j]; j++; }
-      const need = tot + (j < NB ? gp(j) + Math.min(L[j], PGX_FOLLOW) : 0);
+      const need = tot + (j < NB ? gp(j) + Math.min(L[j], FL && FL[b] ? 1 : PGX_FOLLOW) : 0);
       if (col.used > 0 && rem() < need) open();
       for (; b < j; b++) put(b, 0, L[b], col.used === 0 ? 0 : gp(b));
       continue;
@@ -7067,8 +7043,10 @@ function pgxLayout0(M, g){
   let band = 0, start = 0;
   if (M.nb && M.K[0] === K_CHHEAD){ band = Math.min(pgxBandLines(M, g, lh), Math.max(0, n - 6)); start = 1; }
   M.band = band;
-  const capOf = ci => ci < 2 ? n - band : n;
-  const XG = new Uint8Array(M.nb);
+  const HP = new Map();                                            // trang có chiều cao riêng (thấp hơn) để hai cột đều nhau khi cột phải không bù nổi
+  const hOf = p => HP.has(p) ? HP.get(p) : (p === 0 ? n - band : n);
+  const capOf = ci => hOf(ci >> 1);
+  const XG = new Uint8Array(M.nb), FL = new Uint8Array(M.nb);      // FL: cụm tiêu đề được phép đi cùng chỉ 1 dòng (khi đẩy cả cụm sang cột sau làm hụt quá nhiều)
   let cols = null;
   const bad = (cols, skip) => {                                    // cột đầu tiên mà phần dư KHÔNG bù nổi bằng dòng trống trong cột
     const lp = Math.ceil(cols.length / 2) - 1;
@@ -7078,26 +7056,40 @@ function pgxLayout0(M, g){
   if (M.nb > start){
     const skip = new Set(); let it = 0;
     for (;;){
-      cols = pgxRun(M, start, 0, capOf, XG);
+      cols = pgxRun(M, start, 0, capOf, XG, FL);
       const ci = bad(cols, skip); if (ci < 0 || ++it > 4000) break;
       let done = false, tries = 0;                                // nới thêm 1 dòng trống ở một khoảng cách phía trước; chỉ nhận nếu không làm hỏng cột nào trước đó
       for (let x = ci; x >= 0 && x >= ci - 3 && !done; x--){
         const c = cols[x]; for (let i = c.s.length - 1; i >= 1 && !done && tries < 24; i--){ const s = c.s[i]; if (s[1] === 0 && pgxCandOk(M.K, s[0]) && XG[s[0]] < pgxCapOf(M.K, s[0], null)){
-          tries++; XG[s[0]]++; const r = pgxRun(M, start, 0, capOf, XG), nb = bad(r, skip);
+          tries++; XG[s[0]]++; const r = pgxRun(M, start, 0, capOf, XG, FL), nb = bad(r, skip);
           if (nb < 0 || nb > ci) done = true; else XG[s[0]]--; } }
+      }
+      if (!done && PGX_FOLLOW > 1){                                // cột hụt vì cụm tiêu đề bị đẩy sang cột sau: cho cụm đó đi cùng 1 dòng thay vì 2
+        const nx = cols[ci + 1], b = nx && nx.s.length ? nx.s[0][0] : -1;
+        if (b >= 0 && nx.s[0][1] === 0 && M.K[b] === K_HD && !FL[b]){
+          FL[b] = 1; const r = pgxRun(M, start, 0, capOf, XG, FL), nb = bad(r, skip);
+          if (nb < 0 || nb > ci) done = true; else FL[b] = 0;
+        }
+      }
+      if (!done && (ci & 1)){                                      // cột phải hụt không bù nổi: hạ chiều cao cả trang, dồn dòng từ cột trái sang cho hai cột sâu bằng nhau
+        const p = ci >> 1, h0 = hOf(p), okc = c => { const sl = c.cap - c.used; return sl < 0.01 || sl <= pgxFillCap(c, M.K, XG) + 0.75 * c.s.length; };
+        for (let h = h0 - 1; h >= Math.max(3, Math.ceil(h0 / 2)) && !done; h--){
+          HP.set(p, h); const r = pgxRun(M, start, 0, capOf, XG, FL);
+          if (r.length > 2 * p + 1 && okc(r[2 * p]) && okc(r[2 * p + 1])) done = true; else HP.delete(p);
+        }
       }
       if (!done) skip.add(ci);
     }
   } else cols = [{ cap:n - band, used:0, s:[] }];
   M.xg = XG;
   const P = Math.ceil(cols.length / 2), lp = P - 1, A = cols[2 * lp], B = cols[2 * lp + 1], capP = lp === 0 ? n - band : n;
-  const pageH = new Array(P).fill(0).map((_, p) => p === 0 ? n - band : n);
+  const pageH = new Array(P).fill(0).map((_, p) => hOf(p));
   const T = A.used + (B ? B.used : 0);
   if (A.s.length && (B || T > 5)){                                 // trang cuối sách: chia đều hai cột
     const b0 = A.s[0][0], f0 = A.s[0][1]; let c2 = Math.max(3, Math.ceil(T / 2)), res = null;
     let first = null;
     const okc = (c, h) => { const sl = h - c.used; return sl < 0.01 || sl <= pgxFillCap(c, M.K, XG) + 0.75 * c.s.length || h / (h - sl) <= 1.2; };
-    for (; c2 <= capP; c2++){ const r = pgxRun(M, b0, f0, () => c2, XG); if (r.length <= 2){ if (!first) first = r; const h = Math.max(r[0].used, r[1] ? r[1].used : 0); if (r.every(c => okc(c, h))){ res = r; break; } } }
+    for (; c2 <= capP; c2++){ const r = pgxRun(M, b0, f0, () => c2, XG, FL); if (r.length <= 2){ if (!first) first = r; const h = Math.max(r[0].used, r[1] ? r[1].used : 0); if (r.every(c => okc(c, h))){ res = r; break; } } }
     if (!res) res = first;
     if (res){ cols.splice(2 * lp); cols.push(...res); pageH[lp] = Math.max(res[0].used, res[1] ? res[1].used : 0); }
   } else pageH[lp] = A.used;
