@@ -753,11 +753,19 @@ html[data-paper] .v.hold{-webkit-text-stroke:.6px currentColor}
 .fl-strip{position:absolute;top:0;bottom:0;width:46px;opacity:0;pointer-events:none;
   background:linear-gradient(to right,rgba(0,0,0,.38),rgba(0,0,0,0))}
 
-/* Cửa sổ trượt viết bài học cá nhân */
-.lssheet{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .22s}
-.lssheet.open{opacity:1}
-.lspanel{width:100%;height:min(86vh,86dvh);display:flex;flex-direction:column;background:var(--card);border-radius:20px 20px 0 0;overflow:hidden;transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+/* Cửa sổ viết bài học cá nhân — chuyển động chọn theo hình dạng khung:
+   · khung nổi (xem bài học; soạn trên màn hình hẹp): trượt từ đáy lên, nền mờ dần theo
+   · khung phủ kín màn hình (soạn trên máy tính; điện thoại): CHỈ mờ dần, không trượt — một tấm đặc phủ kín màn hình mà vừa trượt vừa mờ trông như cả màn hình bị nháy
+   Chuyển soạn ⇄ xem: khung co/giãn mượt, nội dung mới hiện dần (không nhảy kích thước).
+   JS (lsShow/lsHide) chỉ bật/tắt lớp .open và gỡ khung SAU KHI hiệu ứng thật sự kết thúc. */
+.lssheet{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s cubic-bezier(.4,0,.2,1)}
+.lssheet.open{opacity:1;pointer-events:auto}
+.lspanel{width:100%;height:min(86vh,86dvh);display:flex;flex-direction:column;background:var(--card);border-radius:20px 20px 0 0;overflow:hidden;transform:translateY(100%);padding-bottom:env(safe-area-inset-bottom);
+  transition:transform .26s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.4,0,.2,1),max-width .22s cubic-bezier(.4,0,.2,1),border-radius .22s cubic-bezier(.4,0,.2,1)}
 .lssheet.open .lspanel{transform:none}
+@keyframes lsin{from{opacity:0}to{opacity:1}}
+.lspanel:not(.m) #lsRead:not([hidden]),.lspanel:not(.m) #lsEd:not([hidden]){animation:lsin .2s ease-out}
+@media (prefers-reduced-motion:reduce){.lssheet,.lspanel{transition:none}.lspanel #lsRead,.lspanel #lsEd{animation:none}}
 .lsgrip{width:40px;height:4px;border-radius:2px;background:var(--line);margin:9px auto 0;flex:none}
 .lstop{flex:none;padding:14px 20px 14px;background:var(--accent-soft);border-bottom:1px solid var(--line);overflow:auto;overscroll-behavior:contain}
 .lsref{font-family:var(--sans);font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px}
@@ -827,7 +835,7 @@ html[data-paper] .v.hold{-webkit-text-stroke:.6px currentColor}
 .lspage .lsrtxt{white-space:normal}
 @media (max-width:820px){.rtb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rtb::-webkit-scrollbar{display:none}.rtb .adv{display:none}}
 @media (min-width:900px){
-  .lspanel:not(.viewing){max-width:none;width:100%;height:100vh;height:100dvh;border-radius:0}
+  .lspanel:not(.viewing){max-width:100%;width:100%;height:100vh;height:100dvh;border-radius:0;transform:none}   /* phủ kín: không trượt (xem chú thích ở đầu khối .lssheet); max-width:100% thay cho none để co/giãn được */
   .lspanel.bible{padding-right:440px}
   .lsbible{top:0;right:0;bottom:0;width:440px;border-left:1px solid var(--line)}
   .lspanel:not(.viewing) .lsbody{padding-left:max(20px,calc((100% - 1180px) / 2));padding-right:max(20px,calc((100% - 1180px) / 2))}
@@ -3161,7 +3169,30 @@ function openLessons(){
 }
 const lsEl = $('#lsSheet'), lsTa = $('#lsText');
 let lsCur = null;
-function lsClose(){ const back = lsCur && lsCur.back; lsEl.classList.remove('open'); if (back) setTimeout(openLessons, 240); setTimeout(() => { lsEl.hidden = true; }, 220); try { lsTa.blur(); lsRich.blur(); } catch(e){} }
+let lsHideCancel = null;                                          // hủy việc “gỡ khung” đang chờ (khi mở lại đúng lúc khung đang đóng)
+function lsShow(){
+  if (lsHideCancel) lsHideCancel();
+  lsEl.hidden = false; void lsEl.offsetWidth; lsEl.classList.add('open');
+}
+function lsHide(){                                                // gỡ khung khi hiệu ứng mờ dần ĐÃ XONG (không đoán thời lượng bằng hẹn giờ cứng)
+  if (lsEl.hidden) return;
+  if (lsHideCancel) lsHideCancel();
+  lsEl.classList.remove('open');
+  let timer = 0;
+  const cancel = () => { clearTimeout(timer); lsEl.removeEventListener('transitionend', onEnd); lsHideCancel = null; };
+  const finish = () => { cancel(); lsEl.hidden = true; };
+  const onEnd = e => { if (e.target === lsEl && e.propertyName === 'opacity') finish(); };
+  if (!parseFloat(getComputedStyle(lsEl).transitionDuration)) return finish();   // giảm chuyển động / không có hiệu ứng → gỡ ngay
+  lsHideCancel = cancel;
+  lsEl.addEventListener('transitionend', onEnd);
+  timer = setTimeout(finish, 600);                                // dự phòng khi trình duyệt không phát transitionend (tab ẩn…)
+}
+function lsClose(){
+  const back = lsCur && lsCur.back;
+  try { lsTa.blur(); lsRich.blur(); } catch(e){}
+  lsHide();
+  if (back) openLessons();                                        // dựng danh sách NGAY: nó nằm trên khung đang mờ dần → nền không bao giờ “hở” giữa hai cửa sổ
+}
 /* Hai chế độ: 'view' = xem bài học hoàn chỉnh · 'edit' = soạn thảo */
 function lsMetaFill(){                                            // đổ số bài, ngày soạn, hộp “Hiện ngày soạn” và nhãn nút ẩn/hiện ngày
   if (!lsCur) return;
@@ -3213,7 +3244,7 @@ window.addEventListener('openLesson', e => {
   $('#lsDel').hidden = !old;
   lsRender();
   lsMode(old ? 'view' : 'edit');                                // bài học cũ: mở chế độ xem · bài học mới: mở chế độ soạn
-  lsEl.hidden = false; void lsEl.offsetWidth; lsEl.classList.add('open');
+  lsShow();
   /* iPhone chỉ bật bàn phím khi focus() chạy NGAY trong cú chạm — trước đây chờ 280ms nên bàn phím không hiện. Focus ngay, giữ thêm một lần dự phòng. */
   if (!old){
     lsFocus();
