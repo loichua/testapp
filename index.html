@@ -79,7 +79,6 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .iconbtn.aa{font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:-.03em}
 .iconbtn.aa small{font-size:.7em}
 .offtag{font-size:10px;color:var(--muted);letter-spacing:.04em;margin-right:2px}
-@keyframes spin{to{transform:rotate(360deg)}}
 /* thanh trên luôn cố định, không tự ẩn khi cuộn */
 /* Trang cố định: tài liệu không cuộn, không kéo trượt; chỉ vùng đọc (main) cuộn bên trong → hết giật cả trang khi đổi chương */
 html{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
@@ -1820,7 +1819,7 @@ function loadFont(name){                                  // trả về Promise:
       const specs = ['400 20px', '600 20px', '700 20px', 'italic 400 20px', 'italic 700 20px'];
       const ld = () => Promise.all(specs.map(sp => document.fonts.load(sp + ' "' + name + '"', VN).catch(() => [])));
       return ld().then(r => { fontOK[name] = r.every(x => x && x.length); if (fontOK[name]) try { const a = (localStorage.getItem('kt.fontok') || '').split('|').filter(Boolean); if (a.indexOf(name) < 0){ a.push(name); localStorage.setItem('kt.fontok', a.join('|')); } } catch(e){}
-        /* font tự host không tải được (thiếu thư mục fonts/) → quay về Google Fonts như bản gốc */
+        /* font nhúng sẵn không nạp được → quay về Google Fonts */
         if (!fontOK[name] && f.local && !f.gf && navigator.onLine){ f.gf = 1; document.head.appendChild(l); return new Promise(res => { l.onload = res; l.onerror = res; }).then(ld).then(r2 => { fontOK[name] = r2.every(x => x && x.length); }); }
       });
     }).catch(() => {});
@@ -1839,7 +1838,7 @@ function applyFont(){
     window.ktFontBoot = true;
     if (late && !fontOK[nm]){
       const lk = document.getElementById('gf-' + nm); if (lk) lk.remove();
-      delete fontP[nm]; window.ktFontLate = nm; fontWarm(nm);
+      delete fontP[nm]; fontWarm(nm);
     }
     de.classList.remove('fw'); try { pgRefresh(); } catch(e){}
   });
@@ -1894,7 +1893,7 @@ const reqP = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result);
 const MEM = { on:false, data:{ bookMeta:new Map(), books:new Map(), hymns:new Map(), readings:new Map() }, key:{ bookMeta:'name', books:'name', hymns:'id', readings:'id' }, t:0 };
 const MEM_CACHE = 'kt-store-v1';
 async function memActivate(){
-  MEM.on = true; window.ktMemMode = true;
+  MEM.on = true;
   try {
     if (!('caches' in window)) return;
     const c = await caches.open(MEM_CACHE);
@@ -4940,7 +4939,7 @@ function aboutLinks(){
     const t = raw.match(/[.,;:!?)\]]+$/); if (t){ tail = t[0]; raw = raw.slice(0, -tail.length); }
     if (!/^https?:\/\/[^\s]+\.[^\s]+/.test(raw)) return;
     const shown = esc(raw);
-    el.innerHTML = html.replace(m[1], `<a class="ablink" href="${shown}" target="_blank" rel="noopener noreferrer">${shown}</a>` + esc(tail));
+    el.innerHTML = html.replace(m[1], () => `<a class="ablink" href="${shown}" target="_blank" rel="noopener noreferrer">${shown}</a>` + esc(tail));
     if (el.tagName === 'P'){
       const bar = document.createElement('div'); bar.className = 'ablk';
       bar.innerHTML = `<button type="button" data-ab="copy" data-u="${shown}">${AB_ICO.copy}Sao chép liên kết</button><button type="button" data-ab="share" data-u="${shown}">${AB_ICO.share}Chia sẻ</button>`;
@@ -6100,8 +6099,7 @@ function makeIcon(size){
   refresh();
 })();
 function setupPWA(){
-  /* Khai báo cài đặt: ưu tiên tệp thật manifest.webmanifest nằm cạnh trang (Android/Chrome nhận “Cài đặt ứng dụng” ổn định hơn).
-     Chưa có tệp đó (hoặc chưa tải lên) thì tự tạo bằng mã như trước, app vẫn cài được. */
+  /* Khai báo cài đặt: manifest được tạo bằng mã (blob) ngay lúc chạy, không dùng tệp manifest.webmanifest riêng. */
   const addDynamicManifest = () => {
     try { const link = document.createElement('link'); link.rel = 'apple-touch-icon'; link.href = makeIcon(180); document.head.appendChild(link); } catch(e){}
     try {
@@ -6651,7 +6649,7 @@ async function pgFinish(sg, from, go, commit, ms, ease){
 }
 async function pgFlip(dir, dur){                                        // 2026.12.10c: lật xong mà trang vẫn không đổi (lệnh lật bị hủy vì số trang vừa đổi lúc dựng nền…) → thử lại một lần, khỏi phải bấm 2 lần
   if (pg.busy || !pgOn()) return;
-  const b = S.book, p = pg.page, n = pg.pages;
+  const b = S.book, p = pg.page;
   await pgFlip0(dir, dur);
   if (pgOn() && !pg.busy && S.book === b && pg.page === p){
     pg.busy = true;                                            // 2026.12.10l: giữ 'đang bận' trong khoảng chờ thử lại — trước đây khoảng hở 60ms này làm người bấm (hoặc công cụ) tưởng lần lật hỏng rồi bấm thêm → lật đôi 2 trang
@@ -8670,7 +8668,6 @@ PStore.init();
     try { await window.ktFontWait; } catch(e){}   /* 2026.12.10f: chờ font (đã tải song song lúc mở kho) xong mới dàn trang lần đầu → dàn đúng 1 lần, lưu được bản đệm, lần mở sau nhanh */
     await dropDemoBook(); await reloadAll(); await restoreResume();
     if (!bibleMeta.length && await restoreFromDataCache()){ await restoreResume(); toast('Đã khôi phục Kinh Thánh từ bản lưu trong máy'); }
-    window.ktReady = true;
   }
   catch(e){
     $('#bibleText').innerHTML = `<div class="empty"><b>Không mở được bộ nhớ của app</b>${esc(e.message || e)}<br>
