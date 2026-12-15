@@ -1683,7 +1683,7 @@ try { const v = localStorage.getItem('kt.sbx'); document.documentElement.style.s
   addEventListener('pageshow', () => { drop(); [100, 500, 1200].forEach(t => setTimeout(drop, t)); });     // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.15b';   // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.15c';   // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 
 const DEFAULT_FILE = 'kinhthanh-data.json';
@@ -1935,9 +1935,9 @@ async function memActivate(){
     const c = await caches.open(MEM_CACHE);
     for (const st of Object.keys(MEM.data)){
       const r = await c.match('./__kt_store__/' + st); if (!r) continue;
-      try { (await r.json()).forEach(i => MEM.data[st].set(i[MEM.key[st]], i)); } catch(e){}
+      try { (await r.json()).forEach(i => MEM.data[st].set(i[MEM.key[st]], i)); } catch(e){ console.warn('memActivate/json', e); }
     }
-  } catch(e){}
+  } catch(e){ console.warn('memActivate', e); }
 }
 function memSave(){
   clearTimeout(MEM.t);
@@ -1946,7 +1946,7 @@ function memSave(){
       if (!('caches' in window)) return;
       const c = await caches.open(MEM_CACHE);
       for (const st of Object.keys(MEM.data)) await c.put('./__kt_store__/' + st, new Response(JSON.stringify([...MEM.data[st].values()]), { headers:{ 'Content-Type':'application/json' } }));
-    } catch(e){}
+    } catch(e){ console.warn('memSave', e); }
   }, 600);
 }
 /* 2026.12.11e: nạp sẵn sách (đọc IndexedDB) trong lúc người dùng gõ / đặt ngón tay / bàn phím đang hạ → bấm mở sách là có dữ liệu ngay.
@@ -3039,7 +3039,7 @@ function rdMarkPage(){                                            // ghi nhận 
     if (pg2On()){ rdSt.seen.add(pg.page); return; }
     if (rdSt.sp !== pg.pages){ rdSt.sp = pg.pages; rdSt.seen = new Set(); if (rdSt.fromStart && pg.page <= 1) rdSt.seen.add(0); }
     rdSt.seen.add(pg.page);
-  } catch(e){}
+  } catch(e){ console.warn('rdMarkPage', e); }
 }
 function rdEngaged(){
   if (document.hidden || document.visibilityState === 'hidden') return false;
@@ -4371,8 +4371,8 @@ function bsHighlight(e, rx, plain){
 let bsCtx = null;
 const BS_RK = 'kt.bsrecent', BS_OK = 'kt.bsopts';
 let BSR = [], BSO = { mode:'phrase', word:true };
-try { const a = JSON.parse(localStorage.getItem(BS_RK) || '[]'); if (Array.isArray(a)) BSR = a.filter(x => typeof x === 'string').slice(0, 8); } catch(e){}
-try { Object.assign(BSO, JSON.parse(localStorage.getItem(BS_OK) || '{}')); } catch(e){}
+{ const a = lsGetJSON(BS_RK, []); if (Array.isArray(a)) BSR = a.filter(x => typeof x === 'string').slice(0, 8); }
+Object.assign(BSO, lsGetJSON(BS_OK, {}));
 const bsSaveR = () => { lsPut(BS_RK, JSON.stringify(BSR)); };
 const bsSaveO = () => { lsPut(BS_OK, JSON.stringify(BSO)); };
 const bsOn = () => document.body.classList.contains('searching');
@@ -4624,8 +4624,8 @@ const isDemoBook = b => b && b.name === 'Sách Mẫu' && b.chapters && b.chapter
 const GH_KEY = 'kt.gh', SY_KEY = 'kt.sync', GH_API = 'https://api.github.com';
 let GH = { repo:'', token:'', branch:'', path:DEFAULT_FILE, auto:true };
 let SY = { sha:'', dirty:false, at:0, store:'' };
-try { Object.assign(GH, JSON.parse(localStorage.getItem(GH_KEY) || '{}')); } catch(e){}
-try { Object.assign(SY, JSON.parse(localStorage.getItem(SY_KEY) || '{}')); } catch(e){}
+Object.assign(GH, lsGetJSON(GH_KEY, {}));
+Object.assign(SY, lsGetJSON(SY_KEY, {}));
 const saveGH = () => { lsPut(GH_KEY, JSON.stringify(GH)); };
 const saveSY = () => { lsPut(SY_KEY, JSON.stringify(SY)); };
 
@@ -4753,7 +4753,7 @@ async function dataCachePut(text){
   try { if (!('caches' in self) || !text || !GH.repo) return;
     const c = await caches.open(DATA_CACHE);
     await c.put(dataKeyUrl(), new Response(text, { headers:{ 'content-type':'application/json', 'x-kt-repo':GH.repo } }));
-  } catch(e){}
+  } catch(e){ console.warn('dataCachePut', e); }
 }
 async function dataCacheGet(){
   try { if (!('caches' in self)) return null;
@@ -4938,7 +4938,7 @@ function show(id, on = true){ $(id).hidden = !on; }
 /* Phần "Giới thiệu" trong Cài đặt (nội dung lấy từ dữ liệu đồng bộ) */
 const ABOUT_DEF = { name:'Kinh Thánh', sub:'', text:'', feat:[], contact:{ on:true, note:'', phone:{ on:false, v:'' }, fb:{ on:false, v:'' }, email:{ on:false, v:'' } } };   // mặc định để trống
 let ABOUT = { ...ABOUT_DEF, feat:[...ABOUT_DEF.feat] };
-try { const a = JSON.parse(localStorage.getItem('kt.about') || 'null'); if (a && typeof a === 'object') ABOUT = { ...ABOUT, ...a }; } catch(e){}
+{ const a = lsGetJSON('kt.about', null); if (a && typeof a === 'object') ABOUT = { ...ABOUT, ...a }; }
 if (!Array.isArray(ABOUT.feat)) ABOUT.feat = [];
 const saveAbout = () => { lsPut('kt.about', JSON.stringify(ABOUT)); };
 /* Định dạng nội dung giới thiệu: mỗi dòng = một đoạn · "# Tiêu đề" · "- ý gạch đầu dòng" · **chữ đậm** */
@@ -5066,7 +5066,7 @@ renderAbout();
 
 window.updBkRefresh = () => {
   const w = $('#updWarn'), st = $('#updBkSt'); if (!w || !st) return;
-  let r = { has:false, exportAt:0, ago:'chưa lần nào', stale:true }; try { r = PStore.status(); } catch(e){}
+  let r = { has:false, exportAt:0, ago:'chưa lần nào', stale:true }; try { r = PStore.status(); } catch(e){ console.warn('PStore.status', e); }
   const fresh = r.exportAt && Date.now() - r.exportAt < 864e5;      // sao lưu trong 24 giờ gần nhất
   w.classList.toggle('ok', !r.has || !!fresh);
   st.textContent = !r.has ? 'Chưa có dữ liệu cần sao lưu'
@@ -5103,14 +5103,14 @@ $('#btnUpd').onclick = async () => {
     if (!m) throw new Error('không đọc được số phiên bản');
     if (m[1] === APP_VERSION){ say('✔ App đang là bản mới nhất (' + APP_VERSION + ').'); }
     else {
-      let r = { has:false, exportAt:0 }; try { r = PStore.status(); } catch(e){}
+      let r = { has:false, exportAt:0 }; try { r = PStore.status(); } catch(e){ console.warn('PStore.status', e); }
       if (r.has && !(r.exportAt && Date.now() - r.exportAt < 864e5)){      // có dữ liệu cá nhân mà chưa sao lưu file trong 24 giờ → hỏi trước khi cập nhật
         const i = await choose('Sao lưu trước khi cập nhật?', 'Có bản mới ' + m[1] + '. Bạn chưa sao lưu dữ liệu ra file JSON gần đây. Nếu cập nhật mà chưa sao lưu, ghi chú, kế hoạch và dấu trang có thể bị mất khi có sự cố.',
           [{ t:'💾 Sao lưu ra file trước (khuyên dùng)', cls:'primary' }, { t:'Cập nhật luôn, không sao lưu', cls:'danger' }, { t:'Để sau' }]);
-        if (i === 0){ try { await dtExport(); } catch(e){} window.updBkRefresh(); say('Đã sao lưu. Bấm "Kiểm tra cập nhật" lần nữa để cập nhật.'); btn.disabled = false; return; }
+        if (i === 0){ try { await dtExport(); } catch(e){ console.warn('dtExport', e); } window.updBkRefresh(); say('Đã sao lưu. Bấm "Kiểm tra cập nhật" lần nữa để cập nhật.'); btn.disabled = false; return; }
         if (i !== 1){ say('Đã hoãn cập nhật (có bản mới ' + m[1] + ').'); btn.disabled = false; return; }
       }
-      say('Có bản mới ' + m[1] + ' – đang lưu tạm dữ liệu của bạn…'); try { await PStore.safety('Lưu tạm trước khi cập nhật app ' + APP_VERSION + ' → ' + m[1]); } catch(e){}
+      say('Có bản mới ' + m[1] + ' – đang lưu tạm dữ liệu của bạn…'); try { await PStore.safety('Lưu tạm trước khi cập nhật app ' + APP_VERSION + ' → ' + m[1]); } catch(e){ console.warn('PStore.safety', e); }
       say('Có bản mới ' + m[1] + ' – đang xoá bản cũ và tải bản mới…'); await ktPurgeShell(); setTimeout(() => location.replace(u.href), 500); return;
     }
   } catch(e){ say('Không kiểm tra được: ' + (e.message || e)); }
@@ -5528,7 +5528,7 @@ function archNorm(r){
 }
 function archGet(){
   if (archCache) return archCache;
-  let a = []; try { a = JSON.parse(localStorage.getItem(ARCH_KEY) || '[]'); } catch(e){}
+  let a = lsGetJSON(ARCH_KEY, []);
   archCache = (Array.isArray(a) ? a : []).map(archNorm).filter(Boolean); return archCache;
 }
 
@@ -7364,7 +7364,7 @@ function pgxSave(M){
     if (!M.ready || M.bad || (document.fonts && document.fonts.status !== 'loaded')) return;
     const o = { k:pgxSKey(M), L:Array.from(M.L), G:Array.from(M.G), vch:M.vch, vn:M.vn, vb:M.vb, vk:M.vk, vke:M.vke, lh0:M.lh0, fsz:M.fsz, irreg:M.irreg };
     PGX.store.set(pgxSKey(M), o); PGX.fl.add(pgxSKey(M)); clearTimeout(PGX.ft); PGX.ft = setTimeout(pgxFlush, 1500);
-  } catch(e){}
+  } catch(e){ console.warn('pgxSave', e); }
 }
 function pgxFromStore(rec, g){
   const key = pgxMKey(rec, g), sig = pgxSig(rec), o = PGX.store.get(key + '|' + sig + '|' + PGX.ver);
@@ -7381,7 +7381,7 @@ async function pgxFlush(){
     const c = await caches.open(PGX.cname), ks = Array.from(PGX.fl); PGX.fl.clear();
     for (const k of ks){ const o = PGX.store.get(k); if (o) await c.put(pgxURL(k), new Response(JSON.stringify(o), { headers:{ 'Content-Type':'application/json' } })); }
     const all = await c.keys(); if (all.length > 120) for (const r of all.slice(0, all.length - 120)) await c.delete(r);
-  } catch(e){}
+  } catch(e){ console.warn('pgxFlush', e); }
 }
 async function pgxStoreLoad(rec){                                   // nạp bản đo đã lưu của sách vào RAM trước khi mở (không chặn nếu lỗi)
   try {
@@ -7390,7 +7390,7 @@ async function pgxStoreLoad(rec){                                   // nạp b�
     if (PGX.store.has(key) || document.fonts.status !== 'loaded') return;
     const c = await caches.open(PGX.cname), r = await c.match(pgxURL(key));
     if (r) PGX.store.set(key, await r.json());
-  } catch(e){}
+  } catch(e){ console.warn('pgxStoreLoad', e); }
 }
 /* ───────────── PGX: đo sẵn sách bên cạnh lúc rảnh (lật qua sách khác không phải chờ) ───────────── */
 function pgxWarmSoon(){
@@ -7425,7 +7425,7 @@ async function pgxWarm(){
       }
       pgxPut(M); pgxLayout(M, g);
     }
-  } catch(e){} finally { PGX.warming = false; }
+  } catch(e){ console.warn('pgx warm', e); } finally { PGX.warming = false; }
 }
 /* Mở sách: nạp bản đo đã lưu (nếu có) trước, rồi mở */
 try { const _obPgx = openBook;
@@ -8452,7 +8452,7 @@ const PStore = (() => {
       } catch(e){ console.warn('PStore.addHistory', e); return false; }
     });
   }
-  const safety = async label => { try { await withTimeout(addHistory(label), 3000); } catch(e){} };    // điểm an toàn trước thao tác nguy hiểm
+  const safety = async label => { try { await withTimeout(addHistory(label), 3000); } catch(e){ console.warn('PStore.safety', e); } };    // điểm an toàn trước thao tác nguy hiểm
 
   async function remind(){                           // nhắc nhẹ nhàng (tối đa 1 lần/tuần) bằng hộp thoại dễ đọc, không phải toast thoáng qua
     if (!localStorage.getItem('kt.onboard') || !hasData(snapshot())) return;
@@ -8469,7 +8469,7 @@ const PStore = (() => {
       if (!meta.firstSeen){ meta.firstSeen = Date.now(); saveMeta(); }
       await mirror();
       if (Date.now() - (meta.histAt || 0) >= PERIOD_MS) await addHistory('Tự lưu hằng ngày');
-      try { UserSync.push({ auto:true }); } catch(e){}  // đám mây (nếu bật): không có thay đổi thì tự bỏ qua
+      try { UserSync.push({ auto:true }); } catch(e){ console.warn('UserSync.push', e); }  // đám mây (nếu bật): không có thay đổi thì tự bỏ qua
       remind(); updateSum();
     } catch(e){ console.warn('PStore.periodic', e); }
   }
