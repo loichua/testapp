@@ -1784,7 +1784,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.15b'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.15c'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 
 const DEFAULT_FILE = 'kinhthanh-data.json';
@@ -3001,7 +3001,6 @@ function openBookPick() {
       vis = q ? items.filter((it, k) => tiers[k] === best && !it.r.disabled).map(it => it.r) : [];
       act = 0;
       mark();
-      qi._first = vis[0] || null;
       body.scrollTop = 0;
       clearTimeout(el._bkPf);
       el._bkPf = setTimeout(() => {
@@ -3566,8 +3565,6 @@ async function sideGo(d) {
 $('#sidePrev').onclick = () => sideGo(-1);
 $('#sideNext').onclick = () => sideGo(1);
 new MutationObserver(sideSync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-$('#prevChap').onclick = () => stepChapter(-1);
-$('#nextChap').onclick = () => stepChapter(1);
 
 /* ╔══════════════════════════════════════════════════════════════════════════════╗
    ║ 🔒 VÙNG ĐÃ KHÓA (người dùng đã xác nhận chạy tốt trên iPhone) — LẬT TRANG Ở CHẾ ĐỘ CUỘN (trang chính)
@@ -9143,37 +9140,10 @@ function applyArch(a) {
 
 /* SỬA NHANH NGAY TRONG DANH SÁCH: bấm “📝 Sửa nhanh” → ô soạn hiện ngay trong dòng (tự bôi chọn chữ đang tìm) → 💾 Lưu là ghi thẳng vào Kinh Thánh,
    dòng đó ẩn đi như “Bỏ qua” (nếu chữ tìm vẫn còn trong câu thì nhớ là đã đúng). Có Hoàn tác. Giữ nguyên số dòng của thơ/tiêu đề. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* ===== THAY TẤT CẢ (có xem trước) =====
    Thay đúng các chỗ đang hiện trong danh sách kết quả (theo bộ lọc Lời văn / Chú thích / Tiêu đề và phạm vi đang chọn), lời văn lẫn chú thích đồng bộ cùng lúc.
    Luôn xem trước từng chỗ (bỏ tích chỗ không muốn) rồi mới áp dụng; nút ✏️ Sửa › ở danh sách vẫn dùng để sửa tay từng chỗ. Có Hoàn tác lần gần nhất. */
 
-/* ===== NGOẶC KÉP CONG: đổi " (thẳng) → “ ” (cong) hàng loạt, có xem trước & Hoàn tác (dùng chung sxReview / sxApply) =====
-   Ghép cặp theo thứ tự đọc: trong LỜI VĂN, trạng thái “đang mở ngoặc” được giữ xuyên các câu của cùng một chương (lời trích dẫn mở ở câu này, đóng ở câu sau);
-   chú thích / tiêu đề thì xét riêng từng đoạn. Chương hoặc đoạn có ngoặc không khớp cặp (lẻ, lồng nhau, mơ hồ) bị BỎ QUA và báo tên để sửa tay. Ngoặc cong có sẵn được giữ nguyên và tính vào việc ghép cặp. */
-
-/* Mở chương chứa kết quả vào ô soạn rồi bôi chọn đúng chỗ tìm thấy */
-
-/* ↕ Dời chương: sắp lại thứ tự các chương của sách đang soạn khi bị đảo lộn (dùng ▲ ▼ hoặc bấm số để dời thẳng tới vị trí khác) */
 /* Đổi "Xuống dòng trong câu": áp dụng NGAY cho nội dung đang soạn (trước đây chỉ có tác dụng ở lần dán kế tiếp nên bấm không thấy gì) */
 
 // Đổi chương / sách: tự lưu chương đang sửa trước rồi mới chuyển
@@ -12133,7 +12103,6 @@ function* pgxMeasureGen(M) {
   } finally {
     host.remove();
   }
-  M.lhM = a.style.lineHeight;
   M.ready = true;
 }
 function pgxBandLines(M, g, lh) {
@@ -12512,8 +12481,7 @@ function pgxTables(M) {
     vpe = new Uint32Array(nv),
     cr = {},
     pv = [],
-    pfirst = [],
-    chv = {};
+    pfirst = [];
   for (let i = 0; i < nv; i++) {
     const p0 = pageOf(M.vb[i], M.vk[i]),
       p1 = Math.max(p0, pageOf(M.vb[i], M.vke[i])),
@@ -12527,14 +12495,11 @@ function pgxTables(M) {
     const q = pv[p0] || (pv[p0] = { a: [ch, n], b: [ch, n] });
     q.b = [ch, n];
     if (pfirst[p0] === undefined) pfirst[p0] = i;
-    const r = chv[ch] || (chv[ch] = [i, i]);
-    r[1] = i + 1;
   }
   M.vp = vp;
   M.cr = cr;
   M.pv = pv;
   M.pfirst = pfirst;
-  M.chv = chv;
 }
 /* ───────────── PGX: dựng trang ───────────── */
 function pgxColHTML(M, c, lh) {
@@ -12851,7 +12816,6 @@ function pgxFromStore(rec, g) {
   M.fsz = o.fsz;
   M.irreg = o.irreg;
   M.ready = true;
-  M.fromCache = true;
   return M;
 }
 const pgxURL = k => './__kt_pgx__/' + encodeURIComponent(k);
