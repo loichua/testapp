@@ -1784,7 +1784,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.15c'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.15d'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 
 const DEFAULT_FILE = 'kinhthanh-data.json';
@@ -4039,7 +4039,7 @@ new MutationObserver(sideSync).observe(document.body, { attributes: true, attrib
      Bộ máy lật trang (buildStage / apply / tween / finish / begin + CSS .fl-*) đã được chốt: mép trên/dưới đứng yên tuyệt đối.
      Mỗi lần mở app, đoạn dưới tự kiểm tra: mã bị sửa hoặc CSS bị thêm perspective → hiện cảnh báo ở Cài đặt và Console.
      Muốn sửa chủ ý: sửa xong, mở Console đọc giá trị KT_FLIP_HASH rồi dán vào FLIP_HASH_OK bên dưới. */
-  const FLIP_HASH_OK = '41e0d058';
+  const FLIP_HASH_OK = '2534991d';
   const fnv = t => {
     let h = 2166136261;
     for (let i = 0; i < t.length; i++) {
