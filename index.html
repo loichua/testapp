@@ -1683,7 +1683,7 @@ try { const v = localStorage.getItem('kt.sbx'); document.documentElement.style.s
   addEventListener('pageshow', () => { drop(); [100, 500, 1200].forEach(t => setTimeout(drop, t)); });     // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.15c';   // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.15d';   // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 
 const DEFAULT_FILE = 'kinhthanh-data.json';
@@ -4748,15 +4748,16 @@ async function rawFetch(){
 }
 /* §§ ▼▼▼ MỤC 3 · BỘ NHỚ LƯU TRỮ TRÊN MÁY — Bản gốc dự phòng trong Cache Storage ▼▼▼ */
 /* ===== BẢN GỐC DỰ PHÒNG trong Cache Storage (độc lập IndexedDB): tải xong là cất nguyên tệp; mở app thấy kho trống thì khôi phục từ đây, không cần mạng ===== */
-const DATA_CACHE = 'kt-data-v1', dataKeyUrl = () => new URL('./__ktdata__.json', location.href).href;
+const DATA_CACHE = 'kt-data-v1', dataKeyUrl = () => new URL('./__ktdata__.json', location.href).href,
+  dataCacheOK = () => 'caches' in self && /^https?:$/.test(location.protocol);   // Cache API chỉ chạy trên http(s); mở trong khung nhúng (about:/blob:) thì bỏ qua, không phải lỗi
 async function dataCachePut(text){
-  try { if (!('caches' in self) || !text || !GH.repo) return;
+  try { if (!dataCacheOK() || !text || !GH.repo) return;
     const c = await caches.open(DATA_CACHE);
     await c.put(dataKeyUrl(), new Response(text, { headers:{ 'content-type':'application/json', 'x-kt-repo':GH.repo } }));
   } catch(e){ console.warn('dataCachePut', e); }
 }
 async function dataCacheGet(){
-  try { if (!('caches' in self)) return null;
+  try { if (!dataCacheOK()) return null;
     const c = await Promise.race([caches.open(DATA_CACHE), new Promise(r => setTimeout(() => r(null), 4000))]); if (!c) return null;
     const r = await c.match(dataKeyUrl()); if (!r) return null;
     if (GH.repo && r.headers.get('x-kt-repo') && r.headers.get('x-kt-repo') !== GH.repo) return null;
