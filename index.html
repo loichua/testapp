@@ -3570,7 +3570,9 @@ details.adv > div > .srow {
   color: var(--toast-link);
   font: inherit;
   font-weight: 700;
-  padding: 2px 4px;
+  padding: 14px 12px; /* vùng chạm cao ≥ 44px cho nút “Hoàn tác”… trong thông báo */
+  margin-block: -12px; /* nhưng không làm thông báo dày thêm: phần đệm tràn ra ngoài */
+  margin-right: -8px;
 }
 html[data-paper] .v.hold {
   -webkit-text-stroke: 0.6px currentColor;
@@ -6313,7 +6315,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.16e'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.16f'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
