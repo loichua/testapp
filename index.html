@@ -6313,7 +6313,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.16c'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.16d'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -7062,10 +7062,13 @@ async function initBible() {
   const name = bibleMeta.some((m) => m.name === S.book) ? S.book : bibleMeta[0].name;
   await openBook(name, name === S.book ? S.chapter : 1);
 }
+let openBookSeq = 0; // số thứ tự lần mở sách gần nhất: lần mở cũ về chậm hơn lần mới thì bị bỏ, không ghi đè
 async function openBook(name, chapter) {
+  const seq = ++openBookSeq;
   const pre = bkTake(name); // dữ liệu đã nạp sẵn (nếu có) → không phải chờ đọc lại
   let rec = pre ? await pre : null;
-  if (!rec) rec = await dbGet('books', name);
+  if (!rec && seq === openBookSeq) rec = await dbGet('books', name);
+  if (seq !== openBookSeq) return; // đã có lần mở sách khác sau lần này
   curBook = rec;
   if (curBook && curBook.chapters && !BKFX.has(curBook)) {
     curBook.chapters.forEach(fixMk);
