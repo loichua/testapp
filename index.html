@@ -31,6 +31,25 @@
   --line: #e4dccb;
   --hl: #fff1c2;
   --danger: #b3261e;
+  --on-accent: #fff; /* chữ trên nền màu nhấn */
+  --on-solid: #fff; /* chữ trên nền màu đặc cố định (xanh, xám, đen) */
+  --danger-solid: #b3261e;
+  --ok: #2e7d32;
+  --ok-text: #2e7d32;
+  --warn: #d97706;
+  --off: #6f6a60;
+  --toast-bg: #222;
+  --err-mark: #c62828; /* từ cần xem (đỏ) trong trình soạn thảo */
+  --err-mark-bg: rgba(220, 38, 38, 0.16);
+  --warn-mark: #6b4a00; /* từ nghi ngờ (vàng) */
+  --warn-mark-bg: #fde68a;
+  --warn-mark-line: #e0a800;
+  --note: #c2410c; /* dấu chú thích */
+  --added-bg: #cdeccb; /* chữ vừa thay trong Tìm & thay thế */
+  --toast-link: #ffd27a;
+  --accent-glow: rgba(138, 90, 31, 0.28);
+  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.25);
+  --shadow-pop: 0 4px 14px rgba(0, 0, 0, 0.25);
   --fs: 18px;
   --hh: calc(46px + env(safe-area-inset-top));
   --tabh: 0px;
@@ -48,6 +67,15 @@
   --line: #2e2b26;
   --hl: #4a3d1a;
   --danger: #ff8a80;
+  --on-accent: #1a1409;
+  --ok-text: #81c784;
+  --err-mark: #ff8a80;
+  --err-mark-bg: rgba(255, 138, 128, 0.18);
+  --warn-mark: #fde047;
+  --warn-mark-bg: rgba(250, 204, 21, 0.26);
+  --warn-mark-line: #facc15;
+  --note: #ffb454;
+  --added-bg: #24472a;
 }
 /* Chế độ Trang giấy: đen trắng tương phản cao, không màu, không hiệu ứng */
 html[data-paper] {
@@ -59,6 +87,9 @@ html[data-paper] {
   --accent-soft: #e6e5df;
   --line: #b9b8b1;
   --hl: #d6d5ce;
+  --sel: #fff1c2; /* bôi chọn câu */
+  --ink-solid: #000; /* nút bật và viền nhấn: đen đặc */
+  --on-ink-solid: #f4f3ee;
   --danger: #000;
 }
 /* Trang giấy – bản tối: nền đen giấy, chữ trắng ngà, tương phản cao, không màu (chọn "Tối" ở Cài đặt → Chế độ màu) */
@@ -71,26 +102,25 @@ html[data-paper][data-theme='dark'] {
   --accent-soft: #2a2a28;
   --line: #4a4a46;
   --hl: #44443f;
+  --sel: #4a3d1a;
   --danger: #f2f1ec;
+  --ink: #f2f1ec; /* chữ và viền nổi bật trên nền tối */
+  --on-accent: #0e0e0d;
 }
 html[data-paper][data-theme='dark'] .fnm {
-  color: #f2f1ec;
+  color: var(--ink);
 }
 html[data-paper][data-theme='dark'] .iconbtn.on {
-  background: #f2f1ec;
-  color: #0e0e0d;
+  background: var(--ink);
+  color: var(--bg);
 }
 html[data-paper][data-theme='dark'] .v.flash {
-  outline-color: #f2f1ec;
+  outline-color: var(--ink);
 }
 html[data-paper][data-theme='dark'] .v.flash .vn {
-  background: #f2f1ec;
-  color: #0e0e0d;
-  box-shadow: 0 0 0 2px #f2f1ec;
-}
-html[data-paper][data-theme='dark'] .btn.primary,
-html[data-paper][data-theme='dark'] .seg button.on {
-  color: #0e0e0d;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 0 0 2px var(--ink);
 }
 html[data-paper] * {
   transition: none !important;
@@ -114,8 +144,8 @@ html[data-paper] .vn {
   font-weight: 600;
 }
 html[data-paper] .iconbtn.on {
-  background: #000;
-  color: #f4f3ee;
+  background: var(--ink-solid);
+  color: var(--on-ink-solid);
   border-radius: 8px;
 }
 .iconbtn.on {
@@ -349,9 +379,6 @@ html.sa body.pg.searching .top {
   border-top: 0;
   border-bottom: 1px solid var(--line);
 }
-html.sa .copybar {
-  bottom: calc(64px + env(safe-area-inset-bottom));
-}
 html.sa .toast {
   bottom: calc(92px + env(safe-area-inset-bottom));
 }
@@ -370,9 +397,6 @@ html.sa.mtop body.pg:not(.searching) .top {
   padding: 0 4px 0 10px;
   border-top: 0;
   border-bottom: 1px solid var(--line);
-}
-html.sa.mtop .copybar {
-  bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);
 }
 html.sa.mtop .toast {
   bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 70px);
@@ -615,7 +639,7 @@ html.sa:not(.mtop) .ntip {
   border-radius: 12px;
   background: var(--card);
   border: 1px solid var(--accent);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-pop);
   font: 600 13px/1.35 var(--sans);
   color: var(--accent);
   white-space: nowrap;
@@ -632,51 +656,9 @@ html.sa:not(.mtop) .ntip {
 .ntip[hidden] {
   display: none;
 }
-.rng {
-  display: none !important;
-}
 .nf.bad input {
   color: var(--danger);
   border-color: var(--danger);
-}
-.rng {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 35;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  padding: 5px 6px 5px 12px;
-  border-radius: 99px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-}
-#nfVerse .rng {
-  left: auto;
-  right: 0;
-}
-.rng.bad {
-  color: var(--danger);
-}
-.rng button {
-  border: 0;
-  border-radius: 99px;
-  background: var(--accent);
-  color: #fff;
-  padding: 5px 14px;
-  font-size: 12px;
-  font-weight: 700;
-}
-[data-theme='dark'] .rng button {
-  color: #1a1409;
 }
 .top .navrow select {
   height: 36px;
@@ -779,13 +761,13 @@ html.sa:not(.mtop) .ntip {
 }
 html[data-paper] .v.flash {
   background: var(--hl) !important;
-  outline: 2px solid #000;
+  outline: 2px solid var(--ink-solid);
   outline-offset: 2px;
 }
 html[data-paper] .v.flash .vn {
-  background: #000;
-  color: #f4f3ee;
-  box-shadow: 0 0 0 2px #000;
+  background: var(--ink-solid);
+  color: var(--on-ink-solid);
+  box-shadow: 0 0 0 2px var(--ink-solid);
 }
 .chapnav {
   display: block;
@@ -803,10 +785,7 @@ html[data-paper] .v.flash .vn {
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
-}
-[data-theme='dark'] .btn.primary {
-  color: #1a1409;
+  color: var(--on-accent);
 }
 .btn.danger {
   color: var(--danger);
@@ -1007,27 +986,15 @@ html[data-paper] .v.flash .vn {
 html[data-paper] .v.sel,
 html[data-paper] .v.bm.sel,
 html[data-paper] .v.holding.hb {
-  background: #fff1c2;
-}
-html[data-paper][data-theme='dark'] .v.sel,
-html[data-paper][data-theme='dark'] .v.bm.sel,
-html[data-paper][data-theme='dark'] .v.holding.hb {
-  background: #4a3d1a;
+  background: var(--sel);
 }
 html[data-paper] .v.holding.hb {
-  box-shadow: 0 0 0 4px #fff1c2 !important;
-}
-html[data-paper][data-theme='dark'] .v.holding.hb {
-  box-shadow: 0 0 0 4px #4a3d1a !important;
+  box-shadow: 0 0 0 4px var(--sel) !important;
 }
 html[data-paper] .poem .v.sel,
 html[data-paper] .poem .v.bm.sel {
-  background: linear-gradient(#fff1c2, #fff1c2) center/100% calc(100% - 2px) no-repeat;
+  background: linear-gradient(var(--sel), var(--sel)) center/100% calc(100% - 2px) no-repeat;
 } /* chừa 1px giữa hai câu thơ liền nhau để thấy rõ từng câu, không dính thành một khối */
-html[data-paper][data-theme='dark'] .poem .v.sel,
-html[data-paper][data-theme='dark'] .poem .v.bm.sel {
-  background: linear-gradient(#4a3d1a, #4a3d1a) center/100% calc(100% - 2px) no-repeat;
-}
 .poem {
   margin: 0 0 0.55em;
   text-align: left;
@@ -1067,13 +1034,8 @@ body.pg .pl {
 html[data-paper] .para .v.sel .pl,
 html[data-paper] .para .v.bm.sel .pl,
 html[data-paper] .para .v.holding.hb .pl {
-  background: #fff1c2;
+  background: var(--sel);
 } /* câu có phần văn xuôi + thơ nằm trong đoạn văn: tô sáng cả các dòng thơ */
-html[data-paper][data-theme='dark'] .para .v.sel .pl,
-html[data-paper][data-theme='dark'] .para .v.bm.sel .pl,
-html[data-paper][data-theme='dark'] .para .v.holding.hb .pl {
-  background: #4a3d1a;
-}
 .pl.q2 {
   --ind: var(--pl-step, 1.6em);
 }
@@ -1122,7 +1084,7 @@ body.pg .pgv > .reader.poetry {
   font-size: 0.72em;
   letter-spacing: 0.01em;
   line-height: 0;
-  color: #c2410c;
+  color: var(--note);
   margin: 0 0.1em 0 0.12em;
   font-variant-numeric: lining-nums;
   white-space: nowrap;
@@ -1177,7 +1139,7 @@ body.pg .pgv > .reader.poetry {
 #tab-bible.searching > .reader,
 #tab-bible.searching > .pgv,
 #tab-bible.searching > .chapnav {
-  display: none !important;
+  display: none;
 }
 mark {
   background: var(--hl);
@@ -1202,9 +1164,6 @@ mark {
 }
 #bSearch[hidden] {
   display: none;
-}
-#bSearch [hidden] {
-  display: none !important;
 }
 .bs-in {
   width: 100%;
@@ -1355,11 +1314,8 @@ mark {
 }
 .bs-seg button.on {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
-}
-[data-theme='dark'] .bs-seg button.on {
-  color: #1a1409;
 }
 .bs-chip {
   flex: none;
@@ -1431,14 +1387,11 @@ mark {
   height: 34px;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 18px;
-}
-[data-theme='dark'] .bs-go .bs-goi {
-  color: #1a1409;
 }
 .bs-go .arr {
   margin-left: auto;
@@ -1626,11 +1579,8 @@ mark {
 .bs-sc.on {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
-}
-[data-theme='dark'] .bs-sc.on {
-  color: #1a1409;
 }
 .bs-pick {
   position: relative;
@@ -1659,32 +1609,6 @@ mark {
   }
 }
 
-/* Thanh sao chép câu */
-.copybar {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);
-  z-index: 25;
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 99px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
-  white-space: nowrap;
-}
-.copybar .btn {
-  border-radius: 99px;
-  padding: 8px 16px;
-  font-size: 14px;
-  border-color: transparent;
-}
-.copybar .btn:not(.primary) {
-  background: none;
-  color: var(--muted);
-}
 /* Menu chạm giữ câu */
 .vmenu {
   position: fixed;
@@ -1769,10 +1693,7 @@ mark {
 }
 .seg button.on {
   background: var(--accent);
-  color: #fff;
-}
-[data-theme='dark'] .seg button.on {
-  color: #1a1409;
+  color: var(--on-accent);
 }
 input[type='range'] {
   width: 100%;
@@ -1818,13 +1739,10 @@ textarea {
   white-space: pre-wrap;
 }
 .log.ok {
-  color: #2e7d32;
+  color: var(--ok-text);
 }
 .log.err {
   color: var(--danger);
-}
-[data-theme='dark'] .log.ok {
-  color: #81c784;
 }
 details {
   font-size: 13px;
@@ -1855,14 +1773,14 @@ details a {
   margin: 0 0 10px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #2e7d32;
-  color: #fff;
+  background: var(--ok);
+  color: var(--on-solid);
   font-size: 17px;
   font-weight: 700;
   line-height: 1.35;
 }
 .psmsg.err {
-  background: #b3261e;
+  background: var(--danger-solid);
 }
 .toast {
   position: fixed;
@@ -1870,8 +1788,8 @@ details a {
   bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 70px);
   transform: translateX(-50%);
   z-index: 120;
-  background: #222;
-  color: #fff;
+  background: var(--toast-bg);
+  color: var(--on-solid);
   padding: 8px 16px;
   border-radius: 99px;
   font-size: 14px;
@@ -1977,9 +1895,6 @@ details a {
   margin: 0.3em 0 0.7em;
 }
 /* ===== Chú thích bấm để bung/ẩn ===== */
-:root[data-theme='dark'] .fnm {
-  color: #ffb454;
-}
 .hd .fnx {
   font-size: 15px;
   font-family: var(--serif);
@@ -2136,7 +2051,7 @@ details a {
   flex-direction: column;
   overflow: visible;
   border-radius: 20px 20px 0 0;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-sheet);
   transform: translateY(28px);
   transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -2277,13 +2192,7 @@ details a {
 .rptab[aria-selected='true'] {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
-}
-[data-theme='dark'] .rptab[aria-selected='true'] {
-  color: #1a1409;
-}
-html[data-paper][data-theme='dark'] .rptab[aria-selected='true'] {
-  color: #0e0e0d;
+  color: var(--on-accent);
 }
 .rpbody {
   flex: none;
@@ -2428,13 +2337,7 @@ html[data-paper][data-theme='dark'] .rptab[aria-selected='true'] {
 .rpbtn.pri {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
-}
-[data-theme='dark'] .rpbtn.pri {
-  color: #1a1409;
-}
-html[data-paper][data-theme='dark'] .rpbtn.pri {
-  color: #0e0e0d;
+  color: var(--on-accent);
 }
 .rpbtn[disabled] {
   opacity: 0.45;
@@ -2884,12 +2787,12 @@ body:has(.overlay:not([hidden])) {
   font-size: 17px;
 }
 .seg.tg button[data-v='0'].on {
-  background: #6f6a60;
-  color: #fff;
+  background: var(--off);
+  color: var(--on-solid);
 }
 .seg.tg button[data-v='1'].on {
-  background: #2e7d32;
-  color: #fff;
+  background: var(--ok);
+  color: var(--on-solid);
 }
 .fszctl {
   display: flex;
@@ -3018,9 +2921,6 @@ details.adv > div > .srow {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent);
 }
-.sgroup.safe [hidden] {
-  display: none !important;
-}
 .sgroup.safe .srow {
   min-height: 64px;
 }
@@ -3047,12 +2947,12 @@ details.adv > div > .srow {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #d97706;
-  box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.18);
+  background: var(--warn);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 18%, transparent);
 }
 .sgroup.safe .bk.ok .bkdot {
-  background: #2e7d32;
-  box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.18);
+  background: var(--ok);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 18%, transparent);
 }
 .sgroup.safe .bk .stxt {
   flex: 1;
@@ -3068,10 +2968,7 @@ details.adv > div > .srow {
 .sgroup.safe .sbtn.pri {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
-}
-[data-theme='dark'] .sgroup.safe .sbtn.pri {
-  color: #1a1409;
+  color: var(--on-accent);
 }
 .sgroup.safe .nav {
   width: 100%;
@@ -3115,9 +3012,9 @@ details.adv > div > .srow {
   margin-top: 18px;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(217, 119, 6, 0.45);
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
   border-left-width: 4px;
-  background: rgba(217, 119, 6, 0.1);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
   text-align: left;
 }
 .updwarn b {
@@ -3132,8 +3029,8 @@ details.adv > div > .srow {
   color: var(--fg);
 }
 .updwarn.ok {
-  border-color: rgba(46, 125, 50, 0.45);
-  background: rgba(46, 125, 50, 0.09);
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  background: color-mix(in srgb, var(--ok) 9%, transparent);
 }
 .updwarn .btn {
   width: 100%;
@@ -3165,7 +3062,7 @@ details.adv > div > .srow {
   flex-direction: column;
   overflow: hidden;
   border-radius: 20px 20px 0 0;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-sheet);
   transform: translateY(28px);
   transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
   max-height: 90vh;
@@ -3372,9 +3269,6 @@ details.adv > div > .srow {
   pointer-events: none;
 }
 /* Ô tìm sách */
-.bkpick [hidden] {
-  display: none !important;
-}
 .bkpick .bksheet {
   min-height: 0;
 } /* chiều cao cố định đặt 1 lần khi mở (--bkh), không co theo bàn phím */
@@ -3650,9 +3544,6 @@ details.adv > div > .srow {
   color: var(--accent);
   font-weight: 700;
 }
-#copyBar {
-  display: none !important;
-} /* thanh "Bỏ chọn · Sao chép" bên ngoài đã bỏ: mọi thao tác nằm trong menu chạm giữ */
 .vmenu button small {
   display: block;
   margin-top: 3px;
@@ -3676,7 +3567,7 @@ details.adv > div > .srow {
   margin-left: 10px;
   border: 0;
   background: none;
-  color: #ffd27a;
+  color: var(--toast-link);
   font: inherit;
   font-weight: 700;
   padding: 2px 4px;
@@ -3700,13 +3591,10 @@ html[data-paper] .v.hold {
   padding: 0 4px;
   border-radius: 99px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font: 700 10px/16px var(--sans);
   text-align: center;
   box-sizing: border-box;
-}
-[data-theme='dark'] .lsbadge {
-  color: #1a1409;
 }
 .lsnote {
   flex: none;
@@ -3961,7 +3849,7 @@ html[data-paper] .v.hold {
 }
 [data-theme='dark'] .rtb button.on,
 [data-theme='dark'] .rtb .rtpri {
-  color: #1a1409;
+  color: var(--on-accent);
 }
 .lsrich.empty::before {
   content: attr(data-placeholder);
@@ -4178,14 +4066,11 @@ html[data-paper] .v.hold {
   border: 0;
   border-radius: 19px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font: 700 15px var(--sans);
 }
 .lsmsave:active {
   filter: brightness(0.9);
-}
-[data-theme='dark'] .lsmsave {
-  color: #1a1409;
 }
 .lsmenu:not([hidden]) {
   position: absolute;
@@ -4931,10 +4816,7 @@ html[data-paper] .v.hold {
 .lstabs button.on {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
-}
-[data-theme='dark'] .lstabs button.on {
-  color: #1a1409;
+  color: var(--on-accent);
 }
 .lsq {
   width: 100%;
@@ -5331,7 +5213,7 @@ html[data-paper] .reader.print {
   font-weight: 700;
   letter-spacing: 0.01em;
   border-radius: 12px;
-  box-shadow: 0 3px 10px rgba(138, 90, 31, 0.28);
+  box-shadow: 0 3px 10px var(--accent-glow);
 }
 .hjplanbtn:active {
   transform: scale(0.98);
@@ -5418,9 +5300,9 @@ html[data-paper] .reader.print {
   font: 700 50px/1.15 var(--serif);
   color: var(--accent);
 }
-.obt {
-  font: 700 24px/1.3 var(--serif) !important;
-  margin: 0 0 10px !important;
+.sheet .obt {
+  font: 700 24px/1.3 var(--serif);
+  margin: 0 0 10px;
 }
 .obd {
   font-size: 18px;
@@ -5610,7 +5492,7 @@ html[data-paper] .reader.print {
   flex: none;
 }
 .usbadge.ok .dot {
-  background: #2e7d32;
+  background: var(--ok);
 }
 .usbadge.busy .dot {
   background: var(--accent);
@@ -5988,8 +5870,8 @@ body.pg2 .pgv > .reader.pgxm {
   <h1 id="title">Kinh Thánh</h1>
   <div class="navrow">
     <select id="selBook" aria-label="Sách"></select>
-    <div class="nf" id="nfChap"><input type="text" id="niChap" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" aria-label="Chương" disabled><span class="nrg" id="nrgChap" aria-hidden="true"></span><select id="selChap" hidden></select><div class="rng" id="rngChap" hidden><span></span><button type="button">Xong</button></div></div>
-    <div class="nf" id="nfVerse"><input type="text" id="niVerse" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="Câu" aria-label="Câu" disabled><span class="nrg" id="nrgVerse" aria-hidden="true"></span><select id="selVerse" hidden></select><div class="rng" id="rngVerse" hidden><span></span><button type="button">Xong</button></div></div>
+    <div class="nf" id="nfChap"><input type="text" id="niChap" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" aria-label="Chương" disabled><span class="nrg" id="nrgChap" aria-hidden="true"></span><select id="selChap" hidden></select></div>
+    <div class="nf" id="nfVerse"><input type="text" id="niVerse" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="Câu" aria-label="Câu" disabled><span class="nrg" id="nrgVerse" aria-hidden="true"></span><select id="selVerse" hidden></select></div>
   </div>
   <div class="right">
     <span class="offtag" id="offlineBadge" hidden>Ngoại tuyến</span>
@@ -6052,11 +5934,6 @@ body.pg2 .pgv > .reader.pgxm {
       <label class="bs-sc bs-pick" id="bsPick"><span id="bsPickTxt">Chọn sách</span><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><select id="bsScope" aria-label="Chọn một sách để tìm"></select></label>
     </div>
   </div>
-</div>
-<!-- HTML thanh sao chép -->
-<div class="copybar" id="copyBar" hidden>
-  <button class="btn" id="copyClear">Bỏ chọn</button>
-  <button class="btn primary" id="copyGo">Sao chép</button>
 </div>
 <!-- HTML cửa sổ xem câu trích dẫn -->
 <div class="overlay rpop" id="refPop" role="dialog" aria-modal="true" aria-labelledby="rpTitle" hidden>
@@ -6436,7 +6313,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.16b'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.16c'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -8106,8 +7983,7 @@ SCR.addEventListener('scroll', () => rsTrack(), { passive: true });
 function setupNav(kind) {
   const isC = kind === 'chap',
     LB = isC ? 'CHƯƠNG' : 'CÂU';
-  const inp = $(isC ? '#niChap' : '#niVerse'),
-    pill = $(isC ? '#rngChap' : '#rngVerse');
+  const inp = $(isC ? '#niChap' : '#niVerse');
   const sel = $(isC ? '#selChap' : '#selVerse');
   let busy = false;
   const cfg = () => {
@@ -8126,7 +8002,6 @@ function setupNav(kind) {
     nf.appendChild(tip);
   }
   const say = (m, bad) => {
-    pill.hidden = true;
     nf.classList.toggle('bad', !!bad);
     tip.textContent = m || '';
     tip.hidden = !m;
@@ -8156,7 +8031,6 @@ function setupNav(kind) {
       sel.onchange({ target: sel });
     }
     if (!isC) inp.value = '';
-    pill.hidden = true;
     tip.hidden = true;
     nf.classList.remove('bad');
     if (adv && isC)
@@ -8190,7 +8064,6 @@ function setupNav(kind) {
         const ch = +mm[1],
           vn = mm[2] ? +mm[2] : 0;
         inp.value = '';
-        pill.hidden = true;
         tip.hidden = true;
         nf.classList.remove('bad');
         if (ch !== S.chapter) {
@@ -8238,20 +8111,11 @@ function setupNav(kind) {
     const c = cfg(),
       v = inp.value;
     if (c && v && !commit()) toast(isC ? `Chỉ có 1-${c.max} chương` : `Không có câu ${parseInt(v, 10)} (1-${c.max})`);
-    pill.hidden = true;
     tip.hidden = true;
     nf.classList.remove('bad');
     inp.value = '';
     syncNav();
     busy = false;
-  });
-  pill.addEventListener('mousedown', (e) => e.preventDefault()); // giữ bàn phím khi bấm nút Xong
-  pill.querySelector('button').addEventListener('click', () => {
-    if (!commit(true)) {
-      const c = cfg();
-      if (c && inp.value) bad(c, parseInt(inp.value, 10));
-      else inp.blur();
-    }
   });
 }
 setupNav('chap');
@@ -11462,9 +11326,9 @@ function showVerseMenu(n, x, y, ns) {
     if (a === 'copy') {
       selected.clear();
       list.forEach((k) => selected.add(k));
-      $('#copyGo').click();
+      copySelected(); // tự bỏ chọn sau khi chép
       return;
-    } // #copyGo tự bỏ chọn sau khi chép
+    }
     if (a === 'img') {
       clearSelection();
       verseImage(list);
@@ -11808,16 +11672,13 @@ $('#bibleText').addEventListener('click', (e) => {
   selected.has(n) ? selected.delete(n) : selected.add(n);
   if (pg2On()) vEls(n).forEach((x) => x.classList.toggle('sel', selected.has(n)));
   else p.classList.toggle('sel', selected.has(n));
-  $('#copyBar').hidden = !selected.size;
-  $('#copyGo').textContent = `Sao chép (${selected.size})`;
 });
 function clearSelection() {
   selected.clear();
   $$('.v.sel').forEach((e) => e.classList.remove('sel'));
-  $('#copyBar').hidden = true;
 }
-$('#copyClear').onclick = clearSelection;
-$('#copyGo').onclick = async () => {
+/** Chép các câu đang chọn vào bộ nhớ tạm (kèm địa chỉ) rồi bỏ chọn. */
+async function copySelected() {
   const verses = curBook.chapters[S.chapter - 1].filter((v) => selected.has(v.n));
   const nums = verses.flatMap((v) => (v.e > v.n ? Array.from({ length: v.e - v.n + 1 }, (_, k) => v.n + k) : [v.n])); // câu ghép 8-9 → ghi đủ 8-9 trong địa chỉ
   const titleCase = (t) =>
@@ -11843,7 +11704,7 @@ $('#copyGo').onclick = async () => {
   if (ok) toast('Đã sao chép ' + ref);
   else prompt('Sao chép đoạn văn:', text);
   clearSelection();
-};
+}
 function compressRange(a) {
   // [1,2,3,5] -> "1-3,5"
   const out = [];
