@@ -34,6 +34,13 @@
   --on-accent: #fff; /* chữ trên nền màu nhấn */
   --on-solid: #fff; /* chữ trên nền màu đặc cố định (xanh, xám, đen) */
   --danger-solid: #b3261e;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 14px;
+  --r-pill: 99px;
+  --r-full: 999px;
+  --ring: 0 0 0 3px var(--accent-soft); /* vòng focus */
   --ok: #2e7d32;
   --ok-text: #2e7d32;
   --warn: #d97706;
@@ -146,11 +153,11 @@ html[data-paper] .vn {
 html[data-paper] .iconbtn.on {
   background: var(--ink-solid);
   color: var(--on-ink-solid);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 .iconbtn.on {
   background: var(--accent-soft);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 * {
   box-sizing: border-box;
@@ -231,7 +238,7 @@ body::before {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 .iconbtn:active {
   background: var(--accent-soft);
@@ -445,7 +452,7 @@ html.sa.kp body:not(.pg) main{padding-bottom:calc(var(--kph,0px) + env(safe-area
   background: var(--card);
   color: var(--fg);
   border: 1px solid var(--accent);
-  border-radius: 999px;
+  border-radius: var(--r-full);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
 }
 .rschip button {
@@ -528,7 +535,7 @@ main {
   min-height: 34px;
   height: 34px;
   padding: 0 22px 0 10px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   font-size: 16px;
   -webkit-appearance: none;
   appearance: none;
@@ -546,7 +553,7 @@ textarea {
   padding: 10px 12px;
   font-size: 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--card);
 }
 select {
@@ -576,7 +583,7 @@ select {
 .top .navrow .nf input {
   height: 36px;
   padding: 0 4px 0 6px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   font-size: 16px;
   background: transparent;
   text-overflow: ellipsis;
@@ -636,7 +643,7 @@ html.sa:not(.mtop) .ntip {
   left: 0;
   z-index: 60;
   padding: 7px 12px;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--card);
   border: 1px solid var(--accent);
   box-shadow: var(--shadow-pop);
@@ -778,7 +785,7 @@ html[data-paper] .v.flash .vn {
 .btn {
   border: 1px solid var(--line);
   background: var(--card);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   padding: 11px 14px;
   font-weight: 600;
 }
@@ -814,7 +821,7 @@ html[data-paper] .v.flash .vn {
     height: 72px;
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--r-xl);
     background: var(--card);
     color: var(--fg);
     font:
@@ -1119,7 +1126,7 @@ body.pg .pgv > .reader.poetry {
 .paper {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   min-height: 58vh;
   padding-top: 20px;
 }
@@ -1200,7 +1207,7 @@ mark {
 #bsQ:focus {
   border-color: var(--accent);
   outline: 0;
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: var(--ring);
 }
 #bsQ::-webkit-search-cancel-button,
 #bsQ::-webkit-search-decoration {
@@ -1299,7 +1306,7 @@ mark {
   display: flex;
   flex: none;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-full);
   overflow: hidden;
   background: var(--bg);
 }
@@ -1322,7 +1329,7 @@ mark {
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--fg);
-  border-radius: 999px;
+  border-radius: var(--r-full);
   padding: 8px 14px;
   font-size: 14px;
   line-height: 1.2;
@@ -1366,7 +1373,7 @@ mark {
   padding: 12px 14px;
   border: 1px solid var(--accent);
   background: var(--accent-soft);
-  border-radius: 14px;
+  border-radius: var(--r-xl);
   text-align: left;
   color: var(--fg);
   font-family: var(--sans);
@@ -1492,7 +1499,7 @@ mark {
   color: var(--muted);
   width: 36px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1538,7 +1545,7 @@ mark {
   display: block;
   width: 100%;
   text-align: left;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   margin-top: 8px;
   white-space: normal;
   padding: 11px 14px;
@@ -1564,7 +1571,7 @@ mark {
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--fg);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   font-size: 15px;
   font-family: var(--sans);
   padding: 0 4px;
@@ -1616,7 +1623,7 @@ mark {
   min-width: 260px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-xl);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
   overflow: hidden;
 }
@@ -1682,7 +1689,7 @@ mark {
 .seg {
   display: flex;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   overflow: hidden;
 }
 .seg button {
@@ -1711,7 +1718,7 @@ input[type='range'] {
 }
 .stats div {
   background: var(--bg);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 10px 4px;
   font-size: 12px;
   color: var(--muted);
@@ -1757,7 +1764,7 @@ details summary {
 details pre {
   background: var(--bg);
   padding: 10px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   overflow: auto;
   font-size: 12px;
   color: var(--fg);
@@ -1772,7 +1779,7 @@ details a {
 .psmsg {
   margin: 0 0 10px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--ok);
   color: var(--on-solid);
   font-size: 17px;
@@ -1791,7 +1798,7 @@ details a {
   background: var(--toast-bg);
   color: var(--on-solid);
   padding: 8px 16px;
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   font-size: 14px;
   line-height: 1.35;
   width: max-content;
@@ -1953,7 +1960,7 @@ details a {
   color: var(--fg);
   border: 1px solid var(--line);
   border-left: 4px solid var(--accent);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
   font-family: var(--serif);
   font-size: 16px;
@@ -2174,7 +2181,7 @@ details a {
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--fg);
-  border-radius: 999px;
+  border-radius: var(--r-full);
   padding: 5px 11px;
   font:
     600 12.5px/1.25 system-ui,
@@ -2285,7 +2292,7 @@ details a {
 .rpmiss {
   padding: 14px;
   border: 1px dashed var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   text-align: center;
   font-style: normal;
 }
@@ -2319,7 +2326,7 @@ details a {
   gap: 6px;
   min-height: 44px;
   padding: 0 20px;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   font:
     600 15px/1 system-ui,
     -apple-system,
@@ -2390,7 +2397,7 @@ body:has(.overlay:not([hidden])) {
 .sgrab {
   width: 38px;
   height: 4px;
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   background: var(--line);
   margin: 4px auto 10px;
 }
@@ -2425,7 +2432,7 @@ body:has(.overlay:not([hidden])) {
 .sgroup {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-xl);
   overflow: hidden;
 }
 .srow {
@@ -2496,7 +2503,7 @@ body:has(.overlay:not([hidden])) {
 .ctrow .ctic {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid var(--line);
   color: var(--accent);
   display: flex;
@@ -2547,7 +2554,7 @@ body:has(.overlay:not([hidden])) {
 .abicon {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -2588,7 +2595,7 @@ body:has(.overlay:not([hidden])) {
   gap: 6px;
   font: 600 12.5px/1 var(--sans);
   padding: 8px 12px;
-  border-radius: 999px;
+  border-radius: var(--r-full);
   border: 1px solid var(--line);
   background: transparent;
   color: var(--fg);
@@ -2662,7 +2669,7 @@ body:has(.overlay:not([hidden])) {
   padding: 14px 16px 12px;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
 }
 .abfeatbox:has(#abFeat[hidden]) {
   display: none;
@@ -2803,7 +2810,7 @@ body:has(.overlay:not([hidden])) {
   flex: 1;
   height: 56px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--bg);
   color: var(--accent);
   font: 700 24px var(--serif);
@@ -2831,7 +2838,7 @@ body:has(.overlay:not([hidden])) {
 }
 .fszprev {
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--bg);
   font-family: var(--serif);
   font-size: var(--fs);
@@ -2859,7 +2866,7 @@ details.adv > div > .srow {
 }
 .igd {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   margin: 0 0 10px;
   text-align: left;
   background: var(--bg);
@@ -3011,7 +3018,7 @@ details.adv > div > .srow {
 .updwarn {
   margin-top: 18px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
   border-left-width: 4px;
   background: color-mix(in srgb, var(--warn) 10%, transparent);
@@ -3295,7 +3302,7 @@ details.adv > div > .srow {
   margin: 0;
   padding: 0 44px 0 42px;
   border: 1.5px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-xl);
   background: var(--bg);
   color: var(--fg);
   font: inherit;
@@ -3315,7 +3322,7 @@ details.adv > div > .srow {
 } /* con trỏ vào ô thì chữ gợi ý biến mất */
 .bksearch .bkq:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: var(--ring);
 }
 .bksearch .bkq::-webkit-search-cancel-button,
 .bksearch .bkq::-webkit-search-decoration {
@@ -3402,7 +3409,7 @@ details.adv > div > .srow {
     height: 46px;
     padding: 0 44px 0 42px;
     border: 1.5px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--r-xl);
     background: var(--bg);
     color: var(--fg);
     font-size: 17px;
@@ -3413,7 +3420,7 @@ details.adv > div > .srow {
   }
   .bkpick.bkfk .bksearch.foc .bkfk {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    box-shadow: var(--ring);
   }
   .bkpick.bkfk .bkfk .bkft:empty::before {
     content: attr(data-ph);
@@ -3452,7 +3459,7 @@ details.adv > div > .srow {
   margin: 12px auto 0;
   padding: 10px 18px;
   border: 1.5px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--bg);
   color: var(--fg);
   font: inherit;
@@ -3555,7 +3562,7 @@ details.adv > div > .srow {
 .bmitem.rsitem {
   background: var(--accent-soft);
   border: 1px solid var(--accent);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   margin: 0 0 10px;
   padding: 0 4px;
 }
@@ -3591,7 +3598,7 @@ html[data-paper] .v.hold {
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   background: var(--accent);
   color: var(--on-accent);
   font: 700 10px/16px var(--sans);
@@ -4084,7 +4091,7 @@ html[data-paper] .v.hold {
   flex-direction: column;
   padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-xl);
   background: var(--card);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
 }
@@ -4360,7 +4367,7 @@ html[data-paper] .v.hold {
   height: 40px;
   padding: 0 6px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--bg);
   font-size: 16px;
 }
@@ -4529,7 +4536,7 @@ html[data-paper] .v.hold {
   width: auto;
   height: 32px;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--fg);
@@ -4810,7 +4817,7 @@ html[data-paper] .v.hold {
   flex: 1;
   padding: 8px 6px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: none;
   color: var(--muted);
   font: 600 13px var(--sans);
@@ -4826,7 +4833,7 @@ html[data-paper] .v.hold {
   margin: 0 0 6px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--bg);
   color: var(--fg);
   font: inherit;
@@ -4893,7 +4900,7 @@ html[data-paper] .v.hold {
 }
 .lslinks button {
   border: 1px solid var(--accent);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   background: var(--accent-soft);
   color: var(--accent);
   padding: 5px 11px;
@@ -5194,7 +5201,7 @@ html[data-paper] .reader.print {
   max-width: 300px;
   padding: 14px 16px;
   border: 1px solid var(--accent);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--accent-soft);
   font: 14px/1.55 var(--serif);
   color: var(--fg);
@@ -5214,7 +5221,7 @@ html[data-paper] .reader.print {
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.01em;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   box-shadow: 0 3px 10px var(--accent-glow);
 }
 .hjplanbtn:active {
@@ -5237,7 +5244,7 @@ html[data-paper] .reader.print {
 .plcustom input {
   height: 46px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--card);
   font-size: 17px;
 }
@@ -5261,7 +5268,7 @@ html[data-paper] .reader.print {
 .plcpv.ok {
   margin-top: 10px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--accent-soft);
   color: var(--fg);
   line-height: 1.6;
@@ -5275,7 +5282,7 @@ html[data-paper] .reader.print {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--fg);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   padding: 7px 14px;
   font: 600 13px var(--sans);
   letter-spacing: 0.02em;
@@ -5328,7 +5335,7 @@ html[data-paper] .reader.print {
   line-height: 1.5;
   padding: 10px 12px;
   border: 1px dashed var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   margin-bottom: 14px;
 }
 .obdots {
@@ -5347,7 +5354,7 @@ html[data-paper] .reader.print {
 .obdots i.on {
   background: var(--accent);
   width: 22px;
-  border-radius: 99px;
+  border-radius: var(--r-pill);
 }
 .obbtns .btn {
   min-height: 50px;
@@ -5362,7 +5369,7 @@ html[data-paper] .reader.print {
   margin: 0 0 10px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--bg);
   color: var(--fg);
 }
@@ -5402,7 +5409,7 @@ html[data-paper] .reader.print {
   margin: 12px 0;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--bg);
 }
 .plread h5 {
@@ -5481,7 +5488,7 @@ html[data-paper] .reader.print {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--accent-soft);
   font-size: 14px;
   font-weight: 600;
@@ -5531,7 +5538,7 @@ html[data-paper] .reader.print {
 }
 .usstats div {
   background: var(--bg);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 8px 2px;
   font-size: 11.5px;
   color: var(--muted);
@@ -5550,7 +5557,7 @@ html[data-paper] .reader.print {
   max-height: 120px;
   overflow: auto;
   background: var(--bg);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   padding: 8px;
   color: var(--muted);
   margin-top: 10px;
@@ -5570,7 +5577,7 @@ html[data-paper] .reader.print {
   text-align: center;
   word-break: break-all;
   padding: 12px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--bg);
   color: var(--accent);
   user-select: text;
@@ -5774,7 +5781,7 @@ body.pg2 .reader .dc {
 body.pg2 .chapside button {
   width: 22px;
   font-size: 26px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 body.pg2 .chapside .cs-prev {
   left: max(2px, calc((100vw - var(--pw)) / 2 - 30px));
@@ -6315,7 +6322,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.16f'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.16g'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
