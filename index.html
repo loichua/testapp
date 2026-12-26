@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Chỉ cho tải/gửi tới các địa chỉ app thật sự dùng. Thêm máy chủ mới (vd. máy chủ đồng bộ riêng ngoài *.workers.dev) thì phải thêm vào connect-src. -->
 <!-- Chỗ giữ sẵn trong script-src được build.js thay bằng mã băm của từng khối script: sửa tay tệp đã dựng thì script sẽ bị chặn. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-nXf1SQXRUXxljKFSN53aFKOiau1h8vWIheSZHr4CfzY=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-S9hfm/eJjGfi9L6h4+MMSdqhE3xbITaNN/9dYCKVl7c=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
@@ -6343,7 +6343,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.25h'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.25i'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -12436,7 +12436,15 @@ function docxFile(items, title, fname) {
   return new File([zip], fname, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
 })();
+(() => {
 /* Ô số bài · ngày soạn · hộp “Hiện ngày soạn” (khung soạn) và nút Ẩn/Hiện ngày (trang xem) */
+function lsRememberHideDate() {
+  try {
+    localStorage.setItem('kt.lsHideDate', lsCur.hd ? '1' : '0');
+  } catch (err) {
+    softFail('lesson-meta', err);
+  }
+}
 $('#lsMetaTitle').addEventListener('input', (e) => {
   if (!lsCur) return;
   lsCur.tt = e.target.value;
@@ -12465,22 +12473,14 @@ $('#lsMetaShow').addEventListener('change', (e) => {
   if (!lsCur) return;
   lsCur.hd = e.target.checked ? 0 : 1;
   setLsDirty(true);
-  try {
-    localStorage.setItem('kt.lsHideDate', lsCur.hd ? '1' : '0');
-  } catch (err) {
-    softFail('lesson-meta', err);
-  }
+  lsRememberHideDate();
   lsMetaFill();
 });
 $('#lsDateTg').onclick = () => {
   // trang xem: ẩn/hiện ngày soạn rồi vẽ lại trang + lưu ngay (không đổi “cập nhật”)
   if (!lsCur) return;
   lsCur.hd = lsCur.hd ? 0 : 1;
-  try {
-    localStorage.setItem('kt.lsHideDate', lsCur.hd ? '1' : '0');
-  } catch (err) {
-    softFail('lesson-meta', err);
-  }
+  lsRememberHideDate();
   if (lsCur.old) {
     if (lsCur.hd) lsCur.old.hd = 1;
     else delete lsCur.old.hd;
@@ -12489,91 +12489,76 @@ $('#lsDateTg').onclick = () => {
   lsMode('view');
   toast(lsCur.hd ? '📅 Đã ẩn ngày soạn' : '📅 Đã hiện ngày soạn');
 };
+/* ---- Xuất Word bài đang mở ---- */
+const lsSlug = (text) =>
+  fold(text)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+/** Tên tệp gợi ý: tựa bài (hoặc số bài) và địa chỉ câu, không dấu. */
+function lsWordName(c) {
+  const head = c.tt && c.tt.trim() ? lsSlug(c.tt).slice(0, 50) : 'bai-hoc-so-' + c.no;
+  return head + '-' + (lsSlug(`${c.book} ${c.ch}:${c.key}`) || 'ghi-chu');
+}
+/** Tệp .docx của bài c với nội dung chữ `text`. */
+function lsWordFile(c, text, fileName) {
+  const item = {
+    ref: `${bookDisplay(c.book)} ${c.ch}:${c.key}`,
+    quote: c.quote,
+    text,
+    html: c.html || '',
+    at: c.old ? c.old.at : Date.now(),
+    no: c.no,
+    cr: c.cr,
+    hd: c.hd,
+    tt: c.tt || '',
+  };
+  return docxFile([item], 'Bài học cá nhân', fileName);
+}
+/** Hộp “Lưu thành” của máy tính. Trả về false khi hộp không dùng được, để chuyển sang cách lưu thường. */
+async function lsWordSaveAs(c, text, def) {
+  try {
+    const fh = await window.showSaveFilePicker({
+      suggestedName: def + '.docx',
+      types: [
+        {
+          description: 'Tài liệu Word (.docx)',
+          accept: { 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'] },
+        },
+      ],
+    });
+    const f = lsWordFile(c, text, fh.name);
+    const w = await fh.createWritable();
+    await w.write(f);
+    await w.close();
+    toast('📄 Đã lưu file Word “' + fh.name + '”');
+  } catch (err) {
+    if (!err || err.name !== 'AbortError') return false; // lỗi khác: dùng cách lưu cũ
+    toast('Đã hủy – chưa lưu tệp');
+  }
+  return true;
+}
+/** Hỏi tên tệp rồi chia sẻ / tải xuống. */
+async function lsWordDownload(c, text, def) {
+  const name = await askFileName(def, '.docx');
+  if (!name) return;
+  saveSmart([lsWordFile(c, text, name + '.docx')]).then(
+    (st) => {
+      if (st === 'default') toast('📄 Đã tạo file Word');
+    },
+    (e) => toast('Không xuất được file Word: ' + (e.message || e))
+  );
+}
 $('#lsWord').onclick = async () => {
   lsSyncNow();
   const t = lsTa.value.trim();
   if (!t) return toast('Hãy viết nội dung ghi chú trước khi xuất');
   const c = lsCur;
   if (!c) return;
-  const def =
-    (c.tt && c.tt.trim()
-      ? fold(c.tt)
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '')
-          .slice(0, 50)
-      : 'bai-hoc-so-' + c.no) +
-    '-' +
-    (fold(`${c.book} ${c.ch}:${c.key}`)
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '') || 'ghi-chu');
+  const def = lsWordName(c);
   /* máy tính có hộp “Lưu thành” kiểu Word: vừa đặt tên vừa chọn nơi lưu trong MỘT hộp, không hỏi tên rồi lại hỏi thư mục */
-  if (typeof window.showSaveFilePicker === 'function' && !matchMedia('(pointer:coarse)').matches) {
-    try {
-      const fh = await window.showSaveFilePicker({
-        suggestedName: def + '.docx',
-        types: [
-          {
-            description: 'Tài liệu Word (.docx)',
-            accept: { 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'] },
-          },
-        ],
-      });
-      const f = docxFile(
-        [
-          {
-            ref: `${bookDisplay(c.book)} ${c.ch}:${c.key}`,
-            quote: c.quote,
-            text: t,
-            html: c.html || '',
-            at: c.old ? c.old.at : Date.now(),
-            no: c.no,
-            cr: c.cr,
-            hd: c.hd,
-            tt: c.tt || '',
-          },
-        ],
-        'Bài học cá nhân',
-        fh.name
-      );
-      const w = await fh.createWritable();
-      await w.write(f);
-      await w.close();
-      toast('📄 Đã lưu file Word “' + fh.name + '”');
-      return;
-    } catch (err) {
-      if (err && err.name === 'AbortError') {
-        toast('Đã hủy – chưa lưu tệp');
-        return;
-      }
-      /* lỗi khác: rơi xuống cách lưu cũ bên dưới */
-    }
-  }
-  const name = await askFileName(def, '.docx');
-  if (!name) return;
-  saveSmart([
-    docxFile(
-      [
-        {
-          ref: `${bookDisplay(c.book)} ${c.ch}:${c.key}`,
-          quote: c.quote,
-          text: t,
-          html: c.html || '',
-          at: c.old ? c.old.at : Date.now(),
-          no: c.no,
-          cr: c.cr,
-          hd: c.hd,
-          tt: c.tt || '',
-        },
-      ],
-      'Bài học cá nhân',
-      name + '.docx'
-    ),
-  ]).then(
-    (st) => {
-      if (st === 'default') toast('📄 Đã tạo file Word');
-    },
-    (e) => toast('Không xuất được file Word: ' + (e.message || e))
-  );
+  const useSaveDialog = typeof window.showSaveFilePicker === 'function' && !matchMedia('(pointer:coarse)').matches;
+  if (useSaveDialog && (await lsWordSaveAs(c, t, def))) return;
+  await lsWordDownload(c, t, def);
 };
 $('#lsShare').onclick = async () => {
   if (!lsTa.value.trim()) {
@@ -12591,6 +12576,7 @@ $('#lsShare').onclick = async () => {
   }
   toast((await copyText(text)) ? '📋 Đã chép ghi chú để dán chia sẻ' : 'Không chia sẻ được trên máy này');
 };
+})();
 (() => {
 /* Menu nhỏ hiện khi chạm giữ.
    - Chạm giữ một câu (chưa bôi đen câu nào): chỉ có "Ghim đã đọc đến đây".
@@ -13127,166 +13113,182 @@ async function copySelected() {
   clearSelection();
 }
 })();
+(() => {
 /* ---- Giao diện bài học trên điện thoại: xem và soạn toàn màn hình, bám theo bàn phím. Chỉ lo phần hiển thị; mọi nút mới đều gọi lại nút gốc. ---- */
-(function () {
-  const panel = $('.lspanel', lsEl),
-    top = $('.lstop', lsEl),
-    verse = $('#lsVerse'),
-    tb = $('#lsTb');
-  const menu = $('#lsmMenu'),
-    moreBtn = $('#lsmMore'),
-    fmtBtn = $('#lsFmtBtn'),
-    sub = $('#lsmSub');
-  const vv = window.visualViewport,
-    mq = matchMedia('(max-width:899px), (max-height:500px) and (pointer:coarse)');
-  const fold_ = document.createElement('button');
-  fold_.type = 'button';
-  fold_.className = 'lsmfold';
-  top.appendChild(fold_);
-  let baseW = 0,
-    baseH = 0,
-    raf = 0;
-  const foldLabel = () => {
-    const open = top.classList.contains('open');
-    fold_.textContent = open ? '▴' : '▾';
-    fold_.setAttribute('aria-label', open ? 'Thu gọn câu gốc' : 'Xem đủ câu gốc');
-  };
-  const measureVerse = () => {
-    // chỉ hiện nút bung câu khi câu thực sự bị cắt
-    if (!panel.classList.contains('m') || top.classList.contains('open')) return;
-    top.classList.toggle('cut', verse.scrollHeight > verse.clientHeight + 2);
-  };
-  const viewing = () => panel.classList.contains('viewing');
-  const setMenu = (open) => {
-    menu.hidden = !open;
-    moreBtn.setAttribute('aria-expanded', String(open));
-    if (!open) return;
-    $('[data-go="lsDel"]', menu).hidden = $('#lsDel').hidden;
-    $('[data-go="lsDateTg"]', menu).hidden = !viewing(); // khi soạn đã có ô “Hiện ngày” ngay trên màn hình
-    $('#lsmDate').textContent = lsCur && lsCur.hd ? 'Hiện ngày soạn' : 'Ẩn ngày soạn';
-  };
-  const setFmt = (open) => {
-    tb.classList.toggle('more', open);
-    panel.classList.toggle('fmt', open);
-    fmtBtn.textContent = open ? 'Xong' : 'Aa';
-    fmtBtn.setAttribute('aria-expanded', String(open));
-    tb.scrollTop = 0;
-    tb.scrollLeft = 0;
-  };
-  function paintBar() {
-    // thanh tiêu đề đổi theo chế độ: xem → “Sửa” · soạn → “Lưu”
-    const v = viewing(),
-      t = v ? 'Sửa' : 'Lưu',
-      st = v ? 'Bài học của bạn' : $('#lsCount').textContent || 'Bài học cá nhân';
-    if ($('#lsmSave').textContent !== t) $('#lsmSave').textContent = t;
-    if (sub.textContent !== st) sub.textContent = st;
+const lsmUi = {
+  panel: $('.lspanel', lsEl),
+  top: $('.lstop', lsEl),
+  verse: $('#lsVerse'),
+  tb: $('#lsTb'),
+  menu: $('#lsmMenu'),
+  moreBtn: $('#lsmMore'),
+  fmtBtn: $('#lsFmtBtn'),
+  sub: $('#lsmSub'),
+  vv: window.visualViewport,
+  mq: matchMedia('(max-width:899px), (max-height:500px) and (pointer:coarse)'),
+  foldBtn: document.createElement('button'), // nút bung / thu câu gốc
+};
+/* cỡ màn khi chưa có bàn phím, và lượt vẽ lại đang chờ */
+const lsmState = { baseW: 0, baseH: 0, raf: 0 };
+const lsmViewing = () => lsmUi.panel.classList.contains('viewing');
+function lsmFoldLabel() {
+  const { top, foldBtn } = lsmUi;
+  const open = top.classList.contains('open');
+  foldBtn.textContent = open ? '▴' : '▾';
+  foldBtn.setAttribute('aria-label', open ? 'Thu gọn câu gốc' : 'Xem đủ câu gốc');
+}
+function lsmMeasureVerse() {
+  // chỉ hiện nút bung câu khi câu thực sự bị cắt
+  const { panel, top, verse } = lsmUi;
+  if (!panel.classList.contains('m') || top.classList.contains('open')) return;
+  top.classList.toggle('cut', verse.scrollHeight > verse.clientHeight + 2);
+}
+function lsmFoldVerse() {
+  lsmUi.top.classList.remove('open', 'cut');
+  lsmFoldLabel();
+}
+function lsmSetMenu(open) {
+  const { menu, moreBtn } = lsmUi;
+  menu.hidden = !open;
+  moreBtn.setAttribute('aria-expanded', String(open));
+  if (!open) return;
+  $('[data-go="lsDel"]', menu).hidden = $('#lsDel').hidden;
+  $('[data-go="lsDateTg"]', menu).hidden = !lsmViewing(); // khi soạn đã có ô “Hiện ngày” ngay trên màn hình
+  $('#lsmDate').textContent = lsCur && lsCur.hd ? 'Hiện ngày soạn' : 'Ẩn ngày soạn';
+}
+function lsmSetFmt(open) {
+  const { tb, panel, fmtBtn } = lsmUi;
+  tb.classList.toggle('more', open);
+  panel.classList.toggle('fmt', open);
+  fmtBtn.textContent = open ? 'Xong' : 'Aa';
+  fmtBtn.setAttribute('aria-expanded', String(open));
+  tb.scrollTop = 0;
+  tb.scrollLeft = 0;
+}
+function lsmPaintBar() {
+  // thanh tiêu đề đổi theo chế độ: xem → “Sửa” · soạn → “Lưu”
+  const v = lsmViewing(),
+    t = v ? 'Sửa' : 'Lưu',
+    st = v ? 'Bài học của bạn' : $('#lsCount').textContent || 'Bài học cá nhân';
+  if ($('#lsmSave').textContent !== t) $('#lsmSave').textContent = t;
+  if (lsmUi.sub.textContent !== st) lsmUi.sub.textContent = st;
+}
+function lsmKeepCaret() {
+  // bàn phím che mất dòng đang gõ → cuộn khung soạn cho thấy con trỏ
+  if (!lsmUi.panel.classList.contains('kbd') || document.activeElement !== lsRich) return;
+  const s = getSelection();
+  if (!s.rangeCount || !s.isCollapsed) return;
+  const r = s.getRangeAt(0);
+  let c = r.getClientRects()[0];
+  if (!c) {
+    const n = r.startContainer,
+      el = n.nodeType === 3 ? n.parentElement : n.childNodes[r.startOffset] || n;
+    if (el && el.getBoundingClientRect) c = el.getBoundingClientRect();
   }
-  function keepCaret() {
-    // bàn phím che mất dòng đang gõ → cuộn khung soạn cho thấy con trỏ
-    if (!panel.classList.contains('kbd') || document.activeElement !== lsRich) return;
-    const s = getSelection();
-    if (!s.rangeCount || !s.isCollapsed) return;
-    const r = s.getRangeAt(0);
-    let c = r.getClientRects()[0];
-    if (!c) {
-      const n = r.startContainer,
-        el = n.nodeType === 3 ? n.parentElement : n.childNodes[r.startOffset] || n;
-      if (el && el.getBoundingClientRect) c = el.getBoundingClientRect();
-    }
-    if (!c || !c.height) return;
-    const box = lsRich.getBoundingClientRect();
-    if (c.bottom > box.bottom - 10) lsRich.scrollTop += c.bottom - box.bottom + 18;
-    else if (c.top < box.top + 6) lsRich.scrollTop -= box.top - c.top + 14;
+  if (!c || !c.height) return;
+  const box = lsRich.getBoundingClientRect();
+  if (c.bottom > box.bottom - 10) lsRich.scrollTop += c.bottom - box.bottom + 18;
+  else if (c.top < box.top + 6) lsRich.scrollTop -= box.top - c.top + 14;
+}
+/** Khung bài học vừa đúng vùng nhìn thấy; nhận biết bàn phím đang mở. */
+function lsmFitViewport() {
+  const { vv, panel, top } = lsmUi;
+  if (lsmState.baseW !== innerWidth) {
+    lsmState.baseW = innerWidth;
+    lsmState.baseH = 0;
   }
-  function layout() {
-    raf = 0;
-    const m = mq.matches,
-      on = m && !lsEl.hidden;
-    panel.classList.toggle('m', m);
-    lsEl.classList.toggle('m-edit', on);
-    paintBar();
-    if (!on) {
-      lsEl.style.top = lsEl.style.height = '';
-      panel.classList.remove('kbd');
-      setMenu(false);
-      setFmt(false);
-      return;
-    }
-    if (viewing()) setFmt(false);
-    if (vv) {
-      if (baseW !== innerWidth) {
-        baseW = innerWidth;
-        baseH = 0;
-      }
-      baseH = Math.max(baseH, vv.height, innerHeight);
-      const a = document.activeElement,
-        typing = a === lsRich;
-      const kbd = typing && baseH - vv.height > 120;
-      lsEl.style.top = vv.offsetTop + 'px';
-      lsEl.style.height = vv.height + 'px';
-      if (kbd !== panel.classList.contains('kbd')) {
-        panel.classList.toggle('kbd', kbd);
-        if (kbd) top.classList.remove('open');
-        foldLabel();
-      }
-    }
-    measureVerse();
-    keepCaret();
+  lsmState.baseH = Math.max(lsmState.baseH, vv.height, innerHeight);
+  const kbd = document.activeElement === lsRich && lsmState.baseH - vv.height > 120;
+  lsEl.style.top = vv.offsetTop + 'px';
+  lsEl.style.height = vv.height + 'px';
+  if (kbd === panel.classList.contains('kbd')) return;
+  panel.classList.toggle('kbd', kbd);
+  if (kbd) top.classList.remove('open');
+  lsmFoldLabel();
+}
+/** Trả khung về mặc định và đóng menu, bảng định dạng. */
+function lsmReset() {
+  lsEl.style.top = lsEl.style.height = '';
+  lsmSetMenu(false);
+  lsmSetFmt(false);
+}
+function lsmLayout() {
+  const { panel, vv, mq } = lsmUi;
+  lsmState.raf = 0;
+  const m = mq.matches,
+    on = m && !lsEl.hidden;
+  panel.classList.toggle('m', m);
+  lsEl.classList.toggle('m-edit', on);
+  lsmPaintBar();
+  if (!on) {
+    panel.classList.remove('kbd');
+    lsmReset();
+    return;
   }
-  const queue = () => {
-    if (!raf) raf = requestAnimationFrame(layout);
-  };
-  const later = () => {
-    queue();
-    setTimeout(queue, 120);
-    setTimeout(queue, 420);
-  };
+  if (lsmViewing()) lsmSetFmt(false);
+  if (vv) lsmFitViewport();
+  lsmMeasureVerse();
+  lsmKeepCaret();
+}
+function lsmQueue() {
+  if (!lsmState.raf) lsmState.raf = requestAnimationFrame(lsmLayout);
+}
+/* bàn phím trượt lên/xuống mất vài trăm mili giây → vẽ lại thêm hai lần */
+function lsmLater() {
+  lsmQueue();
+  setTimeout(lsmQueue, 120);
+  setTimeout(lsmQueue, 420);
+}
+/** Theo dõi kích thước màn hình, bàn phím và con trỏ. */
+function lsmWatchViewport() {
+  const { vv, mq } = lsmUi;
   if (vv) {
-    vv.addEventListener('resize', queue);
-    vv.addEventListener('scroll', queue);
+    vv.addEventListener('resize', lsmQueue);
+    vv.addEventListener('scroll', lsmQueue);
   }
-  addEventListener('resize', queue);
-  addEventListener('orientationchange', later);
-  if (mq.addEventListener) mq.addEventListener('change', queue);
-  lsRich.addEventListener('focus', later);
-  lsRich.addEventListener('blur', later);
-  lsRich.addEventListener('pointerdown', () => setFmt(false)); // chạm vào bài để gõ tiếp → thu bảng định dạng
-  lsRich.addEventListener('input', () => requestAnimationFrame(keepCaret));
+  addEventListener('resize', lsmQueue);
+  addEventListener('orientationchange', lsmLater);
+  if (mq.addEventListener) mq.addEventListener('change', lsmQueue);
+  lsRich.addEventListener('focus', lsmLater);
+  lsRich.addEventListener('blur', lsmLater);
+  lsRich.addEventListener('pointerdown', () => lsmSetFmt(false)); // chạm vào bài để gõ tiếp → thu bảng định dạng
+  lsRich.addEventListener('input', () => requestAnimationFrame(lsmKeepCaret));
+}
+/** Mở bài, chuyển xem/soạn, đóng bài. */
+function lsmWatchLesson() {
   window.addEventListener('openLesson', () => {
     // chạy sau trình xử lý mở ghi chú ở trên
     if (lsEl.hidden) return;
-    top.classList.remove('open', 'cut');
-    foldLabel();
-    setMenu(false);
-    setFmt(false);
+    lsmFoldVerse();
+    lsmSetMenu(false);
+    lsmSetFmt(false);
     lsRich.scrollTop = 0;
-    layout();
-    later();
+    lsmLayout();
+    lsmLater();
   });
   new MutationObserver(() => {
-    setMenu(false);
-    layout();
+    lsmSetMenu(false);
+    lsmLayout();
   }).observe($('#lsEd'), { attributes: true, attributeFilter: ['hidden'] });
   new MutationObserver(() => {
-    if (lsEl.hidden) {
-      lsEl.style.top = lsEl.style.height = '';
-      setMenu(false);
-      setFmt(false);
-    }
+    if (lsEl.hidden) lsmReset();
   }).observe(lsEl, { attributes: true, attributeFilter: ['hidden'] });
-  const mirror = (src, fn) => {
-    const run = () => fn(src.textContent);
-    new MutationObserver(run).observe(src, { childList: true, characterData: true, subtree: true });
-    run();
-  };
-  mirror($('#lsRef'), (t) => {
+}
+/** Gọi fn với chữ của src ngay bây giờ và mỗi khi chữ đó đổi. */
+function lsmMirror(src, fn) {
+  const run = () => fn(src.textContent);
+  new MutationObserver(run).observe(src, { childList: true, characterData: true, subtree: true });
+  run();
+}
+/** Các chữ đi theo nội dung: địa chỉ, số chữ, câu gốc, và chữ gợi ý khi bài còn trống. */
+function lsmWatchTexts() {
+  lsmMirror($('#lsRef'), (t) => {
     $('#lsmRef').textContent = t;
   });
-  mirror($('#lsCount'), () => paintBar());
-  mirror(verse, () => {
-    top.classList.remove('open', 'cut');
-    foldLabel();
-    queue();
+  lsmMirror($('#lsCount'), lsmPaintBar);
+  lsmMirror(lsmUi.verse, () => {
+    lsmFoldVerse();
+    lsmQueue();
   });
   const emptyCheck = () =>
     lsRich.classList.toggle(
@@ -13295,70 +13297,82 @@ async function copySelected() {
     );
   new MutationObserver(emptyCheck).observe(lsRich, { childList: true, characterData: true, subtree: true });
   emptyCheck();
+}
+function lsmToggleVerse() {
+  const { panel, top } = lsmUi;
+  if (!panel.classList.contains('m') || !(top.classList.contains('cut') || panel.classList.contains('kbd'))) return;
+  top.classList.toggle('open');
+  top.classList.add('cut');
+  top.scrollTop = 0;
+  lsmFoldLabel();
+  lsmQueue();
+}
+function lsmHideKeyboard(where) {
+  try {
+    lsRich.blur();
+  } catch (e) {
+    softFail(where, e);
+  }
+}
+/** Thanh trên, menu ⋯ và câu gốc. */
+function lsmBindBar() {
+  const { panel, top, menu, moreBtn } = lsmUi;
   /* chạm nút / câu gốc không làm mất con trỏ (bàn phím đứng yên) */
   [$('#lsmBar'), menu, top].forEach((el) => el.addEventListener('mousedown', (e) => e.preventDefault()));
-  top.addEventListener('click', () => {
-    if (!panel.classList.contains('m') || !(top.classList.contains('cut') || panel.classList.contains('kbd'))) return;
-    top.classList.toggle('open');
-    top.classList.add('cut');
-    top.scrollTop = 0;
-    foldLabel();
-    queue();
-  });
+  top.addEventListener('click', lsmToggleVerse);
   $('#lsmClose').onclick = () => {
-    setMenu(false);
+    lsmSetMenu(false);
     $('#lsClose').click();
   };
   $('#lsmSave').onclick = () => {
-    setMenu(false);
-    $(viewing() ? '#lsEdit' : '#lsSave').click();
+    lsmSetMenu(false);
+    $(lsmViewing() ? '#lsEdit' : '#lsSave').click();
   };
-  moreBtn.onclick = () => setMenu(menu.hidden);
+  moreBtn.onclick = () => lsmSetMenu(menu.hidden);
   menu.addEventListener('click', (e) => {
     const b = e.target.closest('[data-go]');
     if (!b) return;
-    setMenu(false);
-    try {
-      lsRich.blur();
-    } catch (x) {
-      softFail('lesson-mobile-ui', x);
-    }
+    lsmSetMenu(false);
+    lsmHideKeyboard('lesson-mobile-ui');
     $('#' + b.dataset.go).click();
   });
   panel.addEventListener('click', (e) => {
-    if (!menu.hidden && !e.target.closest('#lsmMenu,#lsmMore')) setMenu(false);
+    if (!menu.hidden && !e.target.closest('#lsmMenu,#lsmMore')) lsmSetMenu(false);
   });
-  fmtBtn.onclick = () => {
-    const open = !tb.classList.contains('more');
-    if (open) {
-      lsSaveRange();
-      try {
-        lsRich.blur();
-      } catch (e) {
-        softFail('lesson-mobile-ui.fmtBtn.onclick', e);
-      }
-    } // mở bảng định dạng: hạ bàn phím cho đủ chỗ, vẫn nhớ vùng chữ đang chọn
-    setFmt(open);
-    if (!open) lsRestore();
-  };
-  /* bàn phím đang mở: vuốt vào vùng không cuộn được thì không kéo lệch cả trang */
-  lsEl.addEventListener(
-    'touchmove',
-    (e) => {
-      if (!panel.classList.contains('kbd')) return;
-      for (let n = e.target.nodeType === 1 ? e.target : e.target.parentElement; n && n !== lsEl; n = n.parentElement) {
-        const cs = getComputedStyle(n);
-        if (
-          (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(cs.overflowY)) ||
-          (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(cs.overflowX))
-        )
-          return;
-      }
-      if (e.cancelable) e.preventDefault();
-    },
-    { passive: false }
-  );
-  layout();
+}
+function lsmToggleFmt() {
+  const open = !lsmUi.tb.classList.contains('more');
+  if (open) {
+    // mở bảng định dạng: hạ bàn phím cho đủ chỗ, vẫn nhớ vùng chữ đang chọn
+    lsSaveRange();
+    lsmHideKeyboard('lesson-mobile-ui.fmtBtn.onclick');
+  }
+  lsmSetFmt(open);
+  if (!open) lsRestore();
+}
+/* bàn phím đang mở: vuốt vào vùng không cuộn được thì không kéo lệch cả trang */
+function lsmHoldPage(e) {
+  if (!lsmUi.panel.classList.contains('kbd')) return;
+  for (let n = e.target.nodeType === 1 ? e.target : e.target.parentElement; n && n !== lsEl; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    if (
+      (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(cs.overflowY)) ||
+      (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(cs.overflowX))
+    )
+      return;
+  }
+  if (e.cancelable) e.preventDefault();
+}
+lsmUi.foldBtn.type = 'button';
+lsmUi.foldBtn.className = 'lsmfold';
+lsmUi.top.appendChild(lsmUi.foldBtn);
+lsmWatchViewport();
+lsmWatchLesson();
+lsmWatchTexts();
+lsmBindBar();
+lsmUi.fmtBtn.onclick = lsmToggleFmt;
+lsEl.addEventListener('touchmove', lsmHoldPage, { passive: false });
+lsmLayout();
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
