@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Chỉ cho tải/gửi tới các địa chỉ app thật sự dùng. Thêm máy chủ mới (vd. máy chủ đồng bộ riêng ngoài *.workers.dev) thì phải thêm vào connect-src. -->
 <!-- Chỗ giữ sẵn trong script-src được build.js thay bằng mã băm của từng khối script: sửa tay tệp đã dựng thì script sẽ bị chặn. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-YNfIX4eaEau5j0NsQOGkCEwPUguhlSRvp5/tdDC9LyQ=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-nXf1SQXRUXxljKFSN53aFKOiau1h8vWIheSZHr4CfzY=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
@@ -6343,7 +6343,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.25g'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.25h'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -11917,7 +11917,7 @@ $('#lsbIns').onclick = () => {
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
-  __share('askFileName', () => askFileName, (v) => (askFileName = v)); __share('bookDisplay', () => bookDisplay, (v) => (bookDisplay = v)); __share('docxFile', () => docxFile, (v) => (docxFile = v)); __share('lsHtml', () => lsHtml); __share('lsTypo', () => lsTypo); __share('wRun', () => wRun, (v) => (wRun = v)); __share('wx', () => wx); __share('zipStore', () => zipStore, (v) => (zipStore = v));
+  __share('askFileName', () => askFileName, (v) => (askFileName = v));
 /* ---- Hộp đặt tên tệp khi lưu ---- */
 function lsCleanName(s) {
   return String(s || '')
@@ -11927,228 +11927,257 @@ function lsCleanName(s) {
     .replace(/^[\s.]+|[\s.]+$/g, '')
     .slice(0, 120);
 }
+function fileNameDialog(def, ext) {
+  const o = document.createElement('div');
+  o.className = 'fnd';
+  o.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Đặt tên tệp"><h3>Đặt tên tệp</h3><p>Gõ tên bạn muốn cho tệp. Có thể dùng dấu cách và tiếng Việt có dấu.</p><div class="fnr"><div class="fnf"><input type="text" id="fnIn" autocomplete="off" spellcheck="false" maxlength="120" enterkeyhint="done" placeholder="Tên tệp"><button type="button" class="fnc" aria-label="Xóa tên để gõ lại">✕</button></div><span class="fnx">${esc(ext)}</span></div><div class="fnb"><button type="button" class="btn" data-a="x">Hủy</button><button type="button" class="btn primary" data-a="ok">Lưu tệp</button></div></div>`;
+  o.querySelector('#fnIn').value = def;
+  return o;
+}
+/* Điện thoại: hộp đi theo vùng đang nhìn thấy (phía trên bàn phím). Trả về: bàn phím đã từng lên chưa, và hàm gỡ theo dõi. */
+function fileNameFollowKeyboard(o) {
+  const vv = window.visualViewport,
+    touch = matchMedia('(pointer:coarse)').matches;
+  const h0 = vv ? vv.height : 0;
+  let kbSeen = false;
+  const fit = () => {
+    if (h0 - vv.height > 100) kbSeen = true;
+    if (!touch) return;
+    o.firstElementChild.style.marginTop = Math.max(0, vv.offsetTop) + 'px';
+    o.style.paddingBottom = Math.max(0, innerHeight - vv.height - vv.offsetTop) + 12 + 'px';
+  };
+  if (vv) {
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+  }
+  const stop = () => {
+    if (!vv) return;
+    vv.removeEventListener('resize', fit);
+    vv.removeEventListener('scroll', fit);
+  };
+  return { seen: () => kbSeen, stop };
+}
+/* Ô nhập tên và nút ✕ xóa tên. */
+function fileNameBindInput(o, keyboard) {
+  const inp = o.querySelector('#fnIn'),
+    clr = o.querySelector('.fnc');
+  /* ô đã có con trỏ nhưng bàn phím chưa lên → nhả ra để chính cú chạm này mở bàn phím */
+  inp.addEventListener(
+    'touchstart',
+    () => {
+      if (!keyboard.seen() && document.activeElement === inp) inp.blur();
+    },
+    { passive: true }
+  );
+  inp.addEventListener('input', () => {
+    clr.hidden = !inp.value;
+  });
+  clr.addEventListener('mousedown', (e) => e.preventDefault());
+  clr.addEventListener('click', () => {
+    inp.value = '';
+    clr.hidden = true;
+    inp.focus();
+  });
+}
+/* Lưu / Hủy bằng nút, chạm ra nền, phím Enter và Esc. */
+function fileNameBindActions(o, done) {
+  const inp = o.querySelector('#fnIn');
+  const ok = () => {
+    const n = lsCleanName(inp.value);
+    if (!n) {
+      inp.focus();
+      return;
+    }
+    done(n);
+  };
+  o.addEventListener('click', (e) => {
+    if (e.target === o) done(null);
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    b.dataset.a === 'ok' ? ok() : done(null);
+  });
+  o.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        ok();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        done(null);
+      }
+    },
+    true
+  );
+}
+/** Hỏi tên tệp; trả về tên đã làm sạch, hoặc null khi người dùng hủy. */
 function askFileName(def, ext) {
   return new Promise((res) => {
-    const o = document.createElement('div');
-    o.className = 'fnd';
-    o.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Đặt tên tệp"><h3>Đặt tên tệp</h3><p>Gõ tên bạn muốn cho tệp. Có thể dùng dấu cách và tiếng Việt có dấu.</p><div class="fnr"><div class="fnf"><input type="text" id="fnIn" autocomplete="off" spellcheck="false" maxlength="120" enterkeyhint="done" placeholder="Tên tệp"><button type="button" class="fnc" aria-label="Xóa tên để gõ lại">✕</button></div><span class="fnx">${esc(ext)}</span></div><div class="fnb"><button type="button" class="btn" data-a="x">Hủy</button><button type="button" class="btn primary" data-a="ok">Lưu tệp</button></div></div>`;
-    const inp = o.querySelector('#fnIn'),
-      clr = o.querySelector('.fnc');
-    inp.value = def;
-    const vv = window.visualViewport,
-      touch = matchMedia('(pointer:coarse)').matches;
-    const h0 = vv ? vv.height : 0;
-    let kbSeen = false;
-    /* điện thoại: hộp đi theo vùng đang nhìn thấy (phía trên bàn phím) */
-    const fit = () => {
-      if (h0 - vv.height > 100) kbSeen = true;
-      if (!touch) return;
-      o.firstElementChild.style.marginTop = Math.max(0, vv.offsetTop) + 'px';
-      o.style.paddingBottom = Math.max(0, innerHeight - vv.height - vv.offsetTop) + 12 + 'px';
-    };
-    if (vv) {
-      vv.addEventListener('resize', fit);
-      vv.addEventListener('scroll', fit);
-    }
+    const o = fileNameDialog(def, ext),
+      inp = o.querySelector('#fnIn'),
+      keyboard = fileNameFollowKeyboard(o);
     const done = (v) => {
-      if (vv) {
-        vv.removeEventListener('resize', fit);
-        vv.removeEventListener('scroll', fit);
-      }
+      keyboard.stop();
       try {
         inp.blur();
       } catch (e) {
-        softFail('lesson-export-docx.done', e);
+        softFail('lesson-file-name.done', e);
       } // hạ bàn phím trước khi gỡ hộp, trang tự về đúng chỗ
       o.remove();
       res(v);
     };
-    const ok = () => {
-      const n = lsCleanName(inp.value);
-      if (!n) {
-        inp.focus();
-        return;
-      }
-      done(n);
-    };
-    /* ô đã có con trỏ nhưng bàn phím chưa lên → nhả ra để chính cú chạm này mở bàn phím */
-    inp.addEventListener(
-      'touchstart',
-      () => {
-        if (!kbSeen && document.activeElement === inp) inp.blur();
-      },
-      { passive: true }
-    );
-    inp.addEventListener('input', () => {
-      clr.hidden = !inp.value;
-    });
-    clr.addEventListener('mousedown', (e) => e.preventDefault());
-    clr.addEventListener('click', () => {
-      inp.value = '';
-      clr.hidden = true;
-      inp.focus();
-    });
-    o.addEventListener('click', (e) => {
-      if (e.target === o) done(null);
-      const b = e.target.closest('[data-a]');
-      if (!b) return;
-      b.dataset.a === 'ok' ? ok() : done(null);
-    });
-    o.addEventListener(
-      'keydown',
-      (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          ok();
-        } else if (e.key === 'Escape') {
-          e.preventDefault();
-          e.stopPropagation();
-          done(null);
-        }
-      },
-      true
-    );
+    fileNameBindInput(o, keyboard);
+    fileNameBindActions(o, done);
     document.body.appendChild(o);
     /* PHẢI gọi ngay, không hẹn giờ: iPhone chỉ bật bàn phím khi focus() chạy trong chính cú chạm */
     try {
       inp.focus({ preventScroll: true });
       inp.setSelectionRange(0, inp.value.length);
     } catch (e) {
-      softFail('lesson-export-docx.askFileName', e);
+      softFail('lesson-file-name.askFileName', e);
     }
   });
 }
-
+})();
+(() => {
+  const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
+  __share('docxRunProps', () => docxRunProps, (v) => (docxRunProps = v)); __share('docxShortRule', () => docxShortRule); __share('rtDocx', () => rtDocx, (v) => (rtDocx = v));
 /* ---- Chuyển HTML của bài học sang đoạn văn Word (.docx): giữ đậm/nghiêng/gạch chân/màu/cỡ/phông/căn lề/danh sách/trích dẫn ---- */
-function rtDocx(html) {
-  const doc = new DOMParser().parseFromString('<body>' + html, 'text/html');
-  const run = (t, f) => {
-    const font = f.font || 'Times New Roman',
-      parts = String(t).split('\t');
-    const rp = `<w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${f.b ? '<w:b/>' : ''}${f.i ? '<w:i/>' : ''}${f.s ? '<w:strike/>' : ''}${f.color ? `<w:color w:val="${f.color}"/>` : ''}<w:sz w:val="${f.sz}"/><w:szCs w:val="${f.sz}"/>${f.u ? '<w:u w:val="single"/>' : ''}${f.bg ? `<w:shd w:val="clear" w:color="auto" w:fill="${f.bg}"/>` : ''}${f.sup ? '<w:vertAlign w:val="superscript"/>' : f.sub ? '<w:vertAlign w:val="subscript"/>' : ''}<w:lang w:val="vi-VN" w:eastAsia="vi-VN" w:bidi="ar-SA"/></w:rPr>`;
-    return `<w:r>${rp}${parts.map((p, i) => (i ? '<w:tab/>' : '') + (p ? `<w:t xml:space="preserve">${wx(p)}</w:t>` : '')).join('')}</w:r>`;
-  };
-  const hx = (c) =>
-    String(c || '')
-      .replace('#', '')
-      .toUpperCase();
-  const inl = (node, f) => {
-    let out = '';
-    node.childNodes.forEach((c) => {
-      if (c.nodeType === 3) {
-        const t = lsTypo(c.nodeValue);
-        if (t) out += run(t, f);
-        return;
-      }
-      if (c.nodeType !== 1) return;
-      if (c.tagName === 'BR') {
-        out += '<w:r><w:br/></w:r>';
-        return;
-      }
-      if (c.tagName === 'UL' || c.tagName === 'OL') return;
-      const g = Object.assign({}, f),
-        tg = c.tagName,
-        st = rtStyleOf(c);
-      if (tg === 'B') g.b = 1;
-      if (tg === 'I') g.i = 1;
-      if (tg === 'U') g.u = 1;
-      if (tg === 'S') g.s = 1;
-      if (tg === 'SUB') g.sub = 1;
-      if (tg === 'SUP') g.sup = 1;
-      if (st.color) g.color = hx(st.color);
-      if (st['background-color']) g.bg = hx(st['background-color']);
-      if (st['font-family']) g.font = rtFontOf(st['font-family']) || g.font;
-      const pt = rtPt(st['font-size']);
-      if (pt) g.sz = Math.round(pt * 2);
-      out += inl(c, g);
-    });
-    return out;
-  };
-  const pprOf = (el, base) => {
-    const st = rtStyleOf(el),
-      o = Object.assign({}, base);
-    const al = st['text-align'];
-    if (al === 'center' || al === 'right' || al === 'left') o.align = al;
-    else if (al === 'justify') o.align = 'both';
-    const ml = parseFloat(st['margin-left'] || 0);
-    if (ml > 0) o.left = (o.left || 0) + Math.round(ml * 15);
-    const lh = parseFloat(st['line-height'] || 0);
-    if (lh >= 1) o.line = Math.round(lh * 240);
-    return o;
-  };
-  const emptyP = (el) => !el.textContent.trim() && !el.querySelector('hr');
-  let body = '';
-  const para = (el, base, f) => {
-    const o = pprOf(el, base);
-    o.rx = emptyP(el) ? '' : inl(el, f);
-    return wPara('', o);
-  };
-  const lst = (el, lv) => {
-    let n = 0;
-    el.childNodes.forEach((li) => {
-      if (li.nodeType !== 1) return;
-      if (li.tagName === 'UL' || li.tagName === 'OL') {
-        lst(li, lv + 1);
-        return;
-      }
-      if (li.tagName !== 'LI') return;
-      n++;
-      const mark = (el.tagName === 'OL' ? n + '.' : lv % 2 ? '–' : '•') + '\t',
-        f = { sz: 26 };
-      const c = li.cloneNode(true);
-      c.querySelectorAll('ul,ol').forEach((x) => x.remove());
-      body += wPara('', { line: 372, after: 80, left: 720 + lv * 360, hang: 360, rx: run(mark, f) + inl(c, f) });
-      li.childNodes.forEach((x) => {
-        if (x.nodeType === 1 && /^(UL|OL)$/.test(x.tagName)) lst(x, lv + 1);
-      });
-    });
-  };
-  const blocks = (parent, inQuote) => {
-    const kids = Array.from(parent.children);
-    kids.forEach((el, k) => {
-      const tg = el.tagName,
-        last = k === kids.length - 1;
-      if (tg === 'P') {
-        if (inQuote) {
-          const o = pprOf(el, {
-            line: 350,
-            left: 240,
-            right: 200,
-            shade: 'F6EEDD',
-            bar: 'B08840',
-            after: last ? 360 : 0,
-            before: 0,
-            align: 'left',
-          });
-          o.rx = emptyP(el) ? '' : inl(el, { sz: 25 });
-          body += wPara('', o);
-        } else {
-          const base = { line: 372, after: 160, align: 'both' },
-            o = pprOf(el, base);
-          body += wPara('', Object.assign(o, { rx: emptyP(el) ? '' : inl(el, { sz: 26 }) }));
-        }
-      } else if (/^H[1-3]$/.test(tg)) {
-        const sz = tg === 'H1' ? 36 : tg === 'H2' ? 30 : 27;
-        body += para(el, { line: 340, before: 240, after: 120, keep: true }, { sz, b: 1, color: '5C3A12' });
-      } else if (tg === 'BLOCKQUOTE') blocks(el, true);
-      else if (tg === 'UL' || tg === 'OL') lst(el, 0);
-      else if (tg === 'HR')
-        body += wPara('', {
-          sz: 8,
-          line: 240,
-          before: 120,
-          after: 160,
-          left: 2900,
-          right: 2900,
-          border: true,
-          borderSz: 8,
-        });
-    });
-  };
-  blocks(doc.body, false);
-  return body;
+/** Kiểu chữ của một chạy chữ (w:rPr); cỡ tính bằng nửa điểm. */
+function docxRunProps(f) {
+  const font = f.font || 'Times New Roman',
+    sz = f.sz || 26;
+  return `<w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${f.b ? '<w:b/>' : ''}${f.i ? '<w:i/>' : ''}${f.s ? '<w:strike/>' : ''}${f.color ? `<w:color w:val="${f.color}"/>` : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${f.u ? '<w:u w:val="single"/>' : ''}${f.bg ? `<w:shd w:val="clear" w:color="auto" w:fill="${f.bg}"/>` : ''}${f.sup ? '<w:vertAlign w:val="superscript"/>' : f.sub ? '<w:vertAlign w:val="subscript"/>' : ''}<w:lang w:val="vi-VN" w:eastAsia="vi-VN" w:bidi="ar-SA"/></w:rPr>`;
 }
-
+/** Chạy chữ của nội dung bài: ký tự tab thành thẻ tab của Word. */
+function docxTextRun(text, f) {
+  const parts = String(text).split('\t');
+  return `<w:r>${docxRunProps(f)}${parts.map((p, i) => (i ? '<w:tab/>' : '') + (p ? `<w:t xml:space="preserve">${wx(p)}</w:t>` : '')).join('')}</w:r>`;
+}
+const DOCX_TAG_FORMAT = { B: 'b', I: 'i', U: 'u', S: 's', SUB: 'sub', SUP: 'sup' };
+const docxHex = (c) =>
+  String(c || '')
+    .replace('#', '')
+    .toUpperCase();
+/** Kiểu chữ bên trong một thẻ: kiểu của thẻ cha (f) cộng thêm kiểu của chính thẻ đó. */
+function docxFormatOf(el, f) {
+  const g = Object.assign({}, f),
+    st = rtStyleOf(el);
+  if (DOCX_TAG_FORMAT[el.tagName]) g[DOCX_TAG_FORMAT[el.tagName]] = 1;
+  if (st.color) g.color = docxHex(st.color);
+  if (st['background-color']) g.bg = docxHex(st['background-color']);
+  if (st['font-family']) g.font = rtFontOf(st['font-family']) || g.font;
+  const pt = rtPt(st['font-size']);
+  if (pt) g.sz = Math.round(pt * 2);
+  return g;
+}
+/** Chữ và thẻ bên trong một đoạn; danh sách lồng được xử lý riêng ở docxList. */
+function docxInline(node, f) {
+  let out = '';
+  node.childNodes.forEach((c) => {
+    if (c.nodeType === 3) {
+      const t = lsTypo(c.nodeValue);
+      if (t) out += docxTextRun(t, f);
+      return;
+    }
+    if (c.nodeType !== 1) return;
+    if (c.tagName === 'BR') {
+      out += '<w:r><w:br/></w:r>';
+      return;
+    }
+    if (c.tagName === 'UL' || c.tagName === 'OL') return;
+    out += docxInline(c, docxFormatOf(c, f));
+  });
+  return out;
+}
+/** Kiểu đoạn: mặc định (base) cộng căn lề, thụt lề và giãn dòng ghi trên thẻ. */
+function docxParaProps(el, base) {
+  const st = rtStyleOf(el),
+    o = Object.assign({}, base);
+  const al = st['text-align'];
+  if (al === 'center' || al === 'right' || al === 'left') o.align = al;
+  else if (al === 'justify') o.align = 'both';
+  const ml = parseFloat(st['margin-left'] || 0);
+  if (ml > 0) o.left = (o.left || 0) + Math.round(ml * 15);
+  const lh = parseFloat(st['line-height'] || 0);
+  if (lh >= 1) o.line = Math.round(lh * 240);
+  return o;
+}
+function docxParagraph(el, base, f) {
+  const o = docxParaProps(el, base);
+  o.rx = !el.textContent.trim() && !el.querySelector('hr') ? '' : docxInline(el, f);
+  return wPara('', o);
+}
+/** Danh sách chấm / số, lồng nhiều cấp. */
+function docxList(el, lv) {
+  let n = 0,
+    out = '';
+  el.childNodes.forEach((li) => {
+    if (li.nodeType !== 1) return;
+    if (li.tagName === 'UL' || li.tagName === 'OL') {
+      out += docxList(li, lv + 1);
+      return;
+    }
+    if (li.tagName !== 'LI') return;
+    n++;
+    const mark = (el.tagName === 'OL' ? n + '.' : lv % 2 ? '–' : '•') + '\t',
+      f = { sz: 26 };
+    const c = li.cloneNode(true);
+    c.querySelectorAll('ul,ol').forEach((x) => x.remove());
+    const rx = docxTextRun(mark, f) + docxInline(c, f);
+    out += wPara('', { line: 372, after: 80, left: 720 + lv * 360, hang: 360, rx });
+    li.childNodes.forEach((x) => {
+      if (x.nodeType === 1 && /^(UL|OL)$/.test(x.tagName)) out += docxList(x, lv + 1);
+    });
+  });
+  return out;
+}
+/** Đoạn trong khối trích dẫn: nền kem, vạch nâu bên trái; đoạn cuối cách ra xa hơn. */
+function docxQuoteParagraph(el, last) {
+  const base = {
+    line: 350,
+    left: 240,
+    right: 200,
+    shade: 'F6EEDD',
+    bar: 'B08840',
+    after: last ? 360 : 0,
+    before: 0,
+    align: 'left',
+  };
+  return docxParagraph(el, base, { sz: 25 });
+}
+function docxHeading(el) {
+  const sz = el.tagName === 'H1' ? 36 : el.tagName === 'H2' ? 30 : 27;
+  return docxParagraph(el, { line: 340, before: 240, after: 120, keep: true }, { sz, b: 1, color: '5C3A12' });
+}
+/** Vạch vàng ngắn ở giữa trang (thẻ <hr>, và dưới trang bìa khi xuất nhiều bài). */
+const docxShortRule = (after, before) =>
+  wPara('', { sz: 8, line: 240, before, after, left: 2900, right: 2900, border: true, borderSz: 8 });
+/** Các khối con của một nút (đoạn, tiêu đề, trích dẫn, danh sách, vạch ngang). */
+function docxBlocks(parent, inQuote) {
+  const kids = Array.from(parent.children);
+  let out = '';
+  kids.forEach((el, k) => {
+    const tg = el.tagName;
+    if (tg === 'P')
+      out += inQuote
+        ? docxQuoteParagraph(el, k === kids.length - 1)
+        : docxParagraph(el, { line: 372, after: 160, align: 'both' }, { sz: 26 });
+    else if (/^H[1-3]$/.test(tg)) out += docxHeading(el);
+    else if (tg === 'BLOCKQUOTE') out += docxBlocks(el, true);
+    else if (tg === 'UL' || tg === 'OL') out += docxList(el, 0);
+    else if (tg === 'HR') out += docxShortRule(160, 120);
+  });
+  return out;
+}
+function rtDocx(html) {
+  return docxBlocks(new DOMParser().parseFromString('<body>' + html, 'text/html').body, false);
+}
+})();
+(() => {
+  const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
+  __share('bookDisplay', () => bookDisplay, (v) => (bookDisplay = v)); __share('docxFile', () => docxFile, (v) => (docxFile = v)); __share('lsHtml', () => lsHtml); __share('lsTypo', () => lsTypo); __share('wPara', () => wPara, (v) => (wPara = v)); __share('wx', () => wx); __share('zipStore', () => zipStore, (v) => (zipStore = v));
 /* Xuất ghi chú ra file Word (.docx) – tự dựng file .docx trong trình duyệt, không cần thư viện */
 const CRC_T = (() => {
   const t = new Uint32Array(256);
@@ -12279,54 +12308,34 @@ const lsHtml = (t) =>
     .filter(Boolean)
     .map((x) => '<p>' + esc(lsTypo(x)) + '</p>')
     .join('');
-/* Chạy chữ có định dạng riêng (dùng cho khối Kinh Thánh / Ngày soạn / Câu gốc) */
-function wRun(tx, f) {
-  f = f || {};
-  const font = f.font || 'Times New Roman',
-    sz = f.sz || 26;
-  return `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${f.b ? '<w:b/>' : ''}${f.i ? '<w:i/>' : ''}${f.color ? `<w:color w:val="${f.color}"/>` : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/><w:lang w:val="vi-VN" w:eastAsia="vi-VN" w:bidi="ar-SA"/></w:rPr><w:t xml:space="preserve">${wx(tx)}</w:t></w:r>`;
-}
 /* MẪU C · GIÁO ÁN: BÀI HỌC SỐ n (gạch chân nâu) → Kinh Thánh / Ngày soạn (tùy chọn ẩn) / Câu gốc (in đậm) → vạch xám → nội dung căn đều, không thụt đầu dòng */
-function docxFile(items, title, fname) {
-  // items: [{ref, quote, text, html, at, no, cr, hd}]
-  const rule = (after, before) =>
-    wPara('', { sz: 8, line: 240, before: before || 0, after, left: 2900, right: 2900, border: true, borderSz: 8 }); // vạch vàng ngắn ở giữa trang (trang bìa khi xuất nhiều bài)
-  const multi = items.length > 1,
-    BROWN = '5C3A12';
-  const noOf = (it, i) => (+it.no > 0 ? +it.no : i + 1);
-  let body = '';
-  if (multi)
-    body +=
-      wPara(title, { b: true, sz: 44, color: BROWN, align: 'center', after: 80 }) +
-      wPara(`${items.length} bài chia sẻ · xuất ngày ${lsFmtDate(Date.now())}`, {
-        i: true,
-        sz: 22,
-        color: '7A6E60',
-        align: 'center',
-        after: 120,
-      }) +
-      rule(480);
-  items.forEach((it, i) => {
-    body += wPara(lsHeadOf(it.tt, noOf(it, i)), {
-      b: true,
-      sz: 32,
-      color: '1C1A16',
-      spc: 20,
-      before: 0,
-      after: 200,
-      line: 300,
-      border: true,
-      borderColor: BROWN,
-      borderSz: 4,
-      keep: true,
-      pb: multi,
-    });
-    const rows = [['Kinh Thánh:', wRun(it.ref, { sz: 26 })]];
-    if (!it.hd && it.cr) rows.push(['Ngày soạn:', wRun(lsFmtDate(it.cr), { sz: 26 })]);
-    if (it.quote) rows.push(['Câu gốc:', wRun('“' + it.quote + '”', { sz: 28 })]);
-    rows.forEach((r, k) => {
+const DOCX_BROWN = '5C3A12';
+const docxLessonNo = (it, i) => (+it.no > 0 ? +it.no : i + 1);
+/** Một chạy chữ của phần đầu bài (nhãn, địa chỉ, ngày soạn, câu gốc). */
+const docxLabelRun = (text, f) => `<w:r>${docxRunProps(f)}<w:t xml:space="preserve">${wx(text)}</w:t></w:r>`;
+/** Trang bìa khi xuất nhiều bài. */
+function docxCover(title, count) {
+  return (
+    wPara(title, { b: true, sz: 44, color: DOCX_BROWN, align: 'center', after: 80 }) +
+    wPara(`${count} bài chia sẻ · xuất ngày ${lsFmtDate(Date.now())}`, {
+      i: true,
+      sz: 22,
+      color: '7A6E60',
+      align: 'center',
+      after: 120,
+    }) +
+    docxShortRule(480, 0)
+  );
+}
+/** Bảng nhãn – nội dung: Kinh Thánh, Ngày soạn, Câu gốc. */
+function docxInfoRows(it) {
+  const rows = [['Kinh Thánh:', docxLabelRun(it.ref, { sz: 26 })]];
+  if (!it.hd && it.cr) rows.push(['Ngày soạn:', docxLabelRun(lsFmtDate(it.cr), { sz: 26 })]);
+  if (it.quote) rows.push(['Câu gốc:', docxLabelRun('“' + it.quote + '”', { sz: 28 })]);
+  return rows
+    .map(([label, value], k) => {
       const last = k === rows.length - 1;
-      body += wPara('', {
+      return wPara('', {
         left: 1700,
         hang: 1700,
         tab: 1700,
@@ -12334,51 +12343,96 @@ function docxFile(items, title, fname) {
         before: 0,
         after: last ? 0 : 60,
         keep: !last,
-        rx: wRun(r[0], { b: 1, color: BROWN, sz: 24 }) + '<w:r><w:tab/></w:r>' + r[1],
+        rx: docxLabelRun(label, { b: 1, color: DOCX_BROWN, sz: 24 }) + '<w:r><w:tab/></w:r>' + value,
       });
-    });
-    body += wPara('', { sz: 8, line: 240, before: 140, after: 300, border: true, borderSz: 4, borderColor: 'BDBDBD' });
-    if (it.html) body += rtDocx(it.html);
-    else
-      String(it.text)
-        .split(/\n+/)
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .forEach((para) => {
-          body += wPara(lsTypo(para), { sz: 26, line: 372, after: 160, align: 'both' });
-        });
+    })
+    .join('');
+}
+/** Đầu một bài: tiêu đề, bảng thông tin và vạch xám. */
+function docxLessonHead(it, no, newPage) {
+  const title = wPara(lsHeadOf(it.tt, no), {
+    b: true,
+    sz: 32,
+    color: '1C1A16',
+    spc: 20,
+    before: 0,
+    after: 200,
+    line: 300,
+    border: true,
+    borderColor: DOCX_BROWN,
+    borderSz: 4,
+    keep: true,
+    pb: newPage,
   });
-  const NS =
-    'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
-  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}<w:sectPr><w:headerReference w:type="default" r:id="rId1"/><w:footerReference w:type="default" r:id="rId2"/><w:footerReference w:type="first" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/><w:titlePg/></w:sectPr></w:body></w:document>`;
-  const enc = new TextEncoder();
+  const divider = wPara('', {
+    sz: 8,
+    line: 240,
+    before: 140,
+    after: 300,
+    border: true,
+    borderSz: 4,
+    borderColor: 'BDBDBD',
+  });
+  return title + docxInfoRows(it) + divider;
+}
+/** Nội dung bài: có định dạng (html) thì giữ định dạng, không thì mỗi dòng chữ là một đoạn. */
+function docxLessonBody(it) {
+  if (it.html) return rtDocx(it.html);
+  return String(it.text)
+    .split(/\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((para) => wPara(lsTypo(para), { sz: 26, line: 372, after: 160, align: 'both' }))
+    .join('');
+}
+const DOCX_NS =
+  'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+function docxDocumentXml(body) {
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${DOCX_NS}><w:body>${body}<w:sectPr><w:headerReference w:type="default" r:id="rId1"/><w:footerReference w:type="default" r:id="rId2"/><w:footerReference w:type="first" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/><w:titlePg/></w:sectPr></w:body></w:document>`;
+}
+function docxHeaderXml(text) {
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${DOCX_NS}><w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="E2D3B3"/></w:pBdr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:i/><w:color w:val="7A6E60"/><w:spacing w:val="20"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${wx(text)}</w:t></w:r></w:p></w:hdr>`;
+}
+function docxFooterXml() {
   const hrp =
     '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:color w:val="7A6E60"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>';
-  const hdr = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="E2D3B3"/></w:pBdr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:i/><w:color w:val="7A6E60"/><w:spacing w:val="20"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${wx(multi ? title : (items[0].tt && items[0].tt.trim() ? items[0].tt.trim() : 'Bài học số ' + (+items[0].no > 0 ? +items[0].no : 1)) + ' · ' + items[0].ref)}</w:t></w:r></w:p></w:hdr>`;
-  const ftr = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${NS}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r>${hrp}<w:t xml:space="preserve">— </w:t></w:r><w:r>${hrp}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${hrp}<w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r>${hrp}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${hrp}<w:t>1</w:t></w:r><w:r>${hrp}<w:fldChar w:fldCharType="end"/></w:r><w:r>${hrp}<w:t xml:space="preserve"> —</w:t></w:r></w:p></w:ftr>`;
-  const zip = zipStore([
-    {
-      name: '[Content_Types].xml',
-      data: enc.encode(
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'
-      ),
-    },
-    {
-      name: '_rels/.rels',
-      data: enc.encode(
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'
-      ),
-    },
-    {
-      name: 'word/_rels/document.xml.rels',
-      data: enc.encode(
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>'
-      ),
-    },
-    { name: 'word/header1.xml', data: enc.encode(hdr) },
-    { name: 'word/footer1.xml', data: enc.encode(ftr) },
-    { name: 'word/document.xml', data: enc.encode(doc) },
-  ]);
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${DOCX_NS}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r>${hrp}<w:t xml:space="preserve">— </w:t></w:r><w:r>${hrp}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${hrp}<w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r>${hrp}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${hrp}<w:t>1</w:t></w:r><w:r>${hrp}<w:fldChar w:fldCharType="end"/></w:r><w:r>${hrp}<w:t xml:space="preserve"> —</w:t></w:r></w:p></w:ftr>`;
+}
+/* Các phần của gói .docx không phụ thuộc nội dung */
+const DOCX_FIXED_PARTS = [
+  [
+    '[Content_Types].xml',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>',
+  ],
+  [
+    '_rels/.rels',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+  ],
+  [
+    'word/_rels/document.xml.rels',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>',
+  ],
+];
+function docxFile(items, title, fname) {
+  // items: [{ref, quote, text, html, at, no, cr, hd}]
+  const multi = items.length > 1;
+  let body = multi ? docxCover(title, items.length) : '';
+  items.forEach((it, i) => {
+    body += docxLessonHead(it, docxLessonNo(it, i), multi) + docxLessonBody(it);
+  });
+  const first = items[0];
+  const headText = multi
+    ? title
+    : (first.tt && first.tt.trim() ? first.tt.trim() : 'Bài học số ' + docxLessonNo(first, 0)) + ' · ' + first.ref;
+  const enc = new TextEncoder();
+  const zip = zipStore(
+    [
+      ...DOCX_FIXED_PARTS,
+      ['word/header1.xml', docxHeaderXml(headText)],
+      ['word/footer1.xml', docxFooterXml()],
+      ['word/document.xml', docxDocumentXml(body)],
+    ].map(([name, xml]) => ({ name, data: enc.encode(xml) }))
+  );
   return new File([zip], fname, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
 })();
