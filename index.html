@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Chỉ cho tải/gửi tới các địa chỉ app thật sự dùng. Thêm máy chủ mới (vd. máy chủ đồng bộ riêng ngoài *.workers.dev) thì phải thêm vào connect-src. -->
 <!-- Chỗ giữ sẵn trong script-src được build.js thay bằng mã băm của từng khối script: sửa tay tệp đã dựng thì script sẽ bị chặn. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-JOFugHndmu2hHQdyhBcWMzcj5CPzFiT5URmlPWTQdrg=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-HKiCfoHIiFUmjlVUx5RSFw91B41KcBzn+s3JI0P1XC8=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
@@ -6344,7 +6344,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.25j'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.25k'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -8492,24 +8492,25 @@ function bkBindSearch(el, pick) {
 /* điện thoại: khung đứng yên; máy tính bảng / máy tính: khung co theo phần màn hình đang thấy phía trên bàn phím */
 function bkFitToKeyboard(el, sh0, vv, big) {
   return () => {
-    /* phần chiều cao bàn phím chiếm: không trừ offsetTop, vì iOS tự cuộn khung nhìn không làm bàn phím thấp đi */
-    const cover = Math.max(0, Math.round(window.innerHeight - vv.height)),
-      open = cover > 80;
     if (big) {
-      /* lớp phủ chừa cả phần đã cuộn khuất phía trên (--bktop) lẫn phần bị che phía dưới (--bkkb) → khung luôn giữa vùng đang thấy */
-      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      /* lớp phủ chừa cả phần đã cuộn khuất phía trên (--bktop) lẫn phần bị che phía dưới (--bkkb) → khung luôn giữa vùng đang thấy.
+         Mốc là chiều cao thật của lớp phủ: có iPad co cả window.innerHeight theo bàn phím nên con số đó không cho biết bàn phím đang mở */
+      const full = el.clientHeight,
+        shown = full - vv.height > 80;
       el.style.setProperty('--bktop', Math.max(0, Math.round(vv.offsetTop)) + 'px');
-      el.style.setProperty('--bkkb', kb + 'px');
-      el.classList.toggle('kb', open);
-      sh0.style.maxHeight = open ? Math.round(vv.height - 8) + 'px' : '';
+      el.style.setProperty('--bkkb', Math.max(0, Math.round(full - vv.height - vv.offsetTop)) + 'px');
+      el.classList.toggle('kb', shown);
+      sh0.style.maxHeight = shown ? Math.round(vv.height - 8) + 'px' : '';
       return;
     }
-    /* điện thoại: khung đứng yên; chỉ cập nhật độ cao bàn phím (khi đổi) để ô tìm nổi trên bàn phím */
-    const v = open ? cover : 0;
+    /* điện thoại: khung đứng yên; chỉ cập nhật độ cao bàn phím (khi đổi) để ô tìm nổi trên bàn phím.
+       Không trừ offsetTop: iOS tự cuộn khung nhìn không làm bàn phím thấp đi */
+    const cover = Math.round(window.innerHeight - vv.height),
+      v = cover > 80 ? cover : 0;
     if (el._bkv !== v) {
       el._bkv = v;
       el.style.setProperty('--bkkb', v + 'px');
-      el.classList.toggle('kb', open);
+      el.classList.toggle('kb', v > 0);
     }
   };
 }
@@ -17475,7 +17476,7 @@ async function pgFlip0(dir, dur) {
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
-  __share('K_CHHEAD', () => K_CHHEAD); __share('K_HD', () => K_HD); __share('PGX', () => PGX); __share('pg2On', () => pg2On, (v) => (pg2On = v)); __share('pgColsSync', () => pgColsSync, (v) => (pgColsSync = v)); __share('pgIntVars', () => pgIntVars, (v) => (pgIntVars = v)); __share('pgLiveSync', () => pgLiveSync, (v) => (pgLiveSync = v)); __share('pgRangeLabel', () => pgRangeLabel, (v) => (pgRangeLabel = v)); __share('pgResetSpread', () => pgResetSpread, (v) => (pgResetSpread = v)); __share('pgSetLive', () => pgSetLive, (v) => (pgSetLive = v)); __share('pgVerseEl', () => pgVerseEl, (v) => (pgVerseEl = v)); __share('pgVsSel', () => pgVsSel, (v) => (pgVsSel = v)); __share('pgWide', () => pgWide, (v) => (pgWide = v)); __share('pgcBusy', () => pgcBusy); __share('pgcIdle', () => pgcIdle); __share('pgxBandLines', () => pgxBandLines, (v) => (pgxBandLines = v)); __share('pgxGeom', () => pgxGeom, (v) => (pgxGeom = v)); __share('pgxInit', () => pgxInit, (v) => (pgxInit = v)); __share('pgxMKey', () => pgxMKey, (v) => (pgxMKey = v)); __share('pgxMeasureGen', () => pgxMeasureGen, (v) => (pgxMeasureGen = v)); __share('pgxSig', () => pgxSig, (v) => (pgxSig = v)); __share('vEls', () => vEls);
+  __share('K_CHHEAD', () => K_CHHEAD); __share('K_HD', () => K_HD); __share('PGX', () => PGX); __share('pg2On', () => pg2On, (v) => (pg2On = v)); __share('pgColsSync', () => pgColsSync, (v) => (pgColsSync = v)); __share('pgIntVars', () => pgIntVars, (v) => (pgIntVars = v)); __share('pgLiveSync', () => pgLiveSync, (v) => (pgLiveSync = v)); __share('pgRangeLabel', () => pgRangeLabel, (v) => (pgRangeLabel = v)); __share('pgResetSpread', () => pgResetSpread, (v) => (pgResetSpread = v)); __share('pgSetLive', () => pgSetLive, (v) => (pgSetLive = v)); __share('pgVerseEl', () => pgVerseEl, (v) => (pgVerseEl = v)); __share('pgVsSel', () => pgVsSel, (v) => (pgVsSel = v)); __share('pgWide', () => pgWide, (v) => (pgWide = v)); __share('pgcBusy', () => pgcBusy); __share('pgcIdle', () => pgcIdle); __share('pgxBandLines', () => pgxBandLines, (v) => (pgxBandLines = v)); __share('pgxGeom', () => pgxGeom, (v) => (pgxGeom = v)); __share('pgxInit', () => pgxInit, (v) => (pgxInit = v)); __share('pgxMKey', () => pgxMKey, (v) => (pgxMKey = v)); __share('pgxMeasureGen', () => pgxMeasureGen, (v) => (pgxMeasureGen = v)); __share('pgxPitch', () => pgxPitch, (v) => (pgxPitch = v)); __share('pgxSig', () => pgxSig, (v) => (pgxSig = v)); __share('vEls', () => vEls);
 /* Trang giấy PGX, phần 1: tên riêng, chương đang đọc, mô hình và đo chữ. */
 /* ============ TRANG GIẤY 2 CỘT (màn hình rộng) — ENGINE DÀN TRANG TÍNH SẴN ============
    Bật tự động khi màn hình đủ rộng (iPad, máy tính bảng, máy tính): body.pg2.
@@ -17661,7 +17662,7 @@ const PGX = {
   max: 4,
   shown: null,
   store: new Map(),
-  ver: 5,
+  ver: 6,
   cname: 'kt-pgx-v3',
   fl: new Set(),
 };
@@ -17831,6 +17832,14 @@ function pgxInit(rec, g) {
     irreg: 0,
   };
 }
+/* Nhịp dòng của Trang giấy: n dòng mỗi cột, mỗi dòng cao lh, LUÔN là số nguyên px. Safari làm tròn xuống line-height lẻ
+   (WebKit bug 261463) nên tính theo số lẻ thì chữ lệch dần khỏi phép tính: đứt ngang dòng ở đầu cột, ló dòng ở chân cột. */
+function pgxPitch(g, lh0) {
+  const avail = g.H - g.TOP - g.BOT,
+    n = Math.max(1, Math.floor(avail / lh0 + 1e-6)),
+    fill = avail / n;
+  return { n, lh: Math.floor((fill / lh0 <= 1.1 ? fill : lh0) + 1e-6) };
+}
 /* Đo: khung ẩn rộng đúng một cột; chia từng đợt (generator) để nền không làm đứng máy */
 function* pgxMeasureGen(M) {
   const g = M.g,
@@ -17841,9 +17850,7 @@ function* pgxMeasureGen(M) {
     if (!(lh0 > 0)) lh0 = (parseFloat(cs.fontSize) || 18) * 1.6;
     M.lh0 = lh0;
     M.fsz = parseFloat(cs.fontSize) || 18;
-    const avail = g.H - g.TOP - g.BOT,
-      n = Math.max(1, Math.floor(avail / lh0 + 1e-6));
-    const lh = avail / n / lh0 <= 1.1 ? avail / n : lh0;
+    const { lh } = pgxPitch(g, lh0);
     a.style.lineHeight = lh + 'px';
     a.style.setProperty('--lh', lh + 'px');
     const nb = M.nb,
@@ -18115,9 +18122,7 @@ function pgxJumpStop(M, start) {
   return b <= start ? null : [b, f];
 }
 function pgxLayout0(M, g) {
-  const avail = g.H - g.TOP - g.BOT,
-    n = Math.max(1, Math.floor(avail / M.lh0 + 1e-6));
-  const lh = avail / n / M.lh0 <= 1.1 ? avail / n : M.lh0;
+  const { n, lh } = pgxPitch(g, M.lh0);
   const start = M.nb && M.K[0] === K_CHHEAD ? 1 : 0,
     jump = pgxJumpStop(M, start);
   const lk = g.H + '|' + n + '|' + lh + '|' + (jump ? jump[0] + ':' + jump[1] : '');
@@ -18317,10 +18322,21 @@ function pgxTables(M) {
   __share('flowRender', () => flowRender, (v) => (flowRender = v)); __share('pgxAfterOpen', () => pgxAfterOpen, (v) => (pgxAfterOpen = v)); __share('pgxCount', () => pgxCount, (v) => (pgxCount = v)); __share('pgxDeco', () => pgxDeco, (v) => (pgxDeco = v)); __share('pgxFirstVerseNo', () => pgxFirstVerseNo, (v) => (pgxFirstVerseNo = v)); __share('pgxGo', () => pgxGo, (v) => (pgxGo = v)); __share('pgxLoadStored', () => pgxLoadStored, (v) => (pgxLoadStored = v)); __share('pgxModelOf', () => pgxModelOf, (v) => (pgxModelOf = v)); __share('pgxPageOfVerse', () => pgxPageOfVerse, (v) => (pgxPageOfVerse = v)); __share('pgxRefresh', () => pgxRefresh, (v) => (pgxRefresh = v)); __share('pgxSetJump', () => pgxSetJump, (v) => (pgxSetJump = v)); __share('pgxTakePreview', () => pgxTakePreview, (v) => (pgxTakePreview = v)); __share('pgxVerseIdx', () => pgxVerseIdx, (v) => (pgxVerseIdx = v)); __share('pgxViewNode', () => pgxViewNode, (v) => (pgxViewNode = v)); __share('pgxWantsStored', () => pgxWantsStored, (v) => (pgxWantsStored = v));
 /* Trang giấy PGX, phần 3: dựng trang, nạp và giữ mô hình, bộ nhớ đệm. */
 /* ───────────── PGX: dựng trang ───────────── */
-function pgxColHTML(M, c, lh) {
+/* Kích thước một cột: nhịp dòng lc (số nguyên px, xem pgxPitch) và phần px còn dư khi cột được giãn (extra), chia vào các khoảng giữa khối để hai cột vẫn cùng mép dưới */
+function pgxColBox(M, P, c) {
+  const raw = M.lh * P.k * (c.stretch || 1),
+    lc = Math.floor(raw + 1e-6),
+    lines = c.used / (c.stretch || 1),
+    extra = c.s.length > 1 ? Math.floor(lines * (raw - lc) + 1e-6) : 0;
+  return { lc, extra, height: (P.h - c.used + lines) * lc + extra };
+}
+function pgxColHTML(M, c, lh, extra) {
   let h = '';
+  const gaps = c.s.length - 1,
+    share = (i) => Math.floor((extra * i) / gaps);
   c.s.forEach((s, i) => {
-    const mt = Math.round(((i === 0 ? 0 : s[3]) - s[1]) * lh * 1000) / 1000;
+    const add = i && extra ? share(i) - share(i - 1) : 0,
+      mt = Math.round((((i === 0 ? 0 : s[3]) - s[1]) * lh + add) * 1000) / 1000;
     h += M.B[s[0]].h.replace(/^<(\w+)/, '<$1 style="margin-top:' + mt + 'px"');
   });
   return h;
@@ -18334,7 +18350,7 @@ function pgxPageHTML(M, p) {
     h += '<div class="pgxband" style="top:' + M.g.TOP + 'px;height:' + P.band * lh + 'px">' + M.B[0].h + '</div>';
   [P.A, P.B].forEach((c, i) => {
     if (!c) return;
-    const lc = lh * P.k * (c.stretch || 1);
+    const { lc, extra, height } = pgxColBox(M, P, c);
     h +=
       '<div class="pgxc c' +
       i +
@@ -18342,11 +18358,11 @@ function pgxPageHTML(M, p) {
       '" style="top:' +
       top +
       'px;height:' +
-      P.h * lh * P.k +
+      height +
       'px' +
       (lc !== lh ? ';line-height:' + lc + 'px;--lh:' + lc + 'px' : '') +
       '">' +
-      pgxColHTML(M, c, lc) +
+      pgxColHTML(M, c, lc, extra) +
       '</div>';
   });
   return h;
