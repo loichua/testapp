@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Chỉ cho tải/gửi tới các địa chỉ app thật sự dùng. Thêm máy chủ mới (vd. máy chủ đồng bộ riêng ngoài *.workers.dev) thì phải thêm vào connect-src. -->
 <!-- Chỗ giữ sẵn trong script-src được build.js thay bằng mã băm của từng khối script: sửa tay tệp đã dựng thì script sẽ bị chặn. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-S9hfm/eJjGfi9L6h4+MMSdqhE3xbITaNN/9dYCKVl7c=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-JOFugHndmu2hHQdyhBcWMzcj5CPzFiT5URmlPWTQdrg=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
@@ -3283,6 +3283,7 @@ details.adv > div > .srow {
   min-height: 0;
 } /* chiều cao cố định đặt 1 lần khi mở (--bkh), không co theo bàn phím */
 .overlay.bkpick {
+  padding-top: var(--bktop, 0px);
   padding-bottom: var(--bkkb, 0px);
   box-sizing: border-box;
 }
@@ -6343,7 +6344,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.25i'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.25j'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -8488,23 +8489,27 @@ function bkBindSearch(el, pick) {
     }, 60); // máy tính: gõ được ngay; điện thoại: không tự bật bàn phím
 }
 
-/* điện thoại: khung đứng yên; máy tính: khung co theo phần màn hình còn lại phía trên bàn phím */
+/* điện thoại: khung đứng yên; máy tính bảng / máy tính: khung co theo phần màn hình đang thấy phía trên bàn phím */
 function bkFitToKeyboard(el, sh0, vv, big) {
   return () => {
-    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    /* phần chiều cao bàn phím chiếm: không trừ offsetTop, vì iOS tự cuộn khung nhìn không làm bàn phím thấp đi */
+    const cover = Math.max(0, Math.round(window.innerHeight - vv.height)),
+      open = cover > 80;
     if (big) {
+      /* lớp phủ chừa cả phần đã cuộn khuất phía trên (--bktop) lẫn phần bị che phía dưới (--bkkb) → khung luôn giữa vùng đang thấy */
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      el.style.setProperty('--bktop', Math.max(0, Math.round(vv.offsetTop)) + 'px');
       el.style.setProperty('--bkkb', kb + 'px');
-      el.classList.toggle('kb', kb > 80);
-      sh0.style.maxHeight = kb > 80 ? Math.round(vv.height - 8) + 'px' : '';
+      el.classList.toggle('kb', open);
+      sh0.style.maxHeight = open ? Math.round(vv.height - 8) + 'px' : '';
       return;
     }
     /* điện thoại: khung đứng yên; chỉ cập nhật độ cao bàn phím (khi đổi) để ô tìm nổi trên bàn phím */
-    const cover = Math.max(0, Math.round(window.innerHeight - vv.height)),
-      v = cover > 80 ? cover : 0;
+    const v = open ? cover : 0;
     if (el._bkv !== v) {
       el._bkv = v;
       el.style.setProperty('--bkkb', v + 'px');
-      el.classList.toggle('kb', v > 0);
+      el.classList.toggle('kb', open);
     }
   };
 }
