@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Chỉ cho tải/gửi tới các địa chỉ app thật sự dùng. Thêm máy chủ mới (vd. máy chủ đồng bộ riêng ngoài *.workers.dev) thì phải thêm vào connect-src. -->
 <!-- Chỗ giữ sẵn trong script-src được build.js thay bằng mã băm của từng khối script: sửa tay tệp đã dựng thì script sẽ bị chặn. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-HKiCfoHIiFUmjlVUx5RSFw91B41KcBzn+s3JI0P1XC8=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-tptkD7ano+TEkWTS+d6lm+aMgXlTyAmL9YTfferwooQ=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
@@ -3186,7 +3186,7 @@ details.adv > div > .srow {
   border-top: 2px solid var(--accent);
   border-bottom: 1px solid var(--line);
 }
-.bktest:first-child {
+.bksec:first-child > .bktest {
   margin-top: 10px;
 }
 .bkgrp {
@@ -3384,6 +3384,99 @@ details.adv > div > .srow {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+/* Máy tính bảng / máy tính (lớp .wide do JS đặt, xem BK_WIDE_QUERY): đủ 66 sách trên một màn hình, không ô tìm.
+   Lưới đổ theo cột với số hàng cố định nên mọi trình duyệt xếp giống nhau. Cựu-Ước 39 sách + 4 tên nhóm = 43 ô,
+   Tân-Ước 27 sách: ngang 3 + 2 cột, dọc 4 + 4 cột; không tên nhóm nào rơi xuống đáy cột.
+   --bkr = chiều cao một dòng, co theo chiều cao màn hình. */
+.overlay.bkpick.wide {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+.bkpick.wide .bksheet {
+  --bkr: clamp(30px, calc((100vh - 170px) / 16), 48px);
+  width: 100%;
+  max-width: 1200px;
+  height: auto;
+  max-height: calc(100% - 24px);
+}
+.bkpick.wide .bksearch,
+.bkpick.wide .bkcols {
+  display: none;
+}
+.bkpick.wide .bkbody {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0 14px 12px;
+}
+.bkpick.wide .bksec {
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: 10px;
+  min-width: 0;
+}
+.bkpick.wide .bksec:first-child {
+  flex: 3;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* khai rõ số cột để tiêu đề trải hết khối */
+  grid-template-rows: auto repeat(15, auto);
+}
+.bkpick.wide .bksec:nth-child(2) {
+  flex: 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto repeat(14, auto);
+  border-left: 2px solid var(--accent);
+  padding-left: 14px;
+}
+.bkpick.wide .bksec > .bktest {
+  grid-column: 1 / -1;
+  margin: 8px 0 4px;
+  padding: 4px 0;
+  font-size: 18px;
+}
+.bkpick.wide .bkgrp {
+  align-self: end;
+  margin: 0;
+  padding: 4px 4px 3px;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: left;
+}
+.bkpick.wide .bkrow {
+  align-items: center;
+  gap: 8px;
+  min-height: var(--bkr);
+  padding: 2px 4px;
+  font-size: 17px;
+}
+.bkpick.wide .bkrow .bkn {
+  min-width: 26px;
+  font-size: 13px;
+}
+@media (orientation: portrait) {
+  .bkpick.wide .bksheet {
+    --bkr: clamp(30px, calc((100vh - 200px) / 20), 48px);
+  }
+  .bkpick.wide .bkbody {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .bkpick.wide .bksec:first-child {
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto repeat(11, auto);
+  }
+  .bkpick.wide .bksec:nth-child(2) {
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto repeat(7, auto);
+    border-left: 0;
+    padding-left: 0;
+  }
+  .bkpick.wide .bkrow {
+    font-size: 16px;
+  }
 }
 /* Cảm ứng: ô nhập THẬT nằm cố định ở đỉnh màn hình (vô hình) nên iOS không còn lý do cuộn/đẩy trang khi bàn phím bung; thanh tìm ở chân trang chỉ là hình ảnh phản chiếu chữ đang gõ */
 .bksearch .bkfk {
@@ -6344,7 +6437,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.25k'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.25o'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -8143,8 +8236,10 @@ const BK_TOC = [
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
-  __share('bkBindSearch', () => bkBindSearch, (v) => (bkBindSearch = v)); __share('bkBindTaps', () => bkBindTaps, (v) => (bkBindTaps = v)); __share('bkBlurInput', () => bkBlurInput, (v) => (bkBlurInput = v)); __share('bkBuildSheet', () => bkBuildSheet, (v) => (bkBuildSheet = v)); __share('bkFitSheet', () => bkFitSheet, (v) => (bkFitSheet = v)); __share('bkPicker', () => bkPicker, (v) => (bkPicker = v));
+  __share('BK_WIDE_QUERY', () => BK_WIDE_QUERY); __share('bkBindSearch', () => bkBindSearch, (v) => (bkBindSearch = v)); __share('bkBindTaps', () => bkBindTaps, (v) => (bkBindTaps = v)); __share('bkBlurInput', () => bkBlurInput, (v) => (bkBlurInput = v)); __share('bkBuildSheet', () => bkBuildSheet, (v) => (bkBuildSheet = v)); __share('bkFitSheet', () => bkFitSheet, (v) => (bkFitSheet = v)); __share('bkFollowWidth', () => bkFollowWidth, (v) => (bkFollowWidth = v)); __share('bkPicker', () => bkPicker, (v) => (bkPicker = v));
 /* Bảng chọn sách: dựng khung, chạm/bấm chọn sách, ô tìm sách, chỉnh chiều cao theo bàn phím. */
+/* Đủ rộng và cao (máy tính bảng, máy tính) để bày cả 66 sách; điện thoại, kể cả xoay ngang, không lọt vào đây */
+const BK_WIDE_QUERY = '(min-width:700px) and (min-height:640px)';
 /* Đang gõ ở ô Chương/Câu rồi bấm tên sách: tắt ô đang nhập → bàn phím số và con trỏ không còn kẹt lại phía sau Mục lục */
 function bkBlurInput() {
   try {
@@ -8159,7 +8254,7 @@ function bkBlurInput() {
 function bkListHtml(cur) {
   let h = '';
   BK_TOC.forEach(([test, groups]) => {
-    h += `<div class="bktest">${esc(test)}</div>`;
+    h += `<div class="bksec"><div class="bktest">${esc(test)}</div>`;
     groups.forEach(([g, books]) => {
       if (g) h += `<div class="bkgrp">${esc(g)}</div>`;
       h += `<div class="bkcols"><span>Đoạn</span><span></span></div>`;
@@ -8168,6 +8263,7 @@ function bkListHtml(cur) {
         h += `<button type="button" class="bkrow${real && real === cur ? ' cur' : ''}"${real ? ` data-bk="${esc(real)}"` : ' disabled'}><span class="bkn">${n}</span><span class="bkt">${esc(label)}</span></button>`;
       });
     });
+    h += '</div>';
   });
   return h;
 }
@@ -8374,7 +8470,7 @@ function bkFilter(el, st, qi) {
     live = el.querySelector('.bklive'),
     ft = el.querySelector('.bkft');
   const items = st.items,
-    marks = [...body.children].filter((x) => x !== none);
+    marks = [...body.querySelectorAll('.bktest, .bkgrp, .bkcols, .bkrow')];
   return () => {
     const q = bkSearchQ(qi.value);
     let n = 0,
@@ -8489,6 +8585,24 @@ function bkBindSearch(el, pick) {
     }, 60); // máy tính: gõ được ngay; điện thoại: không tự bật bàn phím
 }
 
+/* Màn hình rộng bày đủ 66 sách và ẩn ô tìm; theo cả khi xoay máy, đổi cỡ cửa sổ lúc bảng đang mở */
+function bkFollowWidth(el) {
+  const mq = matchMedia(BK_WIDE_QUERY),
+    qi = /** @type {HTMLInputElement} */ (el.querySelector('.bkq'));
+  const apply = () => {
+    el.classList.toggle('wide', mq.matches);
+    if (!mq.matches) return;
+    if (document.activeElement === qi) qi.blur();
+    if (qi.value) {
+      qi.value = '';
+      qi.dispatchEvent(new Event('input'));
+    } // ô tìm sắp ẩn: không để danh sách còn đang lọc
+  };
+  mq.addEventListener('change', apply);
+  el._bkUnwide = () => mq.removeEventListener('change', apply);
+  apply();
+}
+
 /* điện thoại: khung đứng yên; máy tính bảng / máy tính: khung co theo phần màn hình đang thấy phía trên bàn phím */
 function bkFitToKeyboard(el, sh0, vv, big) {
   return () => {
@@ -8566,6 +8680,7 @@ function closeBookPick(fast) {
   if (!el) return;
   bkPickEl = null;
   document.removeEventListener('keydown', bkPickKey, true);
+  if (el._bkUnwide) el._bkUnwide();
   try {
     const vv = window.visualViewport;
     if (vv && el._bkfit) {
@@ -8671,9 +8786,11 @@ function openBookPick() {
   document.body.appendChild(el);
   bkPickEl = el;
   bkFitSheet(el);
+  bkFollowWidth(el);
   document.addEventListener('keydown', bkPickKey, true);
   requestAnimationFrame(() => {
     el.classList.add('in');
+    if (el.classList.contains('wide')) el.querySelector('.bksheet').focus({ preventScroll: true }); // Tab / Esc dùng được ngay
     const c = el.querySelector('.bkrow.cur'),
       sh = el.querySelector('.bkbody');
     if (c && sh)
@@ -14386,23 +14503,15 @@ const SYNC_FRESH_MS = 2 * 60 * 1000;
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
   __share('setSync', () => setSync, (v) => (setSync = v)); __share('syncBusy', () => syncBusy, (v) => (syncBusy = v)); __share('syncMsg', () => syncMsg, (v) => (syncMsg = v)); __share('syncNow', () => syncNow, (v) => (syncNow = v)); __share('syncState', () => syncState, (v) => (syncState = v)); __share('updateSyncUI', () => updateSyncUI, (v) => (updateSyncUI = v));
 /* Kiểm tra nội dung mới, đồng bộ và kết nối GitHub. */
-async function syncReadOnly(A, o) {
-  if (o.auto && !o.force && bibleMeta.length && SY.sha && !SY.dirty && Date.now() - SY.at < SYNC_FRESH_MS) {
-    setSync('ok', 'Nội dung đã là bản mới nhất.');
-    return;
-  } // đã kiểm tra trong 1 giờ qua → mở app nhanh, không tải lại vài MB (bấm “Kiểm tra cập nhật” thì bỏ qua giới hạn này)
-  const blob = await freshMeta(),
-    hasLocal = bibleMeta.length > 0; // hỏi thẳng GitHub: tệp có bị sửa không?
-  if (blob && hasLocal && SY.blob === blob && !SY.dirty) {
-    SY.at = Date.now();
-    saveSY();
-    setSync('ok', 'Nội dung đã là bản mới nhất.');
-    return;
-  }
+/* Máy chỉ đọc: vừa kiểm tra cách đây ít phút (SYNC_FRESH_MS) và không có gì chờ đẩy → mở app nhanh, không tải lại vài MB (bấm “Kiểm tra cập nhật” thì bỏ qua giới hạn này) */
+const checkedRecently = (o) =>
+  o.auto && !o.force && bibleMeta.length && SY.sha && !SY.dirty && Date.now() - SY.at < SYNC_FRESH_MS;
+
+/* Đọc bản trên nơi lưu trữ; thấy “khác” mà bản đọc được có thể cũ thì hỏi lại GitHub cho chắc, tránh ghi đè bản mới bằng bản còn kẹt trong bộ nhớ đệm */
+async function readLatest(A, o, blob, hasLocal) {
   let r = await A.read({ fresh: !!blob || !!o.force });
   if (r && blob) r.blob = blob;
   if (r && !r.fresh && hasLocal && SY.sha && r.version !== SY.sha) {
-    // thấy “khác” → hỏi lại GitHub cho chắc, tránh ghi đè bản mới bằng bản cũ còn kẹt trong bộ nhớ đệm
     try {
       const f = await A.read({ fresh: true, only: true });
       if (f) r = f;
@@ -14410,41 +14519,48 @@ async function syncReadOnly(A, o) {
       softFail('data-cache-and-sync.syncReadOnly', e);
     }
   }
-  if (!r) {
-    setSync('ok', `Trên ${A.label} chưa có dữ liệu.`);
-    return;
+  return r;
+}
+
+
+/* Máy có dữ liệu riêng chưa từng đồng bộ: chỉ thay khi người dùng đồng ý */
+async function mayReplaceOwnData(A, o) {
+  if (o.auto) {
+    setSync('conflict', `Máy này đã có dữ liệu riêng khác với ${A.label}. Vào Quản lý dữ liệu → Đồng bộ ngay để chọn.`);
+    toast(`Dữ liệu máy này khác ${A.label} – vào Quản lý dữ liệu → Đồng bộ ngay để chọn`);
+    return false;
   }
+  syncBusy = false;
+  const c = await choose('Dữ liệu khác nhau', 'Máy này đang có dữ liệu riêng. Thay bằng dữ liệu từ ' + A.label + '?', [
+    { t: `⬇️ Lấy dữ liệu từ ${A.label} (bỏ bản trong máy)`, cls: 'primary' },
+    { t: 'Để sau' },
+  ]);
+  syncBusy = true;
+  if (c === 0) return true;
+  setSync('conflict', 'Chưa chọn bản nào.');
+  return false;
+}
+
+async function syncReadOnly(A, o) {
+  if (checkedRecently(o)) return setSync('ok', 'Nội dung đã là bản mới nhất.');
+  const blob = await freshMeta(), // hỏi thẳng GitHub: tệp có bị sửa không?
+    hasLocal = bibleMeta.length > 0;
+  if (blob && hasLocal && SY.blob === blob && !SY.dirty) {
+    SY.at = Date.now();
+    saveSY();
+    return setSync('ok', 'Nội dung đã là bản mới nhất.');
+  }
+  const r = await readLatest(A, o, blob, hasLocal);
+  if (!r) return setSync('ok', `Trên ${A.label} chưa có dữ liệu.`);
   if (r.version === SY.sha && hasLocal) {
     SY.at = Date.now();
     if (r.blob) SY.blob = r.blob;
     saveSY();
-    setSync('ok', 'Nội dung đã là bản mới nhất.');
-    return;
+    return setSync('ok', 'Nội dung đã là bản mới nhất.');
   }
   if (!normBible((r.payload || {}).bible || r.payload || {}).length)
     throw new Error(`Dữ liệu trên ${A.label} chưa có nội dung Kinh Thánh.`);
-  if (!SY.sha && hasLocal) {
-    // máy này có dữ liệu riêng chưa từng đồng bộ
-    if (o.auto) {
-      setSync(
-        'conflict',
-        `Máy này đã có dữ liệu riêng khác với ${A.label}. Vào Quản lý dữ liệu → Đồng bộ ngay để chọn.`
-      );
-      toast(`Dữ liệu máy này khác ${A.label} – vào Quản lý dữ liệu → Đồng bộ ngay để chọn`);
-      return;
-    }
-    syncBusy = false;
-    const c = await choose(
-      'Dữ liệu khác nhau',
-      'Máy này đang có dữ liệu riêng. Thay bằng dữ liệu từ ' + A.label + '?',
-      [{ t: `⬇️ Lấy dữ liệu từ ${A.label} (bỏ bản trong máy)`, cls: 'primary' }, { t: 'Để sau' }]
-    );
-    syncBusy = true;
-    if (c !== 0) {
-      setSync('conflict', 'Chưa chọn bản nào.');
-      return;
-    }
-  }
+  if (!SY.sha && hasLocal && !(await mayReplaceOwnData(A, o))) return;
   await applyRemote(A, r);
   setSync('ok', `Đã cập nhật nội dung mới từ ${A.label}.`);
   if (!o.auto || !hasLocal) toast(`Đã tải dữ liệu từ ${A.label}`);
@@ -14482,6 +14598,61 @@ function updateSyncUI() {
 }
 
 
+/* Máy có quyền ghi, nơi lưu vẫn đúng bản đã đồng bộ lần trước: chỉ cần đẩy lên nếu máy có chỗ sửa */
+async function syncSameVersion(A, o) {
+  if (SY.dirty) {
+    await pushTo(A, o.auto);
+    setSync('ok', `Đã lưu lên ${A.label}.`);
+    return;
+  }
+  setSync('ok', 'Nội dung đã là bản mới nhất.');
+}
+
+/* Hai bên cùng đổi và người dùng tự bấm đồng bộ: hỏi giữ bản nào */
+async function syncAskWhich(A) {
+  syncBusy = false;
+  const opts = [
+    { t: `⬆️ Giữ dữ liệu máy này (ghi đè ${A.label})`, cls: 'primary' },
+    { t: `⬇️ Lấy dữ liệu từ ${A.label} (bỏ bản trong máy)` },
+    { t: 'Để sau' },
+  ];
+  const c = await choose(
+    'Dữ liệu khác nhau',
+    `Nội dung trong máy và trên ${A.label} không giống nhau. Bạn muốn giữ bản nào?`,
+    opts
+  );
+  const pick = opts[c] ? opts[c].t : '';
+  syncBusy = true;
+  setSync('busy');
+  if (pick.startsWith('⬆️')) {
+    await pushTo(A, false);
+    setSync('ok', `Đã ghi đè ${A.label} bằng dữ liệu máy này.`);
+  } else if (pick.startsWith('⬇️')) {
+    await pullFrom(A);
+    setSync('ok', `Đã lấy dữ liệu từ ${A.label}.`);
+    toast(`Đã cập nhật từ ${A.label}`);
+  } else setSync('conflict', 'Chưa chọn bản nào.');
+}
+
+async function syncWritable(A, o) {
+  const remote = await A.head(),
+    hasLocal = bibleMeta.length > 0;
+  if (!remote) {
+    if (hasLocal) {
+      await pushTo(A, o.auto);
+      setSync('ok', `Đã tạo dữ liệu trên ${A.label}.`);
+    } else setSync('ok', 'Chưa có dữ liệu để đồng bộ.');
+  } else if (remote.version === SY.sha) await syncSameVersion(A, o);
+  else if (!(SY.dirty || (!SY.sha && hasLocal))) {
+    await pullFrom(A);
+    setSync('ok', `Đã cập nhật nội dung mới từ ${A.label}.`);
+    toast('Đã cập nhật nội dung mới');
+  } else if (o.auto) {
+    setSync('conflict', `Máy này và ${A.label} đều có nội dung khác nhau. Vào Quản lý dữ liệu → Đồng bộ ngay để chọn.`);
+    toast(`Dữ liệu máy này và ${A.label} khác nhau – vào Quản lý dữ liệu → Đồng bộ ngay để chọn bản giữ lại`);
+  } else await syncAskWhich(A);
+}
+
 async function syncNow(o = {}) {
   const A = Store.cur();
   if (!A || !A.configured() || syncBusy) return;
@@ -14497,59 +14668,8 @@ async function syncNow(o = {}) {
   setSync('busy');
   lastCheck = Date.now();
   try {
-    if (!A.canWrite()) {
-      await syncReadOnly(A, o);
-      return;
-    }
-    const remote = await A.head(),
-      hasLocal = bibleMeta.length > 0;
-    if (!remote) {
-      if (hasLocal) {
-        await pushTo(A, o.auto);
-        setSync('ok', `Đã tạo dữ liệu trên ${A.label}.`);
-      } else setSync('ok', 'Chưa có dữ liệu để đồng bộ.');
-    } else if (remote.version === SY.sha) {
-      if (SY.dirty) {
-        await pushTo(A, o.auto);
-        setSync('ok', `Đã lưu lên ${A.label}.`);
-      } else {
-        setSync('ok', 'Nội dung đã là bản mới nhất.');
-      }
-    } else {
-      const conflict = SY.dirty || (!SY.sha && hasLocal);
-      if (!conflict) {
-        await pullFrom(A);
-        setSync('ok', `Đã cập nhật nội dung mới từ ${A.label}.`);
-        toast('Đã cập nhật nội dung mới');
-      } else if (o.auto) {
-        setSync(
-          'conflict',
-          `Máy này và ${A.label} đều có nội dung khác nhau. Vào Quản lý dữ liệu → Đồng bộ ngay để chọn.`
-        );
-        toast(`Dữ liệu máy này và ${A.label} khác nhau – vào Quản lý dữ liệu → Đồng bộ ngay để chọn bản giữ lại`);
-      } else {
-        syncBusy = false;
-        const opts = [{ t: `⬇️ Lấy dữ liệu từ ${A.label} (bỏ bản trong máy)` }];
-        opts.unshift({ t: `⬆️ Giữ dữ liệu máy này (ghi đè ${A.label})`, cls: 'primary' });
-        opts.push({ t: 'Để sau' });
-        const c = await choose(
-          'Dữ liệu khác nhau',
-          `Nội dung trong máy và trên ${A.label} không giống nhau. Bạn muốn giữ bản nào?`,
-          opts
-        );
-        const pick = opts[c] ? opts[c].t : '';
-        syncBusy = true;
-        setSync('busy');
-        if (pick.startsWith('⬆️')) {
-          await pushTo(A, false);
-          setSync('ok', `Đã ghi đè ${A.label} bằng dữ liệu máy này.`);
-        } else if (pick.startsWith('⬇️')) {
-          await pullFrom(A);
-          setSync('ok', `Đã lấy dữ liệu từ ${A.label}.`);
-          toast(`Đã cập nhật từ ${A.label}`);
-        } else setSync('conflict', 'Chưa chọn bản nào.');
-      }
-    }
+    if (A.canWrite()) await syncWritable(A, o);
+    else await syncReadOnly(A, o);
   } catch (e) {
     setSync('err', e.message || String(e));
     if (!o.auto) toast('Đồng bộ lỗi: ' + (e.message || e));
@@ -21335,6 +21455,478 @@ setupKeypad();
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
+  __share('PS_EMPTY_KEY', () => PS_EMPTY_KEY); __share('PS_REMIND_MS', () => PS_REMIND_MS); __share('chain', () => chain, (v) => (chain = v)); __share('psClean', () => psClean); __share('psCounts', () => psCounts); __share('psEnqueue', () => psEnqueue); __share('psEnsure', () => psEnsure, (v) => (psEnsure = v)); __share('psFmt', () => psFmt); __share('psHasData', () => psHasData); __share('psHash', () => psHash); __share('psMeta', () => psMeta, (v) => (psMeta = v)); __share('psRawRemove', () => psRawRemove); __share('psRawSet', () => psRawSet); __share('psSaveMeta', () => psSaveMeta); __share('psSnapshot', () => psSnapshot); __share('psStore', () => psStore, (v) => (psStore = v)); __share('psWithTimeout', () => psWithTimeout);
+/* PStore – phần nền: khóa lưu, sổ ghi mốc (meta), mở kho localForage, ảnh chụp dữ liệu cá nhân, hàng đợi ghi. Tổng quan ở pstore.js. */
+const PS_META_KEY = 'kt.pstore.meta',
+  PS_EMPTY_KEY = 'kt.pstore.empty',
+  PS_REMIND_MS = 14 * 864e5;
+const psRawSet = Storage.prototype.setItem,
+  psRawRemove = Storage.prototype.removeItem; // bản gốc, không bị chặn
+let psStore = null,
+  tried = null,
+  chain = Promise.resolve();
+let psMeta = { firstSeen: 0, mirrorAt: 0, histAt: 0, exportAt: 0, remindAt: 0 };
+Object.assign(psMeta, readStored(PS_META_KEY, {}, isPlainObject, true));
+const psSaveMeta = () => {
+  try {
+    psRawSet.call(localStorage, PS_META_KEY, JSON.stringify(psMeta));
+  } catch (e) {
+    softFail('pstore.saveMeta', e);
+  }
+};
+const psWithTimeout = (p, ms) =>
+  Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+const psEnqueue = (fn) => {
+  const r = chain.then(fn);
+  chain = r.catch(() => {}); // lỗi đã trả về cho người gọi qua r; ở đây chỉ để hàng đợi không bị kẹt
+  return r;
+}; // ghi tuần tự, tránh hai lần ghi đè nhau
+const psFmt = (t) =>
+  t
+    ? new Date(t).toLocaleString('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : 'chưa lần nào';
+
+/* ---------- Mở kho localForage (chỉ dùng IndexedDB) ---------- */
+function psEnsure() {
+  if (!tried)
+    tried = (async () => {
+      try {
+        if (typeof localforage === 'undefined') return false;
+        const inst = localforage.createInstance({
+          name: 'kinhthanh-user',
+          storeName: 'userdata',
+          driver: [localforage.INDEXEDDB],
+          description: 'Dữ liệu cá nhân của app Kinh Thánh',
+        });
+        await psWithTimeout(inst.ready(), 6000);
+        psStore = inst;
+        return true;
+      } catch (e) {
+        console.warn('PStore: không mở được IndexedDB/localForage', e);
+        return false;
+      }
+    })();
+  return tried;
+}
+
+/* ---------- Ảnh chụp dữ liệu cá nhân ---------- */
+const psSnapshot = () => ({
+  app: 'kinhthanh',
+  kind: 'user-data',
+  version: 1,
+  appVersion: APP_VERSION,
+  ...readUserData(),
+});
+const psHash = (o) => {
+  const s = JSON.stringify(o);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return s.length + '-' + (h >>> 0).toString(16);
+};
+const psHasData = (s) =>
+  !!(
+    s &&
+    ((s.lessons && s.lessons.length) ||
+      (s.reads && Object.keys(s.reads).length) ||
+      (s.marks && s.marks.length) ||
+      s.plan)
+  );
+const psCounts = (s) => ({
+  lessons: s.lessons.length,
+  days: Object.keys(s.reads).length,
+  marks: s.marks.length,
+  plan: !!s.plan,
+});
+const psClean = (d) =>
+  d && d.app === 'kinhthanh' && d.kind === 'user-data'
+    ? {
+        reads: d.reads && typeof d.reads === 'object' && !Array.isArray(d.reads) ? d.reads : {},
+        lessons: Array.isArray(d.lessons) ? d.lessons : [],
+        marks: Array.isArray(d.marks) ? d.marks : [],
+        plan: d.plan || null,
+        planCustom: d.planCustom || null,
+        resume: d.resume || null,
+        rshist: Array.isArray(d.rshist) ? d.rshist : [],
+        pinhist: Array.isArray(d.pinhist) ? d.pinhist : [],
+      }
+    : null;
+})();
+(() => {
+  const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
+  __share('psBootRestore', () => psBootRestore, (v) => (psBootRestore = v)); __share('psFlush', () => psFlush, (v) => (psFlush = v)); __share('psMirror', () => psMirror, (v) => (psMirror = v));
+/* PStore – lớp 1 và 2: phản chiếu localStorage sang IndexedDB; mở app thấy localStorage trống thì tự khôi phục. */
+const TRACKED = [
+  'kt.lessons',
+  'kt.reads',
+  'kt.marks',
+  'kt.plan',
+  'kt.planCustom',
+  'kt.resume',
+  'kt.rshist',
+  'kt.pinhist',
+];
+const SOFT = ['kt.resume']; // đổi liên tục khi cuộn đọc → chép thưa hơn
+const RELOAD_KEY = 'kt.pstore.reloaded';
+const MIRROR_MS = 1500,
+  MIRROR_SOFT_MS = 30000;
+let lastHash = '',
+  timer = 0;
+
+/* ---------- 1) Phản chiếu localStorage → IndexedDB ---------- */
+function syncMarker(s) {
+  // dấu "người dùng chủ động xóa hết": để lần mở sau không tự khôi phục lại thứ đã xóa
+  try {
+    psHasData(s) ? psRawRemove.call(localStorage, PS_EMPTY_KEY) : psRawSet.call(localStorage, PS_EMPTY_KEY, '1');
+  } catch (e) {
+    softFail('pstore.syncMarker', e);
+  }
+}
+async function psMirror(force) {
+  const s = psSnapshot();
+  syncMarker(s);
+  const h = psHash(s);
+  if (!force && h === lastHash) return;
+  if (!(await psEnsure())) return;
+  return psEnqueue(async () => {
+    try {
+      await psStore.setItem('current', { savedAt: Date.now(), hash: h, appVersion: APP_VERSION, data: s });
+      lastHash = h;
+      psMeta.mirrorAt = Date.now();
+      psSaveMeta();
+    } catch (e) {
+      softFail('pstore.mirror', e);
+      saveFailed('bản sao dự phòng', e, true);
+    }
+  }).then(() => {
+    try {
+      const sh = $('#psSheet');
+      if (sh && !sh.hidden) psRefreshUI();
+      psUpdateSum();
+    } catch (e) {
+      softFail('pstore.mirror', e);
+    }
+  });
+}
+function schedule(soft) {
+  if (soft) {
+    if (timer) return;
+    timer = setTimeout(() => {
+      timer = 0;
+      psMirror();
+    }, MIRROR_SOFT_MS);
+  } else {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = 0;
+      psMirror();
+    }, MIRROR_MS);
+  }
+}
+Storage.prototype.setItem = function (k, v) {
+  psRawSet.call(this, k, v);
+  if (this === localStorage && TRACKED.includes(k)) schedule(SOFT.includes(k));
+};
+Storage.prototype.removeItem = function (k) {
+  psRawRemove.call(this, k);
+  if (this === localStorage && TRACKED.includes(k)) schedule(SOFT.includes(k));
+};
+function psFlush() {
+  clearTimeout(timer);
+  timer = 0;
+  psMirror();
+} // ẩn app / đóng trang: chép ngay
+
+/* ---------- 2) Mở app: localStorage bị xóa mà IndexedDB còn → tự khôi phục ---------- */
+async function psBootRestore() {
+  try {
+    const s = psSnapshot();
+    if (psHasData(s)) {
+      psMirror();
+      return false;
+    } // bình thường: KHÔNG chờ IndexedDB, app mở ngay
+    if (localStorage.getItem(PS_EMPTY_KEY)) return false; // người dùng đã chủ động xóa hết
+    try {
+      if (sessionStorage.getItem(RELOAD_KEY)) return false;
+    } catch (e) {
+      softFail('pstore.bootRestore', e);
+    } // chống vòng lặp tải lại
+    if (!(await psWithTimeout(psEnsure(), 4000))) return false; // chỉ khi localStorage trống mới cần chờ kho dự phòng (tối đa 4 giây)
+    const cur = await psWithTimeout(psStore.getItem('current'), 4000);
+    let d = psClean(cur && cur.data);
+    if (!psHasData(d)) {
+      const h = (await psWithTimeout(psStore.getItem('hist'), 4000)) || [];
+      const e = h.find((x) => psHasData(psClean(x.data)));
+      d = e ? psClean(e.data) : null;
+    }
+    if (!psHasData(d)) return false;
+    const put = (k, v) => {
+      if (v != null) psRawSet.call(localStorage, k, JSON.stringify(v));
+    };
+    put('kt.reads', d.reads);
+    put('kt.lessons', d.lessons);
+    put('kt.marks', d.marks);
+    put('kt.plan', d.plan);
+    put('kt.planCustom', d.planCustom);
+    put('kt.resume', d.resume);
+    put('kt.rshist', d.rshist);
+    put('kt.pinhist', d.pinhist);
+    try {
+      psRawRemove.call(localStorage, PS_EMPTY_KEY);
+      sessionStorage.setItem(RELOAD_KEY, '1');
+    } catch (e) {
+      softFail('pstore.bootRestore', e);
+    }
+    notifyRestoredAfterReload();
+    setTimeout(() => location.reload(), 400);
+    return true;
+  } catch (e) {
+    softFail('PStore.bootRestore', e);
+    return false;
+  }
+}
+})();
+(() => {
+  const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
+  __share('psNoteExport', () => psNoteExport); __share('psPeriodic', () => psPeriodic, (v) => (psPeriodic = v)); __share('psSafety', () => psSafety);
+/* PStore – lớp 3 và 4: bản sao định kỳ trong máy, điểm an toàn, nhắc lưu ra Tệp. */
+const PERIOD_MS = 24 * 3600e3,
+  HIST_MAX = 8,
+  HIST_BYTES = 16e6,
+  REMIND_GAP = 7 * 864e5;
+
+/* ---------- 3) Sao lưu định kỳ trong máy (lịch sử các bản) ---------- */
+function psAddHistory(reason) {
+  // → true | 'same' | 'empty' | false (kho không dùng được)
+  return psEnqueue(async () => {
+    try {
+      const s = psSnapshot();
+      if (!psHasData(s)) return 'empty';
+      if (!(await psEnsure())) return false;
+      const h = psHash(s);
+      let list = (await psStore.getItem('hist')) || [];
+      if (list[0] && list[0].hash === h) {
+        psMeta.histAt = Date.now();
+        psSaveMeta();
+        return 'same';
+      }
+      list.unshift({
+        id: Date.now().toString(36),
+        at: Date.now(),
+        reason,
+        hash: h,
+        counts: psCounts(s),
+        size: JSON.stringify(s).length,
+        data: s,
+      });
+      const keep = [];
+      let tot = 0;
+      for (const x of list) {
+        tot += x.size || 0;
+        if (keep.length < HIST_MAX && (tot <= HIST_BYTES || !keep.length)) keep.push(x);
+      }
+      await psStore.setItem('hist', keep);
+      psMeta.histAt = Date.now();
+      psSaveMeta();
+      return true;
+    } catch (e) {
+      softFail('PStore.addHistory', e);
+      return false;
+    }
+  });
+}
+const psSafety = async (label) => {
+  try {
+    return (await psWithTimeout(psAddHistory(label), 3000)) !== false;
+  } catch (e) {
+    softFail('pstore.safety', e);
+    return false;
+  }
+}; // điểm an toàn trước thao tác nguy hiểm
+
+async function remind() {
+  // nhắc nhẹ nhàng (tối đa 1 lần/tuần) bằng hộp thoại dễ đọc, không phải toast thoáng qua
+  if (!localStorage.getItem('kt.onboard') || !psHasData(psSnapshot())) return;
+  if (document.querySelector('.overlay:not([hidden])')) return; // đang mở bảng khác → để lần sau
+  const last = psMeta.exportAt || psMeta.firstSeen,
+    now = Date.now();
+  if (!last || now - last <= PS_REMIND_MS || now - (psMeta.remindAt || 0) <= REMIND_GAP) return;
+  psMeta.remindAt = now;
+  psSaveMeta();
+  const i = await choose(
+    'Nên lưu một bản sao lưu',
+    'Đã hơn hai tuần bạn chưa lưu bản sao lưu ra Tệp. Chỉ mất vài giây, và giúp bạn không mất ghi chú khi đổi máy.',
+    [{ t: '💾 Lưu ngay', cls: 'primary' }, { t: 'Để sau' }]
+  );
+  if (i === 0) dtExport();
+}
+async function psPeriodic() {
+  // gọi khi mở app, khi quay lại app và mỗi 15 phút
+  try {
+    if (!psHasData(psSnapshot())) return;
+    if (!psMeta.firstSeen) {
+      psMeta.firstSeen = Date.now();
+      psSaveMeta();
+    }
+    await psMirror();
+    if (Date.now() - (psMeta.histAt || 0) >= PERIOD_MS) await psAddHistory('Tự lưu hằng ngày');
+    try {
+      UserSync.push({ auto: true });
+    } catch (e) {
+      softFail('pstore.periodic', e);
+    } // đám mây (nếu bật): không có thay đổi thì tự bỏ qua
+    remind();
+    psUpdateSum();
+  } catch (e) {
+    softFail('PStore.periodic', e);
+  }
+}
+const psNoteExport = () => {
+  psMeta.exportAt = Date.now();
+  psSaveMeta();
+  psUpdateSum();
+  try {
+    window.updBkRefresh && window.updBkRefresh();
+  } catch (e) {
+    softFail('pstore.noteExport', e);
+  }
+  try {
+    const sh = $('#psSheet');
+    if (sh && !sh.hidden) psRefreshUI();
+  } catch (e) {
+    softFail('pstore.noteExport', e);
+  }
+};
+})();
+(() => {
+  const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
+  __share('psInit', () => psInit, (v) => (psInit = v)); __share('psRefreshUI', () => psRefreshUI, (v) => (psRefreshUI = v)); __share('psStatus', () => psStatus); __share('psUpdateSum', () => psUpdateSum, (v) => (psUpdateSum = v));
+/* PStore – bảng “Sao lưu” trong Cài đặt, gắn sự kiện ẩn/đóng app, trạng thái cho nơi khác hỏi. */
+const TICK_MS = 15 * 60e3;
+
+/* ---------- Giao diện (chữ đơn giản, ít nút, dễ dùng cho mọi lứa tuổi) ---------- */
+const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+function ago(t) {
+  if (!t) return 'chưa lần nào';
+  const now = Date.now(),
+    hm = new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  if (sameDay(t, now)) return 'hôm nay lúc ' + hm;
+  if (sameDay(t, now - 864e5)) return 'hôm qua';
+  return Math.max(2, Math.round((now - t) / 864e5)) + ' ngày trước';
+}
+const fileStale = (s) => psHasData(s) && (!psMeta.exportAt || Date.now() - psMeta.exportAt > PS_REMIND_MS); // chưa có file ra Tệp, hoặc đã quá cũ
+function psUpdateSum() {
+  const e = $('#psSum');
+  if (!e) return;
+  const s = psSnapshot();
+  e.textContent = !psHasData(s)
+    ? 'Giữ an toàn ghi chú, kế hoạch, dấu trang'
+    : fileStale(s)
+      ? '⚠ Nên lưu thêm một bản ra Tệp'
+      : '✔ Đã lưu ra Tệp · ' + ago(psMeta.exportAt);
+}
+async function psRefreshUI() {
+  const s = psSnapshot(),
+    ok = await psEnsure(),
+    has = psHasData(s);
+  const hist = ok ? (await psStore.getItem('hist')) || [] : [];
+  let st, tx;
+  const dt = [];
+  if (!has) {
+    st = 'off';
+    tx = 'Chưa có gì cần sao lưu';
+    dt.push('Khi bạn ghi chú, chọn kế hoạch đọc hoặc đánh dấu trang, máy sẽ tự lưu giúp bạn.');
+  } else {
+    const c = psCounts(s);
+    let pn = '';
+    try {
+      pn = s.plan ? ' · kế hoạch ' + planDef(s.plan).name : '';
+    } catch (e) {
+      softFail('pstore.refreshUI', e);
+    }
+    dt.push(`Bạn đang có ${c.lessons} ghi chú · ${c.days} ngày đọc · ${c.marks} dấu trang${pn}.`);
+    if (!ok) {
+      st = 'err';
+      tx = 'Máy chưa tự lưu được';
+      dt.push('Bạn hãy bấm “Lưu một bản ra Tệp” để giữ dữ liệu an toàn.');
+    } else if (fileStale(s)) {
+      st = 'dirty';
+      tx = 'Nên lưu thêm một bản ra Tệp';
+      dt.push('Máy đã tự lưu ' + ago(psMeta.mirrorAt) + '. Bản ra Tệp giúp bạn không mất dữ liệu khi đổi máy.');
+    } else {
+      st = 'ok';
+      tx = 'Dữ liệu của bạn đang được giữ an toàn';
+      dt.push('Đã lưu ra Tệp: ' + ago(psMeta.exportAt) + '.\nMáy tự lưu: ' + ago(psMeta.mirrorAt) + '.');
+    }
+  }
+  $('#psBadge').className = 'usbadge ' + st;
+  $('#psText').textContent = tx;
+  $('#psDetail').textContent = dt.join('\n');
+  $('#psListN').textContent = hist.length ? ' (' + hist.length + ')' : '';
+  $('#psList').innerHTML = hist.length
+    ? hist
+        .map(
+          (x) =>
+            `<div class="srow"><div class="stxt"><b>${esc(psFmt(x.at))}</b><span>${esc(x.reason || '')} · ${x.counts.lessons} ghi chú · ${x.counts.days} ngày đọc · ${x.counts.marks} dấu trang</span></div><button class="sbtn" data-id="${esc(x.id)}">Khôi phục</button></div>`
+        )
+        .join('')
+    : '<div class="srow"><div class="stxt"><span>Chưa có bản nào. Máy sẽ tự tạo khi bạn có dữ liệu.</span></div></div>';
+  psUpdateSum();
+}
+function psInit() {
+  psUpdateSum();
+  const open = $('#psOpen');
+  if (!open) return;
+  const ur = $('#usOpen') && $('#usOpen').closest('.srow'); // sao lưu lên mạng (nếu quản trị đã bật) → gom vào cùng một chỗ
+  if (ur && !ur.hidden) {
+    ur.hidden = true;
+    const b = $('#psCloud');
+    if (b) {
+      b.hidden = false;
+      b.onclick = () => {
+        show('#psSheet', false);
+        $('#usOpen').click();
+      };
+    }
+  }
+  open.onclick = () => {
+    show('#psSheet');
+    psRefreshUI();
+  };
+  $('#psClose').onclick = () => show('#psSheet', false);
+  $('#psSheet').addEventListener('click', (e) => {
+    if (e.target.id === 'psSheet') show('#psSheet', false);
+  });
+  $('#psList').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-id]');
+    if (!b || !(await psEnsure())) return;
+    const ent = ((await psStore.getItem('hist')) || []).find((x) => x.id === b.dataset.id);
+    if (!ent) return;
+    await dtApply(ent.data, 'Bản tự lưu ' + psFmt(ent.at));
+    psRefreshUI();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') psFlush();
+    else psPeriodic();
+  });
+  addEventListener('pagehide', psFlush);
+  setInterval(() => {
+    if (document.visibilityState === 'visible') psPeriodic();
+  }, TICK_MS);
+  setTimeout(psPeriodic, 5000);
+}
+const psStatus = () => {
+  const s = psSnapshot();
+  return { has: psHasData(s), exportAt: psMeta.exportAt || 0, ago: ago(psMeta.exportAt), stale: fileStale(s) };
+};
+})();
+(() => {
+  const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
   __share('PStore', () => PStore);
 /* =========================================================
  *  PStore – KHO BỀN VỮNG CHO DỮ LIỆU CÁ NHÂN (localForage → IndexedDB)
@@ -21350,465 +21942,407 @@ setupKeypad();
  *   5) Sao lưu đám mây qua Worker (UserSync bên dưới) nếu quản trị viên đã bật.
  *  localStorage vẫn là bộ nhớ làm việc đồng bộ của app (toàn bộ code hiện có đọc ngay lúc khởi động); PStore là lớp bảo hiểm.
  * ========================================================= */
-const PStore = (() => {
-  const TRACKED = [
-    'kt.lessons',
-    'kt.reads',
-    'kt.marks',
-    'kt.plan',
-    'kt.planCustom',
-    'kt.resume',
-    'kt.rshist',
-    'kt.pinhist',
-  ];
-  const SOFT = ['kt.resume']; // đổi liên tục khi cuộn đọc → chép thưa hơn
-  const META_KEY = 'kt.pstore.meta',
-    EMPTY_KEY = 'kt.pstore.empty',
-    RELOAD_KEY = 'kt.pstore.reloaded';
-  const MIRROR_MS = 1500,
-    MIRROR_SOFT_MS = 30000,
-    PERIOD_MS = 24 * 3600e3,
-    TICK_MS = 15 * 60e3;
-  const HIST_MAX = 8,
-    HIST_BYTES = 16e6,
-    REMIND_MS = 14 * 864e5,
-    REMIND_GAP = 7 * 864e5;
-  const rawSet = Storage.prototype.setItem,
-    rawRemove = Storage.prototype.removeItem; // bản gốc, không bị chặn
-  let store = null,
-    tried = null,
-    lastHash = '',
-    timer = 0,
-    chain = Promise.resolve();
-  let meta = { firstSeen: 0, mirrorAt: 0, histAt: 0, exportAt: 0, remindAt: 0 };
-  Object.assign(meta, readStored(META_KEY, {}, isPlainObject, true));
-  const saveMeta = () => {
-    try {
-      rawSet.call(localStorage, META_KEY, JSON.stringify(meta));
-    } catch (e) {
-      softFail('pstore.saveMeta', e);
-    }
-  };
-  const withTimeout = (p, ms) =>
-    Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-  const enqueue = (fn) => {
-    const r = chain.then(fn);
-    chain = r.catch(() => {}); // lỗi đã trả về cho người gọi qua r; ở đây chỉ để hàng đợi không bị kẹt
-    return r;
-  }; // ghi tuần tự, tránh hai lần ghi đè nhau
-  const fmt = (t) =>
-    t
-      ? new Date(t).toLocaleString('vi-VN', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      : 'chưa lần nào';
-
-  /* ---------- Mở kho localForage (chỉ dùng IndexedDB) ---------- */
-  function ensure() {
-    if (!tried)
-      tried = (async () => {
-        try {
-          if (typeof localforage === 'undefined') return false;
-          const inst = localforage.createInstance({
-            name: 'kinhthanh-user',
-            storeName: 'userdata',
-            driver: [localforage.INDEXEDDB],
-            description: 'Dữ liệu cá nhân của app Kinh Thánh',
-          });
-          await withTimeout(inst.ready(), 6000);
-          store = inst;
-          return true;
-        } catch (e) {
-          console.warn('PStore: không mở được IndexedDB/localForage', e);
-          return false;
-        }
-      })();
-    return tried;
-  }
-
-  /* ---------- Ảnh chụp dữ liệu cá nhân ---------- */
-  const snapshot = () => ({
-    app: 'kinhthanh',
-    kind: 'user-data',
-    version: 1,
-    appVersion: APP_VERSION,
-    ...readUserData(),
-  });
-  const hashOf = (o) => {
-    const s = JSON.stringify(o);
-    let h = 5381;
-    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
-    return s.length + '-' + (h >>> 0).toString(16);
-  };
-  const hasData = (s) =>
-    !!(
-      s &&
-      ((s.lessons && s.lessons.length) ||
-        (s.reads && Object.keys(s.reads).length) ||
-        (s.marks && s.marks.length) ||
-        s.plan)
-    );
-  const counts = (s) => ({
-    lessons: s.lessons.length,
-    days: Object.keys(s.reads).length,
-    marks: s.marks.length,
-    plan: !!s.plan,
-  });
-  const clean = (d) =>
-    d && d.app === 'kinhthanh' && d.kind === 'user-data'
-      ? {
-          reads: d.reads && typeof d.reads === 'object' && !Array.isArray(d.reads) ? d.reads : {},
-          lessons: Array.isArray(d.lessons) ? d.lessons : [],
-          marks: Array.isArray(d.marks) ? d.marks : [],
-          plan: d.plan || null,
-          planCustom: d.planCustom || null,
-          resume: d.resume || null,
-          rshist: Array.isArray(d.rshist) ? d.rshist : [],
-          pinhist: Array.isArray(d.pinhist) ? d.pinhist : [],
-        }
-      : null;
-
-  /* ---------- 1) Phản chiếu localStorage → IndexedDB ---------- */
-  function syncMarker(s) {
-    // dấu "người dùng chủ động xóa hết": để lần mở sau không tự khôi phục lại thứ đã xóa
-    try {
-      hasData(s) ? rawRemove.call(localStorage, EMPTY_KEY) : rawSet.call(localStorage, EMPTY_KEY, '1');
-    } catch (e) {
-      softFail('pstore.syncMarker', e);
-    }
-  }
-  async function mirror(force) {
-    const s = snapshot();
-    syncMarker(s);
-    const h = hashOf(s);
-    if (!force && h === lastHash) return;
-    if (!(await ensure())) return;
-    return enqueue(async () => {
-      try {
-        await store.setItem('current', { savedAt: Date.now(), hash: h, appVersion: APP_VERSION, data: s });
-        lastHash = h;
-        meta.mirrorAt = Date.now();
-        saveMeta();
-      } catch (e) {
-        softFail('pstore.mirror', e);
-        saveFailed('bản sao dự phòng', e, true);
-      }
-    }).then(() => {
-      try {
-        const sh = $('#psSheet');
-        if (sh && !sh.hidden) refreshUI();
-        updateSum();
-      } catch (e) {
-        softFail('pstore.mirror', e);
-      }
-    });
-  }
-  function schedule(soft) {
-    if (soft) {
-      if (timer) return;
-      timer = setTimeout(() => {
-        timer = 0;
-        mirror();
-      }, MIRROR_SOFT_MS);
-    } else {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        timer = 0;
-        mirror();
-      }, MIRROR_MS);
-    }
-  }
-  Storage.prototype.setItem = function (k, v) {
-    rawSet.call(this, k, v);
-    if (this === localStorage && TRACKED.includes(k)) schedule(SOFT.includes(k));
-  };
-  Storage.prototype.removeItem = function (k) {
-    rawRemove.call(this, k);
-    if (this === localStorage && TRACKED.includes(k)) schedule(SOFT.includes(k));
-  };
-  function flush() {
-    clearTimeout(timer);
-    timer = 0;
-    mirror();
-  } // ẩn app / đóng trang: chép ngay
-
-  /* ---------- 2) Mở app: localStorage bị xóa mà IndexedDB còn → tự khôi phục ---------- */
-  async function bootRestore() {
-    try {
-      const s = snapshot();
-      if (hasData(s)) {
-        mirror();
-        return false;
-      } // bình thường: KHÔNG chờ IndexedDB, app mở ngay
-      if (localStorage.getItem(EMPTY_KEY)) return false; // người dùng đã chủ động xóa hết
-      try {
-        if (sessionStorage.getItem(RELOAD_KEY)) return false;
-      } catch (e) {
-        softFail('pstore.bootRestore', e);
-      } // chống vòng lặp tải lại
-      if (!(await withTimeout(ensure(), 4000))) return false; // chỉ khi localStorage trống mới cần chờ kho dự phòng (tối đa 4 giây)
-      const cur = await withTimeout(store.getItem('current'), 4000);
-      let d = clean(cur && cur.data);
-      if (!hasData(d)) {
-        const h = (await withTimeout(store.getItem('hist'), 4000)) || [];
-        const e = h.find((x) => hasData(clean(x.data)));
-        d = e ? clean(e.data) : null;
-      }
-      if (!hasData(d)) return false;
-      const put = (k, v) => {
-        if (v != null) rawSet.call(localStorage, k, JSON.stringify(v));
-      };
-      put('kt.reads', d.reads);
-      put('kt.lessons', d.lessons);
-      put('kt.marks', d.marks);
-      put('kt.plan', d.plan);
-      put('kt.planCustom', d.planCustom);
-      put('kt.resume', d.resume);
-      put('kt.rshist', d.rshist);
-      put('kt.pinhist', d.pinhist);
-      try {
-        rawRemove.call(localStorage, EMPTY_KEY);
-        sessionStorage.setItem(RELOAD_KEY, '1');
-      } catch (e) {
-        softFail('pstore.bootRestore', e);
-      }
-      notifyRestoredAfterReload();
-      setTimeout(() => location.reload(), 400);
-      return true;
-    } catch (e) {
-      softFail('PStore.bootRestore', e);
-      return false;
-    }
-  }
-
-  /* ---------- 3) Sao lưu định kỳ trong máy (lịch sử các bản) ---------- */
-  function addHistory(reason) {
-    // → true | 'same' | 'empty' | false (kho không dùng được)
-    return enqueue(async () => {
-      try {
-        const s = snapshot();
-        if (!hasData(s)) return 'empty';
-        if (!(await ensure())) return false;
-        const h = hashOf(s);
-        let list = (await store.getItem('hist')) || [];
-        if (list[0] && list[0].hash === h) {
-          meta.histAt = Date.now();
-          saveMeta();
-          return 'same';
-        }
-        list.unshift({
-          id: Date.now().toString(36),
-          at: Date.now(),
-          reason,
-          hash: h,
-          counts: counts(s),
-          size: JSON.stringify(s).length,
-          data: s,
-        });
-        const keep = [];
-        let tot = 0;
-        for (const x of list) {
-          tot += x.size || 0;
-          if (keep.length < HIST_MAX && (tot <= HIST_BYTES || !keep.length)) keep.push(x);
-        }
-        await store.setItem('hist', keep);
-        meta.histAt = Date.now();
-        saveMeta();
-        return true;
-      } catch (e) {
-        softFail('PStore.addHistory', e);
-        return false;
-      }
-    });
-  }
-  const safety = async (label) => {
-    try {
-      return (await withTimeout(addHistory(label), 3000)) !== false;
-    } catch (e) {
-      softFail('pstore.safety', e);
-      return false;
-    }
-  }; // điểm an toàn trước thao tác nguy hiểm
-
-  async function remind() {
-    // nhắc nhẹ nhàng (tối đa 1 lần/tuần) bằng hộp thoại dễ đọc, không phải toast thoáng qua
-    if (!localStorage.getItem('kt.onboard') || !hasData(snapshot())) return;
-    if (document.querySelector('.overlay:not([hidden])')) return; // đang mở bảng khác → để lần sau
-    const last = meta.exportAt || meta.firstSeen,
-      now = Date.now();
-    if (!last || now - last <= REMIND_MS || now - (meta.remindAt || 0) <= REMIND_GAP) return;
-    meta.remindAt = now;
-    saveMeta();
-    const i = await choose(
-      'Nên lưu một bản sao lưu',
-      'Đã hơn hai tuần bạn chưa lưu bản sao lưu ra Tệp. Chỉ mất vài giây, và giúp bạn không mất ghi chú khi đổi máy.',
-      [{ t: '💾 Lưu ngay', cls: 'primary' }, { t: 'Để sau' }]
-    );
-    if (i === 0) dtExport();
-  }
-  async function periodic() {
-    // gọi khi mở app, khi quay lại app và mỗi 15 phút
-    try {
-      if (!hasData(snapshot())) return;
-      if (!meta.firstSeen) {
-        meta.firstSeen = Date.now();
-        saveMeta();
-      }
-      await mirror();
-      if (Date.now() - (meta.histAt || 0) >= PERIOD_MS) await addHistory('Tự lưu hằng ngày');
-      try {
-        UserSync.push({ auto: true });
-      } catch (e) {
-        softFail('pstore.periodic', e);
-      } // đám mây (nếu bật): không có thay đổi thì tự bỏ qua
-      remind();
-      updateSum();
-    } catch (e) {
-      softFail('PStore.periodic', e);
-    }
-  }
-  const noteExport = () => {
-    meta.exportAt = Date.now();
-    saveMeta();
-    updateSum();
-    try {
-      window.updBkRefresh && window.updBkRefresh();
-    } catch (e) {
-      softFail('pstore.noteExport', e);
-    }
-    try {
-      const sh = $('#psSheet');
-      if (sh && !sh.hidden) refreshUI();
-    } catch (e) {
-      softFail('pstore.noteExport', e);
-    }
-  };
-
-  /* ---------- Giao diện (chữ đơn giản, ít nút, dễ dùng cho mọi lứa tuổi) ---------- */
-  const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
-  function ago(t) {
-    if (!t) return 'chưa lần nào';
-    const now = Date.now(),
-      hm = new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-    if (sameDay(t, now)) return 'hôm nay lúc ' + hm;
-    if (sameDay(t, now - 864e5)) return 'hôm qua';
-    return Math.max(2, Math.round((now - t) / 864e5)) + ' ngày trước';
-  }
-  const fileStale = (s) => hasData(s) && (!meta.exportAt || Date.now() - meta.exportAt > REMIND_MS); // chưa có file ra Tệp, hoặc đã quá cũ
-  function updateSum() {
-    const e = $('#psSum');
-    if (!e) return;
-    const s = snapshot();
-    e.textContent = !hasData(s)
-      ? 'Giữ an toàn ghi chú, kế hoạch, dấu trang'
-      : fileStale(s)
-        ? '⚠ Nên lưu thêm một bản ra Tệp'
-        : '✔ Đã lưu ra Tệp · ' + ago(meta.exportAt);
-  }
-  async function refreshUI() {
-    const s = snapshot(),
-      ok = await ensure(),
-      has = hasData(s);
-    const hist = ok ? (await store.getItem('hist')) || [] : [];
-    let st, tx;
-    const dt = [];
-    if (!has) {
-      st = 'off';
-      tx = 'Chưa có gì cần sao lưu';
-      dt.push('Khi bạn ghi chú, chọn kế hoạch đọc hoặc đánh dấu trang, máy sẽ tự lưu giúp bạn.');
-    } else {
-      const c = counts(s);
-      let pn = '';
-      try {
-        pn = s.plan ? ' · kế hoạch ' + planDef(s.plan).name : '';
-      } catch (e) {
-        softFail('pstore.refreshUI', e);
-      }
-      dt.push(`Bạn đang có ${c.lessons} ghi chú · ${c.days} ngày đọc · ${c.marks} dấu trang${pn}.`);
-      if (!ok) {
-        st = 'err';
-        tx = 'Máy chưa tự lưu được';
-        dt.push('Bạn hãy bấm “Lưu một bản ra Tệp” để giữ dữ liệu an toàn.');
-      } else if (fileStale(s)) {
-        st = 'dirty';
-        tx = 'Nên lưu thêm một bản ra Tệp';
-        dt.push('Máy đã tự lưu ' + ago(meta.mirrorAt) + '. Bản ra Tệp giúp bạn không mất dữ liệu khi đổi máy.');
-      } else {
-        st = 'ok';
-        tx = 'Dữ liệu của bạn đang được giữ an toàn';
-        dt.push('Đã lưu ra Tệp: ' + ago(meta.exportAt) + '.\nMáy tự lưu: ' + ago(meta.mirrorAt) + '.');
-      }
-    }
-    $('#psBadge').className = 'usbadge ' + st;
-    $('#psText').textContent = tx;
-    $('#psDetail').textContent = dt.join('\n');
-    $('#psListN').textContent = hist.length ? ' (' + hist.length + ')' : '';
-    $('#psList').innerHTML = hist.length
-      ? hist
-          .map(
-            (x) =>
-              `<div class="srow"><div class="stxt"><b>${esc(fmt(x.at))}</b><span>${esc(x.reason || '')} · ${x.counts.lessons} ghi chú · ${x.counts.days} ngày đọc · ${x.counts.marks} dấu trang</span></div><button class="sbtn" data-id="${esc(x.id)}">Khôi phục</button></div>`
-          )
-          .join('')
-      : '<div class="srow"><div class="stxt"><span>Chưa có bản nào. Máy sẽ tự tạo khi bạn có dữ liệu.</span></div></div>';
-    updateSum();
-  }
-  function init() {
-    updateSum();
-    const open = $('#psOpen');
-    if (!open) return;
-    const ur = $('#usOpen') && $('#usOpen').closest('.srow'); // sao lưu lên mạng (nếu quản trị đã bật) → gom vào cùng một chỗ
-    if (ur && !ur.hidden) {
-      ur.hidden = true;
-      const b = $('#psCloud');
-      if (b) {
-        b.hidden = false;
-        b.onclick = () => {
-          show('#psSheet', false);
-          $('#usOpen').click();
-        };
-      }
-    }
-    open.onclick = () => {
-      show('#psSheet');
-      refreshUI();
-    };
-    $('#psClose').onclick = () => show('#psSheet', false);
-    $('#psSheet').addEventListener('click', (e) => {
-      if (e.target.id === 'psSheet') show('#psSheet', false);
-    });
-    $('#psList').addEventListener('click', async (e) => {
-      const b = e.target.closest('[data-id]');
-      if (!b || !(await ensure())) return;
-      const ent = ((await store.getItem('hist')) || []).find((x) => x.id === b.dataset.id);
-      if (!ent) return;
-      await dtApply(ent.data, 'Bản tự lưu ' + fmt(ent.at));
-      refreshUI();
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') flush();
-      else periodic();
-    });
-    addEventListener('pagehide', flush);
-    setInterval(() => {
-      if (document.visibilityState === 'visible') periodic();
-    }, TICK_MS);
-    setTimeout(periodic, 5000);
-  }
-  const status = () => {
-    const s = snapshot();
-    return { has: hasData(s), exportAt: meta.exportAt || 0, ago: ago(meta.exportAt), stale: fileStale(s) };
-  };
-  return { init, bootRestore, safety, noteExport, periodic, status };
-})();
+const PStore = {
+  init: psInit,
+  bootRestore: psBootRestore,
+  safety: psSafety,
+  noteExport: psNoteExport,
+  periodic: psPeriodic,
+  status: psStatus,
+};
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
-  __share('UserSync', () => UserSync);
+  __share('US_CODE_KEY', () => US_CODE_KEY); __share('US_META_KEY', () => US_META_KEY); __share('usEnabled', () => usEnabled); __share('usEndpoint', () => usEndpoint); __share('usHasData', () => usHasData); __share('usHash', () => usHash); __share('usRawRemove', () => usRawRemove); __share('usRawSet', () => usRawSet); __share('usSaveMeta', () => usSaveMeta); __share('usSetState', () => usSetState, (v) => (usSetState = v)); __share('usSnapshot', () => usSnapshot, (v) => (usSnapshot = v)); __share('usSt', () => usSt); __share('usStats', () => usStats, (v) => (usStats = v));
+/* UserSync – phần nền: trạng thái dùng chung, địa chỉ, ảnh chụp dữ liệu, dòng trạng thái trong bảng. Tổng quan ở user-autosync.js. */
+const US_CODE_KEY = 'kt.usersync.code',
+  US_META_KEY = 'kt.usersync.meta';
+const US_LABEL = {
+  off: 'Chưa có bản sao lưu',
+  ok: 'Đã sao lưu',
+  busy: 'Đang đồng bộ…',
+  dirty: 'Có thay đổi, sắp sao lưu',
+  err: 'Lỗi sao lưu',
+  conflict: 'Cần khôi phục',
+  offline: 'Chưa có mạng',
+};
+/** Trạng thái lúc chạy. meta.sha = phiên bản bản sao lưu trên máy chủ lần cuối; meta.hash = nội dung đã đẩy gần nhất. */
+const usSt = {
+  code: '',
+  meta: { sha: '', hash: '', at: 0, dirty: false },
+  state: 'off',
+  busy: false,
+  timer: 0,
+  suppress: 0,
+};
+let logTxt = '';
+const usRawSet = Storage.prototype.setItem,
+  usRawRemove = Storage.prototype.removeItem; // bản gốc, không bị chặn
+const usEndpoint = () =>
+  String(USYNC_ENDPOINT || '')
+    .trim()
+    .replace(/\/+$/, '');
+const usEnabled = () => !!(usEndpoint() && usSt.code);
+const usSaveMeta = () => usRawSet.call(localStorage, US_META_KEY, JSON.stringify(usSt.meta));
+
+/* ---------- Trạng thái & nhật ký ---------- */
+function ulog(m) {
+  logTxt = (`[${new Date().toLocaleTimeString('vi-VN')}] ${m}\n` + logTxt).slice(0, 3000);
+  const e = $('#usLog');
+  if (e) e.textContent = logTxt;
+}
+function usSnapshot() {
+  return {
+    app: 'kinhthanh',
+    kind: 'user-data',
+    version: 1,
+    ...readUserData(),
+  };
+}
+const usHash = (o) => {
+  const s = JSON.stringify(o);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return s.length + '-' + (h >>> 0).toString(16);
+};
+const usHasData = (s) => !!(s.lessons.length || Object.keys(s.reads).length || s.marks.length || s.plan);
+function usStats() {
+  const s = usSnapshot(),
+    set = (id, v) => {
+      const e = $(id);
+      if (e) e.textContent = v;
+    };
+  set('#usStLessons', s.lessons.length);
+  set('#usStDays', Object.keys(s.reads).length);
+  set('#usStMarks', s.marks.length);
+  set('#usStPlan', s.plan ? (s.plan.id === 'custom' ? s.plan.days + 'n' : s.plan.id) : '—');
+}
+function usSetState(st, msg) {
+  usSt.state = st;
+  const b = $('#usBadge');
+  if (b) b.className = 'usbadge ' + st;
+  const t = $('#usText');
+  if (t) t.textContent = US_LABEL[st] || st;
+  const at = usSt.meta.at ? new Date(usSt.meta.at).toLocaleString('vi-VN') : 'chưa lần nào';
+  const d = $('#usDetail');
+  if (d) d.textContent = (msg ? msg + '\n' : '') + 'Sao lưu gần nhất: ' + at;
+  const sm = $('#usSum');
+  if (sm)
+    sm.textContent =
+      st === 'conflict'
+        ? 'Cần khôi phục dữ liệu'
+        : st === 'err'
+          ? 'Lỗi, thử lại sau'
+          : st === 'offline'
+            ? 'Chưa có mạng'
+            : 'Tự động · ' +
+              (usSt.meta.at
+                ? 'gần nhất ' +
+                  new Date(usSt.meta.at).toLocaleString('vi-VN', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })
+                : 'chưa có bản sao lưu');
+  if (msg) ulog((US_LABEL[st] || st) + ': ' + msg);
+  usStats();
+}
+})();
+(() => {
+  const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
+  __share('usApi', () => usApi, (v) => (usApi = v)); __share('usPush', () => usPush, (v) => (usPush = v));
+/* UserSync – bắt thay đổi ở localStorage và đẩy bản sao lưu qua Worker (Worker giữ token GitHub và xử lý SHA). */
+const US_TRACKED = [
+  'kt.lessons',
+  'kt.reads',
+  'kt.marks',
+  'kt.plan',
+  'kt.planCustom',
+  'kt.resume',
+  'kt.rshist',
+  'kt.pinhist',
+];
+const US_SOFT = ['kt.resume']; // đổi liên tục khi cuộn đọc → gom lại, đẩy thưa hơn
+const DEBOUNCE = 4000,
+  DEBOUNCE_SOFT = 90000;
+
+/* ---------- 1) Tự bắt thay đổi localStorage ---------- */
+function usSchedule(soft) {
+  if (!usEnabled()) return;
+  if (soft) {
+    if (usSt.timer) return;
+    usSt.timer = setTimeout(() => {
+      usSt.timer = 0;
+      usPush({ auto: true });
+    }, DEBOUNCE_SOFT);
+  } else {
+    clearTimeout(usSt.timer);
+    usSt.timer = setTimeout(() => {
+      usSt.timer = 0;
+      usPush({ auto: true });
+    }, DEBOUNCE);
+  }
+}
+function onChange(key) {
+  if (usSt.suppress || !US_TRACKED.includes(key)) return;
+  if (!usSt.meta.dirty) {
+    usSt.meta.dirty = true;
+    usSaveMeta();
+  }
+  if (!usEnabled()) {
+    usStats();
+    return;
+  }
+  if (!usSt.busy && usSt.state !== 'conflict') usSetState('dirty', '');
+  usSchedule(US_SOFT.includes(key));
+}
+Storage.prototype.setItem = function (k, v) {
+  usRawSet.call(this, k, v);
+  if (this === localStorage) onChange(k);
+};
+Storage.prototype.removeItem = function (k) {
+  usRawRemove.call(this, k);
+  if (this === localStorage) onChange(k);
+};
+addEventListener('storage', (e) => {
+  if (e.storageArea === localStorage && US_TRACKED.includes(e.key)) onChange(e.key);
+});
+
+/* ---------- 2) Gọi Worker (Worker giữ token GitHub và xử lý SHA) ---------- */
+function usExplain(status, msg) {
+  if (status === 404) return 'Chưa có bản sao lưu nào cho mã này.';
+  if (status === 409)
+    return 'Bản sao lưu trên máy chủ mới hơn (có thể bạn đã dùng ở máy khác). Hãy bấm Khôi phục dữ liệu.';
+  if (status === 413) return 'Dữ liệu quá lớn để sao lưu.';
+  if (status === 429) return 'Thao tác quá nhanh, thử lại sau ít phút.';
+  if (status === 400 || status === 403) return msg || 'Yêu cầu bị từ chối.';
+  if (status >= 500) return 'Máy chủ sao lưu đang gặp sự cố (' + status + '), thử lại sau.';
+  return msg || 'Lỗi ' + status;
+}
+async function usApi(method, body) {
+  const ctl = new AbortController(),
+    to = setTimeout(() => ctl.abort(), 25000);
+  let res;
+  try {
+    res = await fetch(usEndpoint() + '/u/' + usSt.code, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store',
+      signal: ctl.signal,
+    });
+  } catch (e) {
+    throw Object.assign(
+      new Error(
+        e.name === 'AbortError'
+          ? 'Hết thời gian chờ máy chủ.'
+          : 'Không kết nối được máy chủ sao lưu. Hãy kiểm tra mạng.'
+      ),
+      { network: true }
+    );
+  } finally {
+    clearTimeout(to);
+  }
+  let j = null;
+  try {
+    j = await res.json();
+  } catch (e) {
+    softFail('user-autosync.api', e);
+  }
+  if (!res.ok) throw Object.assign(new Error(usExplain(res.status, j && j.error)), { status: res.status, body: j });
+  return j;
+}
+
+/* ---------- 3) BACKUP: tự đẩy lên GitHub ---------- */
+async function usPush(o = {}) {
+  if (usSt.busy) return;
+  if (!usEnabled()) return;
+  if (!navigator.onLine) {
+    usSetState('offline', 'Sẽ tự sao lưu khi có mạng.');
+    return;
+  }
+  clearTimeout(usSt.timer);
+  usSt.timer = 0;
+  usSt.busy = true;
+  usSetState('busy', 'Đang sao lưu…');
+  try {
+    /** @type {any} */
+    const data = usSnapshot(),
+      h = usHash(data);
+    if (o.auto && !usSt.meta.dirty && h === usSt.meta.hash) {
+      usSetState('ok', '');
+      return;
+    }
+    if (!usHasData(data) && !usSt.meta.sha) {
+      usSetState('ok', 'Chưa có dữ liệu để sao lưu.');
+      return;
+    }
+    data.exportedAt = new Date().toISOString();
+    data.appVersion = APP_VERSION;
+    const r = await usApi('PUT', { base: o.base != null ? o.base : usSt.meta.sha, data });
+    usSt.meta = { sha: r.sha, hash: h, at: Date.now(), dirty: false };
+    usSaveMeta();
+    usSetState('ok', 'Đã sao lưu dữ liệu của bạn.');
+    if (!o.auto) toast('✔ Đã sao lưu');
+  } catch (e) {
+    if (e.status === 409 && !o.force) {
+      usSetState('conflict', usExplain(409));
+      if (!o.auto) {
+        usSt.busy = false;
+        const i = await choose(
+          'Dữ liệu ở máy khác mới hơn',
+          'Bản sao lưu trên máy chủ khác với bản bạn đã đồng bộ lần trước. Bạn muốn làm gì?',
+          [
+            { t: '⬇ Khôi phục (gộp) rồi sao lưu lại', cls: 'primary' },
+            { t: '⬆ Ghi đè bằng dữ liệu máy này', cls: 'danger' },
+            { t: 'Để sau' },
+          ]
+        );
+        if (i === 0) return usRestore({ mode: 'merge', silent: true });
+        if (i === 1) return usPush({ force: true, base: (e.body && e.body.sha) || '' });
+      }
+    } else {
+      usSetState(e.network ? 'offline' : 'err', e.message || String(e));
+      if (!o.auto) toast('Lỗi: ' + (e.message || e));
+    }
+  } finally {
+    usSt.busy = false;
+  }
+}
+})();
+(() => {
+  const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
+  __share('lk', () => lk); __share('usRestore', () => usRestore, (v) => (usRestore = v));
+/* UserSync – tải bản sao lưu về: kiểm định dạng, gộp hoặc thay thế, ghi vào localStorage. */
+/* ---------- 4) RESTORE: tải về, cập nhật SHA, ghi vào localStorage ---------- */
+function validate(j) {
+  if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('Bản sao lưu không hợp lệ.');
+  if (j.app !== 'kinhthanh' || j.kind !== 'user-data') throw new Error('Bản sao lưu không đúng định dạng của app này.');
+  return {
+    reads: j.reads && typeof j.reads === 'object' && !Array.isArray(j.reads) ? j.reads : {},
+    lessons: Array.isArray(j.lessons)
+      ? j.lessons.filter((x) => x && x.book && x.ch >= 1 && typeof x.text === 'string')
+      : [],
+    marks: Array.isArray(j.marks) ? j.marks.filter((x) => x && x.book && x.ch >= 1 && x.n >= 1) : [],
+    plan: j.plan && /^\d{4}-\d{2}-\d{2}$/.test(j.plan.start || '') ? j.plan : null,
+    planCustom: j.planCustom || null,
+    resume: j.resume && j.resume.book && j.resume.ch >= 1 ? j.resume : null,
+    rshist: Array.isArray(j.rshist) ? j.rshist.filter((x) => x && x.book && x.ch >= 1 && x.at) : [],
+    pinhist: Array.isArray(j.pinhist) ? j.pinhist.filter((x) => x && x.book && x.ch >= 1 && x.n >= 1 && x.at) : [],
+  };
+}
+const lk = (x) => `${x.book}|${x.ch}|${(x.ns || [x.n]).join(',')}`;
+function applyData(r, mode) {
+  usSt.suppress++;
+  try {
+    const put = (k, v) => {
+      if (v == null) usRawRemove.call(localStorage, k);
+      else usRawSet.call(localStorage, k, JSON.stringify(v));
+    };
+    if (mode === 'replace') {
+      put('kt.reads', r.reads);
+      put('kt.lessons', r.lessons);
+      put('kt.marks', r.marks);
+      put('kt.plan', r.plan);
+      put('kt.planCustom', r.planCustom);
+      put('kt.resume', r.resume);
+      put('kt.rshist', r.rshist);
+      put('kt.pinhist', r.pinhist);
+    } else {
+      const cur = usSnapshot(),
+        reads = Object.assign({}, cur.reads);
+      Object.keys(r.reads).forEach((d) => {
+        if (Array.isArray(r.reads[d])) reads[d] = [...new Set([...(reads[d] || []), ...r.reads[d]])];
+      });
+      const lm = new Map(cur.lessons.map((x) => [lk(x), x]));
+      r.lessons.forEach((x) => {
+        const c = lm.get(lk(x));
+        if (!c || (x.at || 0) > (c.at || 0)) lm.set(lk(x), x);
+      }); // trùng thì giữ bản mới hơn
+      const mm = new Map(cur.marks.map((x) => [`${x.book}|${x.ch}|${x.n}`, x]));
+      r.marks.forEach((x) => {
+        const k = `${x.book}|${x.ch}|${x.n}`;
+        if (!mm.has(k)) mm.set(k, x);
+      });
+      put('kt.reads', reads);
+      put(
+        'kt.lessons',
+        [...lm.values()].sort((a, b) => (b.at || 0) - (a.at || 0))
+      );
+      put('kt.marks', [...mm.values()].sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, BM_MAX));
+      if (!cur.plan && r.plan) put('kt.plan', r.plan);
+      if (!cur.planCustom && r.planCustom) put('kt.planCustom', r.planCustom);
+      if (!cur.resume && r.resume) put('kt.resume', r.resume);
+      {
+        const m = new Map();
+        [...(cur.rshist || []), ...r.rshist].forEach((x) => {
+          const k = dayKey(x.at),
+            c = m.get(k);
+          if (!c || x.at > c.at) m.set(k, x);
+        });
+        put('kt.rshist', [...m.values()].sort((a, b) => b.at - a.at).slice(0, 60));
+      }
+      {
+        const m = new Map();
+        [...(cur.pinhist || []), ...r.pinhist].forEach((x) => {
+          const k = `${x.book}|${x.ch}|${x.n}`,
+            c = m.get(k);
+          if (!c || (x.to || x.at) > (c.to || c.at)) m.set(k, x);
+        });
+        put('kt.pinhist', [...m.values()].sort((a, b) => (b.to || b.at) - (a.to || a.at)).slice(0, 200));
+      }
+    }
+  } finally {
+    usSt.suppress--;
+  }
+}
+async function usRestore(o = {}) {
+  if (usSt.busy || !usEnabled()) return;
+  if (!navigator.onLine) {
+    usSetState('offline', 'Cần có mạng để khôi phục.');
+    return;
+  }
+  let mode = o.mode || 'merge',
+    reload = false;
+  usSt.busy = true;
+  usSetState('busy', 'Đang tải bản sao lưu…');
+  try {
+    const remote = await usApi('GET');
+    const r = validate(remote.data);
+    if (!o.silent) {
+      usSt.busy = false;
+      const i = await choose(
+        'Khôi phục dữ liệu',
+        `Bản sao lưu có:\n• ${Object.keys(r.reads).length} ngày đọc\n• ${r.lessons.length} ghi chú\n• ${r.marks.length} dấu trang\n• Kế hoạch: ${r.plan ? 'có' : 'không'}\n\nGộp: giữ dữ liệu trên máy này và thêm phần còn thiếu.\nThay thế: dùng đúng như bản sao lưu.`,
+        [{ t: 'Gộp (khuyên dùng)', cls: 'primary' }, { t: 'Thay thế toàn bộ', cls: 'danger' }, { t: 'Hủy' }]
+      );
+      usSt.busy = true;
+      if (i !== 0 && i !== 1) {
+        usSetState(usSt.meta.dirty ? 'dirty' : usSt.meta.sha ? 'ok' : 'off', 'Đã hủy khôi phục.');
+        return;
+      }
+      mode = i === 1 ? 'replace' : 'merge';
+    }
+    applyData(r, mode);
+    usSt.meta = { sha: remote.sha, hash: usHash(usSnapshot()), at: Date.now(), dirty: mode === 'merge' };
+    usSaveMeta(); // nhớ SHA mới nhất → lần sao lưu sau cập nhật đúng phiên bản
+    usSetState(usSt.meta.dirty ? 'dirty' : 'ok', 'Đã khôi phục dữ liệu. Đang tải lại app…');
+    toast(RESTORED_MSG, 1600);
+    notifyRestoredAfterReload();
+    reload = true;
+  } catch (e) {
+    usSetState(e.network ? 'offline' : 'err', e.message || String(e));
+    toast('Lỗi: ' + (e.message || e));
+  } finally {
+    usSt.busy = false;
+  }
+  if (reload) setTimeout(() => location.reload(), 1100); // app nạp lại ghi chú, kế hoạch, dấu trang từ localStorage
+}
+})();
+(() => {
+  const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
+  __share('USYNC_ENDPOINT', () => USYNC_ENDPOINT); __share('UserSync', () => UserSync);
 /* =========================================================
  *  SAO LƯU TỰ ĐỘNG DỮ LIỆU NGƯỜI DÙNG (UserSync) – người dùng KHÔNG phải nhập token
  *  Ghi chú (kt.lessons) · lịch sử đọc (kt.reads) · dấu trang (kt.marks) · kế hoạch (kt.plan, kt.planCustom) · chỗ đọc tiếp nối (kt.resume)
@@ -21821,471 +22355,107 @@ const PStore = (() => {
  *  QUẢN TRỊ VIÊN: chỉ cần điền địa chỉ Worker vào hằng số dưới đây. Để trống = tính năng ẩn hoàn toàn với người dùng.
  * ========================================================= */
 const USYNC_ENDPOINT = ''; // ví dụ: 'https://kinhthanh-sync.ten-ban.workers.dev'
-const UserSync = (() => {
-  const CODE_KEY = 'kt.usersync.code',
-    META_KEY = 'kt.usersync.meta';
-  const TRACKED = [
-    'kt.lessons',
-    'kt.reads',
-    'kt.marks',
-    'kt.plan',
-    'kt.planCustom',
-    'kt.resume',
-    'kt.rshist',
-    'kt.pinhist',
-  ];
-  const SOFT = ['kt.resume']; // đổi liên tục khi cuộn đọc → gom lại, đẩy thưa hơn
-  const DEBOUNCE = 4000,
-    DEBOUNCE_SOFT = 90000,
-    ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const LABEL = {
-    off: 'Chưa có bản sao lưu',
-    ok: 'Đã sao lưu',
-    busy: 'Đang đồng bộ…',
-    dirty: 'Có thay đổi, sắp sao lưu',
-    err: 'Lỗi sao lưu',
-    conflict: 'Cần khôi phục',
-    offline: 'Chưa có mạng',
-  };
-  let code = '';
-  let meta = { sha: '', hash: '', at: 0, dirty: false }; // sha = phiên bản bản sao lưu trên máy chủ lần cuối; hash = nội dung đã đẩy gần nhất
-  let state = 'off',
-    busy = false,
-    timer = 0,
-    suppress = 0,
-    logTxt = '';
-  const rawSet = Storage.prototype.setItem,
-    rawRemove = Storage.prototype.removeItem; // bản gốc, không bị chặn
-  const endpoint = () =>
-    String(USYNC_ENDPOINT || '')
-      .trim()
-      .replace(/\/+$/, '');
-  const enabled = () => !!(endpoint() && code);
-  const ld = (k, d) => Object.assign({}, d, readStored(k, {}, isPlainObject, true));
-  const saveMeta = () => rawSet.call(localStorage, META_KEY, JSON.stringify(meta));
-  const fmtCode = (c) => c.replace(/(.{4})(?=.)/g, '$1-');
-  const normCode = (s) =>
-    String(s || '')
-      .toUpperCase()
-      .replace(/[^A-Z2-9]/g, '');
-  function newCode() {
-    const a = new Uint8Array(24);
-    crypto.getRandomValues(a);
-    return Array.from(a, (x) => ALPHABET[x % 32]).join('');
-  }
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const ld = (k, d) => Object.assign({}, d, readStored(k, {}, isPlainObject, true));
+const fmtCode = (c) => c.replace(/(.{4})(?=.)/g, '$1-');
+const normCode = (s) =>
+  String(s || '')
+    .toUpperCase()
+    .replace(/[^A-Z2-9]/g, '');
+function newCode() {
+  const a = new Uint8Array(24);
+  crypto.getRandomValues(a);
+  return Array.from(a, (x) => ALPHABET[x % 32]).join('');
+}
 
-  /* ---------- Trạng thái & nhật ký ---------- */
-  function ulog(m) {
-    logTxt = (`[${new Date().toLocaleTimeString('vi-VN')}] ${m}\n` + logTxt).slice(0, 3000);
-    const e = $('#usLog');
-    if (e) e.textContent = logTxt;
+/* ---------- Giao diện ---------- */
+function showCode() {
+  const e = $('#usCode');
+  if (e) e.textContent = fmtCode(usSt.code);
+}
+async function copyCode() {
+  if (await copyText(fmtCode(usSt.code))) toast('Đã chép mã đồng bộ');
+  else prompt('Sao chép mã đồng bộ:', fmtCode(usSt.code));
+}
+async function switchCode() {
+  const v = normCode(prompt('Nhập mã đồng bộ từ máy cũ (dạng XXXX-XXXX-…):') || '');
+  if (!v) return;
+  if (v.length < 20 || v.length > 32) return toast('Mã không hợp lệ (cần khoảng 24 ký tự).');
+  if (v === usSt.code) return toast('Đây đang là mã của máy này.');
+  const i = await choose(
+    'Dùng mã này?',
+    'Máy này sẽ sao lưu và khôi phục theo mã vừa nhập. Dữ liệu hiện có trên máy KHÔNG bị xóa. Sau khi đổi, hãy khôi phục dữ liệu.',
+    [{ t: 'Dùng mã này và khôi phục', cls: 'primary' }, { t: 'Hủy' }]
+  );
+  if (i !== 0) return;
+  clearTimeout(usSt.timer);
+  usSt.timer = 0;
+  usSt.code = v;
+  usRawSet.call(localStorage, US_CODE_KEY, usSt.code);
+  usSt.meta = { sha: '', hash: '', at: 0, dirty: usSt.meta.dirty };
+  usSaveMeta();
+  showCode();
+  usRestore({});
+}
+function usInit() {
+  const row = $('#usOpen') && $('#usOpen').closest('.srow');
+  if (!usEndpoint()) {
+    if (row) row.hidden = true;
+    return;
+  } // quản trị viên chưa bật → người dùng không thấy gì
+  try {
+    usSt.code = normCode(localStorage.getItem(US_CODE_KEY));
+  } catch (e) {
+    softFail('user-autosync.init', e);
   }
-  function snapshot() {
-    return {
-      app: 'kinhthanh',
-      kind: 'user-data',
-      version: 1,
-      ...readUserData(),
-    };
+  if (usSt.code.length < 20) {
+    usSt.code = newCode();
+    usRawSet.call(localStorage, US_CODE_KEY, usSt.code);
   }
-  const hashOf = (o) => {
-    const s = JSON.stringify(o);
-    let h = 5381;
-    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
-    return s.length + '-' + (h >>> 0).toString(16);
+  usSt.meta = ld(US_META_KEY, usSt.meta);
+  $('#usOpen').onclick = () => {
+    showCode();
+    usSetState(usSt.state, '');
+    show('#usSheet');
   };
-  const hasData = (s) => !!(s.lessons.length || Object.keys(s.reads).length || s.marks.length || s.plan);
-  function stats() {
-    const s = snapshot(),
-      set = (id, v) => {
-        const e = $(id);
-        if (e) e.textContent = v;
-      };
-    set('#usStLessons', s.lessons.length);
-    set('#usStDays', Object.keys(s.reads).length);
-    set('#usStMarks', s.marks.length);
-    set('#usStPlan', s.plan ? (s.plan.id === 'custom' ? s.plan.days + 'n' : s.plan.id) : '—');
-  }
-  function setState(st, msg) {
-    state = st;
-    const b = $('#usBadge');
-    if (b) b.className = 'usbadge ' + st;
-    const t = $('#usText');
-    if (t) t.textContent = LABEL[st] || st;
-    const at = meta.at ? new Date(meta.at).toLocaleString('vi-VN') : 'chưa lần nào';
-    const d = $('#usDetail');
-    if (d) d.textContent = (msg ? msg + '\n' : '') + 'Sao lưu gần nhất: ' + at;
-    const sm = $('#usSum');
-    if (sm)
-      sm.textContent =
-        st === 'conflict'
-          ? 'Cần khôi phục dữ liệu'
-          : st === 'err'
-            ? 'Lỗi, thử lại sau'
-            : st === 'offline'
-              ? 'Chưa có mạng'
-              : 'Tự động · ' +
-                (meta.at
-                  ? 'gần nhất ' +
-                    new Date(meta.at).toLocaleString('vi-VN', {
-                      day: '2-digit',
-                      month: '2-digit',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })
-                  : 'chưa có bản sao lưu');
-    if (msg) ulog((LABEL[st] || st) + ': ' + msg);
-    stats();
-  }
-
-  /* ---------- 1) Tự bắt thay đổi localStorage ---------- */
-  function schedule(soft) {
-    if (!enabled()) return;
-    if (soft) {
-      if (timer) return;
-      timer = setTimeout(() => {
-        timer = 0;
-        push({ auto: true });
-      }, DEBOUNCE_SOFT);
-    } else {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        timer = 0;
-        push({ auto: true });
-      }, DEBOUNCE);
-    }
-  }
-  function onChange(key) {
-    if (suppress || !TRACKED.includes(key)) return;
-    if (!meta.dirty) {
-      meta.dirty = true;
-      saveMeta();
-    }
-    if (!enabled()) {
-      stats();
-      return;
-    }
-    if (!busy && state !== 'conflict') setState('dirty', '');
-    schedule(SOFT.includes(key));
-  }
-  Storage.prototype.setItem = function (k, v) {
-    rawSet.call(this, k, v);
-    if (this === localStorage) onChange(k);
-  };
-  Storage.prototype.removeItem = function (k) {
-    rawRemove.call(this, k);
-    if (this === localStorage) onChange(k);
-  };
-  addEventListener('storage', (e) => {
-    if (e.storageArea === localStorage && TRACKED.includes(e.key)) onChange(e.key);
+  $('#usClose').onclick = () => show('#usSheet', false);
+  $('#usSheet').addEventListener('click', (e) => {
+    if (e.target.id === 'usSheet') show('#usSheet', false);
   });
-
-  /* ---------- 2) Gọi Worker (Worker giữ token GitHub và xử lý SHA) ---------- */
-  function explain(status, msg) {
-    if (status === 404) return 'Chưa có bản sao lưu nào cho mã này.';
-    if (status === 409)
-      return 'Bản sao lưu trên máy chủ mới hơn (có thể bạn đã dùng ở máy khác). Hãy bấm Khôi phục dữ liệu.';
-    if (status === 413) return 'Dữ liệu quá lớn để sao lưu.';
-    if (status === 429) return 'Thao tác quá nhanh, thử lại sau ít phút.';
-    if (status === 400 || status === 403) return msg || 'Yêu cầu bị từ chối.';
-    if (status >= 500) return 'Máy chủ sao lưu đang gặp sự cố (' + status + '), thử lại sau.';
-    return msg || 'Lỗi ' + status;
-  }
-  async function api(method, body) {
-    const ctl = new AbortController(),
-      to = setTimeout(() => ctl.abort(), 25000);
-    let res;
-    try {
-      res = await fetch(endpoint() + '/u/' + code, {
-        method,
-        headers: body ? { 'Content-Type': 'application/json' } : {},
-        body: body ? JSON.stringify(body) : undefined,
-        cache: 'no-store',
-        signal: ctl.signal,
-      });
-    } catch (e) {
-      throw Object.assign(
-        new Error(
-          e.name === 'AbortError'
-            ? 'Hết thời gian chờ máy chủ.'
-            : 'Không kết nối được máy chủ sao lưu. Hãy kiểm tra mạng.'
-        ),
-        { network: true }
-      );
-    } finally {
-      clearTimeout(to);
-    }
-    let j = null;
-    try {
-      j = await res.json();
-    } catch (e) {
-      softFail('user-autosync.api', e);
-    }
-    if (!res.ok) throw Object.assign(new Error(explain(res.status, j && j.error)), { status: res.status, body: j });
-    return j;
-  }
-
-  /* ---------- 3) BACKUP: tự đẩy lên GitHub ---------- */
-  async function push(o = {}) {
-    if (busy) return;
-    if (!enabled()) return;
-    if (!navigator.onLine) {
-      setState('offline', 'Sẽ tự sao lưu khi có mạng.');
-      return;
-    }
-    clearTimeout(timer);
-    timer = 0;
-    busy = true;
-    setState('busy', 'Đang sao lưu…');
-    try {
-      /** @type {any} */
-      const data = snapshot(),
-        h = hashOf(data);
-      if (o.auto && !meta.dirty && h === meta.hash) {
-        setState('ok', '');
-        return;
-      }
-      if (!hasData(data) && !meta.sha) {
-        setState('ok', 'Chưa có dữ liệu để sao lưu.');
-        return;
-      }
-      data.exportedAt = new Date().toISOString();
-      data.appVersion = APP_VERSION;
-      const r = await api('PUT', { base: o.base != null ? o.base : meta.sha, data });
-      meta = { sha: r.sha, hash: h, at: Date.now(), dirty: false };
-      saveMeta();
-      setState('ok', 'Đã sao lưu dữ liệu của bạn.');
-      if (!o.auto) toast('✔ Đã sao lưu');
-    } catch (e) {
-      if (e.status === 409 && !o.force) {
-        setState('conflict', explain(409));
-        if (!o.auto) {
-          busy = false;
-          const i = await choose(
-            'Dữ liệu ở máy khác mới hơn',
-            'Bản sao lưu trên máy chủ khác với bản bạn đã đồng bộ lần trước. Bạn muốn làm gì?',
-            [
-              { t: '⬇ Khôi phục (gộp) rồi sao lưu lại', cls: 'primary' },
-              { t: '⬆ Ghi đè bằng dữ liệu máy này', cls: 'danger' },
-              { t: 'Để sau' },
-            ]
-          );
-          if (i === 0) return restore({ mode: 'merge', silent: true });
-          if (i === 1) return push({ force: true, base: (e.body && e.body.sha) || '' });
-        }
-      } else {
-        setState(e.network ? 'offline' : 'err', e.message || String(e));
-        if (!o.auto) toast('Lỗi: ' + (e.message || e));
-      }
-    } finally {
-      busy = false;
-    }
-  }
-
-  /* ---------- 4) RESTORE: tải về, cập nhật SHA, ghi vào localStorage ---------- */
-  function validate(j) {
-    if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('Bản sao lưu không hợp lệ.');
-    if (j.app !== 'kinhthanh' || j.kind !== 'user-data')
-      throw new Error('Bản sao lưu không đúng định dạng của app này.');
-    return {
-      reads: j.reads && typeof j.reads === 'object' && !Array.isArray(j.reads) ? j.reads : {},
-      lessons: Array.isArray(j.lessons)
-        ? j.lessons.filter((x) => x && x.book && x.ch >= 1 && typeof x.text === 'string')
-        : [],
-      marks: Array.isArray(j.marks) ? j.marks.filter((x) => x && x.book && x.ch >= 1 && x.n >= 1) : [],
-      plan: j.plan && /^\d{4}-\d{2}-\d{2}$/.test(j.plan.start || '') ? j.plan : null,
-      planCustom: j.planCustom || null,
-      resume: j.resume && j.resume.book && j.resume.ch >= 1 ? j.resume : null,
-      rshist: Array.isArray(j.rshist) ? j.rshist.filter((x) => x && x.book && x.ch >= 1 && x.at) : [],
-      pinhist: Array.isArray(j.pinhist) ? j.pinhist.filter((x) => x && x.book && x.ch >= 1 && x.n >= 1 && x.at) : [],
-    };
-  }
-  const lk = (x) => `${x.book}|${x.ch}|${(x.ns || [x.n]).join(',')}`;
-  function applyData(r, mode) {
-    suppress++;
-    try {
-      const put = (k, v) => {
-        if (v == null) rawRemove.call(localStorage, k);
-        else rawSet.call(localStorage, k, JSON.stringify(v));
-      };
-      if (mode === 'replace') {
-        put('kt.reads', r.reads);
-        put('kt.lessons', r.lessons);
-        put('kt.marks', r.marks);
-        put('kt.plan', r.plan);
-        put('kt.planCustom', r.planCustom);
-        put('kt.resume', r.resume);
-        put('kt.rshist', r.rshist);
-        put('kt.pinhist', r.pinhist);
-      } else {
-        const cur = snapshot(),
-          reads = Object.assign({}, cur.reads);
-        Object.keys(r.reads).forEach((d) => {
-          if (Array.isArray(r.reads[d])) reads[d] = [...new Set([...(reads[d] || []), ...r.reads[d]])];
-        });
-        const lm = new Map(cur.lessons.map((x) => [lk(x), x]));
-        r.lessons.forEach((x) => {
-          const c = lm.get(lk(x));
-          if (!c || (x.at || 0) > (c.at || 0)) lm.set(lk(x), x);
-        }); // trùng thì giữ bản mới hơn
-        const mm = new Map(cur.marks.map((x) => [`${x.book}|${x.ch}|${x.n}`, x]));
-        r.marks.forEach((x) => {
-          const k = `${x.book}|${x.ch}|${x.n}`;
-          if (!mm.has(k)) mm.set(k, x);
-        });
-        put('kt.reads', reads);
-        put(
-          'kt.lessons',
-          [...lm.values()].sort((a, b) => (b.at || 0) - (a.at || 0))
-        );
-        put('kt.marks', [...mm.values()].sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, BM_MAX));
-        if (!cur.plan && r.plan) put('kt.plan', r.plan);
-        if (!cur.planCustom && r.planCustom) put('kt.planCustom', r.planCustom);
-        if (!cur.resume && r.resume) put('kt.resume', r.resume);
-        {
-          const m = new Map();
-          [...(cur.rshist || []), ...r.rshist].forEach((x) => {
-            const k = dayKey(x.at),
-              c = m.get(k);
-            if (!c || x.at > c.at) m.set(k, x);
-          });
-          put('kt.rshist', [...m.values()].sort((a, b) => b.at - a.at).slice(0, 60));
-        }
-        {
-          const m = new Map();
-          [...(cur.pinhist || []), ...r.pinhist].forEach((x) => {
-            const k = `${x.book}|${x.ch}|${x.n}`,
-              c = m.get(k);
-            if (!c || (x.to || x.at) > (c.to || c.at)) m.set(k, x);
-          });
-          put('kt.pinhist', [...m.values()].sort((a, b) => (b.to || b.at) - (a.to || a.at)).slice(0, 200));
-        }
-      }
-    } finally {
-      suppress--;
-    }
-  }
-  async function restore(o = {}) {
-    if (busy || !enabled()) return;
-    if (!navigator.onLine) {
-      setState('offline', 'Cần có mạng để khôi phục.');
-      return;
-    }
-    let mode = o.mode || 'merge',
-      reload = false;
-    busy = true;
-    setState('busy', 'Đang tải bản sao lưu…');
-    try {
-      const remote = await api('GET');
-      const r = validate(remote.data);
-      if (!o.silent) {
-        busy = false;
-        const i = await choose(
-          'Khôi phục dữ liệu',
-          `Bản sao lưu có:\n• ${Object.keys(r.reads).length} ngày đọc\n• ${r.lessons.length} ghi chú\n• ${r.marks.length} dấu trang\n• Kế hoạch: ${r.plan ? 'có' : 'không'}\n\nGộp: giữ dữ liệu trên máy này và thêm phần còn thiếu.\nThay thế: dùng đúng như bản sao lưu.`,
-          [{ t: 'Gộp (khuyên dùng)', cls: 'primary' }, { t: 'Thay thế toàn bộ', cls: 'danger' }, { t: 'Hủy' }]
-        );
-        busy = true;
-        if (i !== 0 && i !== 1) {
-          setState(meta.dirty ? 'dirty' : meta.sha ? 'ok' : 'off', 'Đã hủy khôi phục.');
-          return;
-        }
-        mode = i === 1 ? 'replace' : 'merge';
-      }
-      applyData(r, mode);
-      meta = { sha: remote.sha, hash: hashOf(snapshot()), at: Date.now(), dirty: mode === 'merge' };
-      saveMeta(); // nhớ SHA mới nhất → lần sao lưu sau cập nhật đúng phiên bản
-      setState(meta.dirty ? 'dirty' : 'ok', 'Đã khôi phục dữ liệu. Đang tải lại app…');
-      toast(RESTORED_MSG, 1600);
-      notifyRestoredAfterReload();
-      reload = true;
-    } catch (e) {
-      setState(e.network ? 'offline' : 'err', e.message || String(e));
-      toast('Lỗi: ' + (e.message || e));
-    } finally {
-      busy = false;
-    }
-    if (reload) setTimeout(() => location.reload(), 1100); // app nạp lại ghi chú, kế hoạch, dấu trang từ localStorage
-  }
-
-  /* ---------- Giao diện ---------- */
-  function showCode() {
-    const e = $('#usCode');
-    if (e) e.textContent = fmtCode(code);
-  }
-  async function copyCode() {
-    if (await copyText(fmtCode(code))) toast('Đã chép mã đồng bộ');
-    else prompt('Sao chép mã đồng bộ:', fmtCode(code));
-  }
-  async function switchCode() {
-    const v = normCode(prompt('Nhập mã đồng bộ từ máy cũ (dạng XXXX-XXXX-…):') || '');
-    if (!v) return;
-    if (v.length < 20 || v.length > 32) return toast('Mã không hợp lệ (cần khoảng 24 ký tự).');
-    if (v === code) return toast('Đây đang là mã của máy này.');
-    const i = await choose(
-      'Dùng mã này?',
-      'Máy này sẽ sao lưu và khôi phục theo mã vừa nhập. Dữ liệu hiện có trên máy KHÔNG bị xóa. Sau khi đổi, hãy khôi phục dữ liệu.',
-      [{ t: 'Dùng mã này và khôi phục', cls: 'primary' }, { t: 'Hủy' }]
-    );
-    if (i !== 0) return;
-    clearTimeout(timer);
-    timer = 0;
-    code = v;
-    rawSet.call(localStorage, CODE_KEY, code);
-    meta = { sha: '', hash: '', at: 0, dirty: meta.dirty };
-    saveMeta();
-    showCode();
-    restore({});
-  }
-  function init() {
-    const row = $('#usOpen') && $('#usOpen').closest('.srow');
-    if (!endpoint()) {
-      if (row) row.hidden = true;
-      return;
-    } // quản trị viên chưa bật → người dùng không thấy gì
-    try {
-      code = normCode(localStorage.getItem(CODE_KEY));
-    } catch (e) {
-      softFail('user-autosync.init', e);
-    }
-    if (code.length < 20) {
-      code = newCode();
-      rawSet.call(localStorage, CODE_KEY, code);
-    }
-    meta = ld(META_KEY, meta);
-    $('#usOpen').onclick = () => {
-      showCode();
-      setState(state, '');
-      show('#usSheet');
-    };
-    $('#usClose').onclick = () => show('#usSheet', false);
-    $('#usSheet').addEventListener('click', (e) => {
-      if (e.target.id === 'usSheet') show('#usSheet', false);
-    });
-    $('#usCopy').onclick = copyCode;
-    $('#usSwitch').onclick = switchCode;
-    $('#usPush').onclick = () => push({});
-    $('#usRestore').onclick = () => restore({});
-    addEventListener('online', () => {
-      if (meta.dirty) push({ auto: true });
-      else if (state === 'offline') setState('ok', '');
-    });
-    addEventListener('offline', () => setState('offline', 'Mất mạng. Dữ liệu vẫn được lưu trong máy.'));
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden' && meta.dirty && navigator.onLine && !busy && state !== 'conflict')
-        push({ auto: true });
-    });
-    showCode();
-    setState(meta.sha ? (meta.dirty ? 'dirty' : 'ok') : 'off', '');
-    const s = snapshot();
-    if (navigator.onLine && (meta.dirty || (!meta.sha && hasData(s))))
-      timer = setTimeout(() => {
-        timer = 0;
-        push({ auto: true });
-      }, 3000); // lần đầu bật: tự tạo bản sao lưu đầu tiên
-  }
-  return { init, push, restore, snapshot };
-})();
+  $('#usCopy').onclick = copyCode;
+  $('#usSwitch').onclick = switchCode;
+  $('#usPush').onclick = () => usPush({});
+  $('#usRestore').onclick = () => usRestore({});
+  addEventListener('online', () => {
+    if (usSt.meta.dirty) usPush({ auto: true });
+    else if (usSt.state === 'offline') usSetState('ok', '');
+  });
+  addEventListener('offline', () => usSetState('offline', 'Mất mạng. Dữ liệu vẫn được lưu trong máy.'));
+  document.addEventListener('visibilitychange', () => {
+    if (
+      document.visibilityState === 'hidden' &&
+      usSt.meta.dirty &&
+      navigator.onLine &&
+      !usSt.busy &&
+      usSt.state !== 'conflict'
+    )
+      usPush({ auto: true });
+  });
+  showCode();
+  usSetState(usSt.meta.sha ? (usSt.meta.dirty ? 'dirty' : 'ok') : 'off', '');
+  const s = usSnapshot();
+  if (navigator.onLine && (usSt.meta.dirty || (!usSt.meta.sha && usHasData(s))))
+    usSt.timer = setTimeout(() => {
+      usSt.timer = 0;
+      usPush({ auto: true });
+    }, 3000); // lần đầu bật: tự tạo bản sao lưu đầu tiên
+}
+const UserSync = {
+  init: usInit,
+  push: usPush,
+  restore: usRestore,
+  snapshot: usSnapshot,
+};
 UserSync.init();
 PStore.init();
 })();
