@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Chỉ cho tải/gửi tới các địa chỉ app thật sự dùng. Thêm máy chủ mới (vd. máy chủ đồng bộ riêng ngoài *.workers.dev) thì phải thêm vào connect-src. -->
 <!-- Chỗ giữ sẵn trong script-src được build.js thay bằng mã băm của từng khối script: sửa tay tệp đã dựng thì script sẽ bị chặn. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-GONFuOiMxIKGGhHH/D7Mqf5pvog+K/4xaep7ixveYg0=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-jop+FowvT+OV450R6IW4xMTknf8l6BBwNqbR8ipIhos=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
@@ -30,6 +30,8 @@
   --accent: #8a5a1f;
   --accent-soft: #f0e3cc;
   --line: #e4dccb;
+  --toc-ot: #7a2e1d; /* mục lục rộng: tiêu đề Cựu-Ước và Tân-Ước */
+  --toc-nt: #1f3a5f;
   --hl: #fff1c2;
   --danger: #b3261e;
   --on-accent: #fff; /* chữ trên nền màu nhấn */
@@ -73,6 +75,8 @@
   --accent: #e0b160;
   --accent-soft: #2c2619;
   --line: #2e2b26;
+  --toc-ot: #e8a08a;
+  --toc-nt: #a4bfe6;
   --hl: #4a3d1a;
   --danger: #ff8a80;
   --on-accent: #1a1409;
@@ -94,6 +98,8 @@ html[data-paper] {
   --accent: #2e2820; /* mực đen tuyền #000 → nâu đen dịu (chữ bớt đậm, đỡ nặng mắt khi đọc lâu; vẫn tương phản ~16:1) */
   --accent-soft: #e6e5df;
   --line: #b9b8b1;
+  --toc-ot: var(--accent); /* Trang giấy không dùng màu */
+  --toc-nt: var(--accent);
   --hl: #d6d5ce;
   --sel: #fff1c2; /* bôi chọn câu */
   --ink-solid: #000; /* nút bật và viền nhấn: đen đặc */
@@ -3132,8 +3138,10 @@ details.adv > div > .srow {
   background: linear-gradient(180deg, var(--accent-soft), var(--card));
   border-bottom: 1px solid var(--line);
 }
-.bkhead h2 {
+.bkhead .bktitle {
   flex: 1;
+}
+.bkhead h2 {
   margin: 0;
   text-align: center;
   font-size: 25px;
@@ -3385,15 +3393,19 @@ details.adv > div > .srow {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-/* ── Máy tính bảng / máy tính (lớp .wide do JS đặt, xem BK_WIDE_QUERY): đủ 66 sách, không ô tìm ──
-   Mỗi nhóm sách là một khối nguyên vẹn; sách trong nhóm đổ từ trên xuống rồi sang cột. Mọi hàng cao 44px,
-   thiếu chỗ thì cuộn chứ không thu hàng. Ba cách bày theo bề rộng:
-     dưới 960px    Cựu-Ước trên, Tân-Ước dưới, 3 cột
-     960–1119px    như trên, 4 cột
-     từ 1120px     hai khối cạnh nhau: Cựu-Ước 3 cột (tên nhóm đứng bên trái), Tân-Ước 2 cột; mỗi khối đúng 14 hàng */
-.bkpick .bknote {
+.bkhead .bkfull,
+.bkfor,
+.bknote {
   display: none;
 }
+/* ── Mục lục trên máy tính bảng / máy tính (lớp .wide do JS đặt, xem BK_WIDE_QUERY) ──
+   Đủ 66 sách như một trang mục lục in, không ô tìm. Mỗi phần (Cựu-Ước, Tân-Ước) là một lưới đổ từ trên xuống
+   rồi sang cột; tên nhóm chiếm một hàng như một tên sách. Các khối .bkgroup/.bkbooks tan vào lưới đó, riêng
+   CÁC SÁCH TIÊN-TRI (nhóm cuối Cựu-Ước) đứng ở cột cuối và tự chia 2 cột nhỏ.
+   --bk-ot / --bk-nt là số hàng mỗi cột, tính theo số sách của Kinh Thánh (có test kiểm vị trí):
+     dọc / cửa sổ hẹp    Cựu-Ước 2 cột × 19 hàng, Tân-Ước 2 cột × 14 hàng
+     ngang từ 960px      Cựu-Ước 3 cột × 13 hàng, Tân-Ước 3 cột × 9 hàng
+   Hàng cao theo màn hình (24–40px) để thấy hết một lần; màn hình quá thấp thì cuộn. */
 html.bk-quiet,
 html.bk-quiet main {
   scrollbar-color: transparent transparent;
@@ -3403,116 +3415,226 @@ html.bk-quiet main {
   padding-right: 8px;
 }
 .bkpick.wide .bksheet {
+  --bk-cols: 2;
+  --bk-ot: 19;
+  --bk-nt: 14;
+  --bk-gap: 32px;
+  --bk-extra: 198px; /* đầu trang, hai tiêu đề phần, chú thích */
+  --bk-row: clamp(24px, calc((100dvh - var(--bk-extra)) / (var(--bk-ot) + var(--bk-nt))), 40px);
   width: 100%;
-  max-width: 1320px;
+  max-width: 860px;
   height: auto;
   max-height: calc(100% - 8px);
 }
+@media (min-width: 960px) and (orientation: landscape) {
+  .bkpick.wide .bksheet {
+    --bk-cols: 3;
+    --bk-ot: 13;
+    --bk-nt: 9;
+    max-width: 1180px;
+  }
+}
+
+/* Đầu trang: MỤC LỤC, dòng phụ, hoa văn */
 .bkpick.wide .bkhead {
-  padding-top: 4px;
-  padding-bottom: 4px;
-}
-.bkpick.wide .bkhead h2 {
-  font-size: 22px;
-}
-.bkpick.wide .bknote {
-  display: block;
-  flex: none;
-  margin: 0;
-  padding: 2px 12px 0;
+  padding-top: 8px;
+  padding-bottom: 0;
+  background: none;
+  border-bottom: 0;
   text-align: center;
-  font-size: 14px;
-  color: var(--fg);
 }
-.bkpick.wide .bksearch,
-.bkpick.wide .bkcols {
+.bkpick.wide .bkhead .bkshort {
   display: none;
 }
+.bkpick.wide .bkhead .bkfull {
+  display: inline;
+}
+.bkpick.wide .bkhead h2 {
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--fg);
+}
+.bkpick.wide .bkfor {
+  display: block;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fg);
+}
+.bkpick.wide .bktitle::after {
+  content: '—\2002◆\2002—' / '';
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* Màn hình thấp (máy ngang): đầu trang gọn lại, bỏ hoa văn */
+@media (max-height: 860px) {
+  .bkpick.wide .bksheet {
+    --bk-extra: 168px;
+  }
+  .bkpick.wide .bkhead {
+    padding-top: 2px;
+  }
+  .bkpick.wide .bkhead h2 {
+    font-size: 22px;
+  }
+  .bkpick.wide .bkfor {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .bkpick.wide .bktitle::after {
+    display: none;
+  }
+  .bkpick.wide .bksec > .bktest {
+    padding-top: 2px;
+    font-size: 16px;
+  }
+  .bkpick.wide .bksec:nth-child(2) {
+    margin-top: 4px;
+  }
+  .bkpick.wide .bknote {
+    padding: 2px 12px 3px;
+    font-size: 11px;
+  }
+}
+
+/* Hai phần */
 .bkpick.wide .bkbody {
-  padding: 0 8px 4px;
+  padding: 0 28px;
+}
+.bkpick.wide .bksec {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(var(--bk-cols), minmax(0, 1fr));
+  grid-template-rows: auto repeat(var(--bk-ot), var(--bk-row));
+  column-gap: var(--bk-gap);
+}
+.bkpick.wide .bksec:nth-child(2) {
+  grid-template-rows: auto repeat(var(--bk-nt), var(--bk-row));
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
 }
 .bkpick.wide .bksec > .bktest {
-  margin: 2px 0 0;
-  padding: 3px 0;
-  font-size: 18px;
+  grid-area: 1 / 1 / 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 6px 0 0;
+  border: 0;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  color: var(--toc-ot);
 }
-.bkpick.wide .bkgroup {
-  position: relative;
+.bkpick.wide .bksec:nth-child(2) > .bktest {
+  color: var(--toc-nt);
 }
-/* Vạch ngăn nhóm, không chiếm chỗ. Không dùng box-shadow: chế độ Trang giấy tắt mọi box-shadow */
-.bkpick.wide .bkgroup + .bkgroup::before {
+.bkpick.wide .bktest::before,
+.bkpick.wide .bktest::after {
   content: '';
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+/* Vạch dọc giữa các cột: đặt theo đường lưới, không chiếm ô nào */
+.bkpick.wide .bksec::before,
+.bkpick.wide .bksec::after {
   position: absolute;
-  inset: 0 0 auto;
-  border-top: 1px solid var(--muted);
+  inset: 4px auto 0 calc(var(--bk-gap) / -2);
+  border-left: 1px solid var(--line);
+}
+.bkpick.wide .bksec::before {
+  content: '';
+  grid-area: 2 / 2 / -1 / 3;
+}
+@media (min-width: 960px) and (orientation: landscape) {
+  .bkpick.wide .bksec::after {
+    content: '';
+    grid-area: 2 / 3 / -1 / 4;
+  }
+}
+
+/* Nhóm sách */
+.bkpick.wide .bkgroup,
+.bkpick.wide .bkbooks {
+  display: contents;
+}
+.bkpick.wide .bksec:first-child > .bkgroup:last-child {
+  display: grid;
+  grid-area: 8 / 2 / -1 / 3;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(10, var(--bk-row)); /* tên nhóm + 9 hàng cho 17 sách tiên-tri */
+  column-gap: 14px;
+  align-content: start;
+}
+@media (min-width: 960px) and (orientation: landscape) {
+  .bkpick.wide .bksec:first-child > .bkgroup:last-child {
+    grid-area: 2 / 3 / -1 / 4;
+  }
 }
 .bkpick.wide .bkgrp {
+  align-self: end;
   margin: 0;
-  padding: 10px 4px 4px;
+  padding: 0 2px 4px;
+  overflow: hidden;
   font-size: 14px;
   line-height: 1.3;
   text-align: left;
-  color: var(--fg);
+  white-space: nowrap;
+  color: var(--toc-ot);
 }
-.bkpick.wide .bkbooks {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(var(--n3), 44px);
-  column-gap: 6px;
+
+.bkpick.wide .bksec:first-child > .bkgroup:last-child > .bkgrp {
+  grid-column: 1 / -1;
 }
+
+/* Một dòng mục lục: tên sách · dấu chấm dẫn · số đoạn */
 .bkpick.wide .bkrow {
-  height: 44px;
+  height: var(--bk-row);
+  min-height: 24px;
   align-items: center;
   gap: 6px;
   padding: 0 2px;
-  font-size: 16px;
+  border: 0;
+  font-size: clamp(14px, calc(var(--bk-row) * 0.52), 18px);
+  white-space: nowrap;
+}
+.bkpick.wide .bkrow::after {
+  content: '';
+  order: 1;
+  flex: 1;
+  min-width: 6px;
+  margin-top: 0.7em;
+  border-bottom: 2px dotted var(--line);
+}
+.bkpick.wide .bkrow .bkt {
+  flex: none;
 }
 .bkpick.wide .bkrow .bkn {
-  min-width: 22px;
-  font-size: 13px;
+  order: 2;
+  min-width: 1.6em;
+  font-size: 0.9em;
   color: var(--fg);
 }
 .bkpick.wide .bkrow.cur .bkn {
   color: var(--accent);
 }
-@media (min-width: 960px) and (max-width: 1119.98px) {
-  .bkpick.wide .bkbooks {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: repeat(var(--n4), 44px);
-  }
+
+.bkpick.wide .bksearch,
+.bkpick.wide .bkcols {
+  display: none;
 }
-@media (min-width: 1120px) {
-  .bkpick.wide .bkbody {
-    display: flex;
-    align-items: stretch;
-    gap: 16px;
-  }
-  .bkpick.wide .bksec:first-child {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .bkpick.wide .bksec:nth-child(2) {
-    flex: 0 0 calc((100% - 104px) * 0.37);
-    border-left: 2px solid var(--accent);
-    padding-left: 8px;
-  }
-  .bkpick.wide .bkgroup.named {
-    display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
-  }
-  .bkpick.wide .bkgrp {
-    align-self: center;
-    padding: 0 4px 0 0;
-    font-size: 12px;
-  }
-  .bkpick.wide .bksec:nth-child(2) .bkbooks {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(var(--n2), 44px);
-  }
-  .bkpick.wide .bkrow {
-    font-size: clamp(15px, 1.3vw, 17px);
-  }
+.bkpick.wide .bknote {
+  display: block;
+  flex: none;
+  margin: 0;
+  padding: 6px 12px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--fg);
 }
 /* Cảm ứng: ô nhập THẬT nằm cố định ở đỉnh màn hình (vô hình) nên iOS không còn lý do cuộn/đẩy trang khi bàn phím bung; thanh tìm ở chân trang chỉ là hình ảnh phản chiếu chữ đang gõ */
 .bksearch .bkfk {
@@ -6473,7 +6595,7 @@ try {
   }); // quay lại trang từ bộ nhớ đệm của Safari
 })();
 
-const APP_VERSION = '2026.12.25r'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.25t'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -8297,15 +8419,13 @@ function bkListHtml(cur) {
   return h;
 }
 
-/* Một nhóm sách là một khối nguyên vẹn. --n2/--n3/--n4: số hàng khi màn hình rộng bày nhóm thành 2/3/4 cột */
 function bkGroupHtml(g, books, cur) {
-  const rows = [2, 3, 4].map((c) => `--n${c}:${Math.ceil(books.length / c)}`).join(';');
   const list = books.map(([n, label]) => {
     const real = bkRealName(label);
     return `<button type="button" class="bkrow${real && real === cur ? ' cur' : ''}"${real ? ` data-bk="${esc(real)}"` : ' disabled'}><span class="bkn">${n}</span><span class="bkt">${esc(label)}</span></button>`;
   });
   const name = g ? `<div class="bkgrp">${esc(g)}</div>` : '';
-  return `<div class="bkgroup${g ? ' named' : ''}" style="${rows}">${name}<div class="bkcols"><span>Đoạn</span><span></span></div><div class="bkbooks">${list.join('')}</div></div>`;
+  return `<div class="bkgroup">${name}<div class="bkcols"><span>Đoạn</span><span></span></div><div class="bkbooks">${list.join('')}</div></div>`;
 }
 
 function bkBuildSheet(cur) {
@@ -8314,7 +8434,7 @@ function bkBuildSheet(cur) {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', 'KINH-THÁNH');
-  el.innerHTML = `<div class="sheet bksheet" tabindex="-1"><div class="bkhead"><span class="bksp"></span><h2>KINH-THÁNH</h2><button type="button" class="bkx" aria-label="Đóng">✕</button></div><p class="bknote">Số đứng trước tên sách là số đoạn của sách đó.</p><div class="bkbody">${bkListHtml(cur)}<div class="bkempty" hidden></div></div><div class="bksearch"><svg class="bkqi" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><input type="search" class="bkq" placeholder="Tìm sách…" aria-label="Tìm sách" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"><div class="bkfk" aria-hidden="true"><span class="bkft" data-ph="Tìm sách…"></span></div><button type="button" class="bkqc" aria-label="Xoá chữ đang tìm" hidden>✕</button></div><div class="bklive" role="status" aria-live="polite"></div></div>`;
+  el.innerHTML = `<div class="sheet bksheet" tabindex="-1"><div class="bkhead"><span class="bksp"></span><div class="bktitle"><h2><span class="bkshort">KINH-THÁNH</span><span class="bkfull">MỤC LỤC</span></h2><p class="bkfor">KINH-THÁNH CỰU-ƯỚC &amp; TÂN-ƯỚC</p></div><button type="button" class="bkx" aria-label="Đóng">✕</button></div><div class="bkbody">${bkListHtml(cur)}<div class="bkempty" hidden></div></div><p class="bknote">Số đứng sau tên sách là số đoạn của sách đó.</p><div class="bksearch"><svg class="bkqi" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><input type="search" class="bkq" placeholder="Tìm sách…" aria-label="Tìm sách" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"><div class="bkfk" aria-hidden="true"><span class="bkft" data-ph="Tìm sách…"></span></div><button type="button" class="bkqc" aria-label="Xoá chữ đang tìm" hidden>✕</button></div><div class="bklive" role="status" aria-live="polite"></div></div>`;
   return el;
 }
 
