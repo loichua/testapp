@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Chỉ cho tải/gửi tới các địa chỉ app thật sự dùng. Thêm máy chủ mới (vd. máy chủ đồng bộ riêng ngoài *.workers.dev) thì phải thêm vào connect-src. -->
 <!-- Chỗ giữ sẵn trong script-src được build.js thay bằng mã băm của từng khối script: sửa tay tệp đã dựng thì script sẽ bị chặn. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-jop+FowvT+OV450R6IW4xMTknf8l6BBwNqbR8ipIhos=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-vXcBurbaAzrseHz+mO3BA+62CvLvJLCysApMPqhQz5s=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
@@ -6506,77 +6506,82 @@ try {
 } catch (e) {
   document.documentElement.style.setProperty('--sbx', window.sbAuto() + 'px');
 }
+/* true = mở từ biểu tượng Màn hình chính hoặc toàn màn hình (chế độ app) */
+function isAppWindow() {
+  try {
+    return (
+      navigator.standalone === true ||
+      matchMedia('(display-mode: standalone)').matches ||
+      matchMedia('(display-mode: fullscreen)').matches
+    );
+  } catch (e) {
+    softFail('bootstrap', e);
+    return false;
+  }
+}
+/* ô gõ được chữ (bật bàn phím), không tính nút, ô chọn, thanh trượt, chọn tệp… */
+const isTextField = (el) =>
+  !!el &&
+  el.tagName &&
+  (el.tagName === 'TEXTAREA' ||
+    (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range|color|file|image|reset)$/i.test(el.type)));
+/* Lớp chặn thứ hai: trước cú chạm đầu tiên, mọi ô nhập có sẵn đều ở dạng chỉ-đọc → iOS không bao giờ bật bàn phím, dù mã nào gọi focus()/select()/click().
+   Ngay khi người dùng chạm lần đầu (touchstart xảy ra trước lúc ô nhận con trỏ) thì mở khóa, nên bấm vào ô Chương / Câu / Tìm kiếm vẫn gõ bình thường. */
+function lockTextFields() {
+  try {
+    document.querySelectorAll('input,textarea').forEach((el) => {
+      if (isTextField(el) && !el.readOnly) {
+        el.setAttribute('readonly', '');
+        el.setAttribute('data-kl', '1');
+      }
+    });
+  } catch (e) {
+    softFail('bootstrap.lock', e);
+  }
+}
+function unlockTextFields() {
+  try {
+    document.querySelectorAll('[data-kl]').forEach((el) => {
+      el.removeAttribute('readonly');
+      el.removeAttribute('data-kl');
+    });
+  } catch (e) {
+    softFail('bootstrap.unlock', e);
+  }
+}
 /* Mở trên trình duyệt (Safari, Chrome…): KHÔNG để bàn phím tự bật lên.
    Trước cú chạm/gõ đầu tiên của người dùng, mọi ô nhập đều không được nhận con trỏ (chặn cả focus() bằng mã lẫn autofocus).
    Chỉ áp dụng khi mở trong trình duyệt; mở từ biểu tượng Màn hình chính (chế độ app) giữ nguyên như cũ. */
-(function () {
-  let inApp = false;
-  try {
-    inApp =
-      navigator.standalone === true ||
-      matchMedia('(display-mode: standalone)').matches ||
-      matchMedia('(display-mode: fullscreen)').matches;
-  } catch (e) {
-    softFail('bootstrap', e);
-  }
-  if (inApp) return;
+function guardKeyboard() {
+  if (isAppWindow()) return;
   let touched = false;
-  const isText = (el) =>
-    !!el &&
-    el.tagName &&
-    (el.tagName === 'TEXTAREA' ||
-      (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range|color|file|image|reset)$/i.test(el.type)));
   const nativeFocus = HTMLElement.prototype.focus;
   HTMLElement.prototype.focus = function () {
-    if (!touched && isText(this)) return;
+    if (!touched && isTextField(this)) return;
     return nativeFocus.apply(this, arguments);
   };
   const drop = () => {
     if (touched) return;
     try {
       const a = document.activeElement;
-      if (isText(a)) HTMLElement.prototype.blur.call(a);
+      if (isTextField(a)) HTMLElement.prototype.blur.call(a);
     } catch (e) {
       softFail('bootstrap.drop', e);
     }
   };
-  /* Lớp chặn thứ hai: trước cú chạm đầu tiên, mọi ô nhập có sẵn đều ở dạng chỉ-đọc → iOS không bao giờ bật bàn phím, dù mã nào gọi focus()/select()/click().
-     Ngay khi người dùng chạm lần đầu (touchstart xảy ra trước lúc ô nhận con trỏ) thì mở khóa, nên bấm vào ô Chương / Câu / Tìm kiếm vẫn gõ bình thường. */
-  const lock = () => {
-    try {
-      document.querySelectorAll('input,textarea').forEach((el) => {
-        if (isText(el) && !el.readOnly) {
-          el.setAttribute('readonly', '');
-          el.setAttribute('data-kl', '1');
-        }
-      });
-    } catch (e) {
-      softFail('bootstrap.lock', e);
-    }
-  };
-  const unlock = () => {
-    try {
-      document.querySelectorAll('[data-kl]').forEach((el) => {
-        el.removeAttribute('readonly');
-        el.removeAttribute('data-kl');
-      });
-    } catch (e) {
-      softFail('bootstrap.unlock', e);
-    }
-  };
   const mine = () => {
     touched = true;
-    unlock();
+    unlockTextFields();
   };
-  lock();
-  addEventListener('DOMContentLoaded', lock);
+  lockTextFields();
+  addEventListener('DOMContentLoaded', lockTextFields);
   ['touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach((ev) =>
     addEventListener(ev, mine, { capture: true, passive: true, once: true })
   );
   document.addEventListener(
     'focusin',
     (e) => {
-      if (!touched && isText(e.target)) drop();
+      if (!touched && isTextField(e.target)) drop();
     },
     true
   );
@@ -6593,9 +6598,10 @@ try {
     drop();
     [100, 500, 1200].forEach((t) => setTimeout(drop, t));
   }); // quay lại trang từ bộ nhớ đệm của Safari
-})();
+}
+guardKeyboard();
 
-const APP_VERSION = '2026.12.25t'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.26a'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -15191,6 +15197,71 @@ async function ktPurgeShell() {
     softFail('admin-login-and-manage.ktPurgeShell', e);
   }
 }
+/* Nội dung Kinh Thánh + phần Giới thiệu đồng bộ cùng nhau. Trả về câu kết quả để giữ ở dòng đầu thông báo. */
+async function updSyncContent(say) {
+  say('Đang kiểm tra nội dung mới…');
+  for (let k = 0; k < 30 && syncBusy; k++) await new Promise((r) => setTimeout(r, 500));
+  const before = SY.sha;
+  await syncNow({ auto: true, force: true });
+  return syncState === 'ok'
+    ? SY.sha !== before
+      ? '✔ Đã cập nhật nội dung mới (gồm phần Giới thiệu).'
+      : '✔ Nội dung đã là bản mới nhất.'
+    : syncState === 'offline'
+      ? 'Chưa có mạng nên chưa kiểm tra được nội dung.'
+      : '⚠ Nội dung chưa cập nhật được: ' + (syncMsg || 'hãy thử lại sau.');
+}
+/* Có dữ liệu cá nhân mà chưa sao lưu file trong 24 giờ → hỏi trước khi cập nhật. Trả về true = cập nhật tiếp. */
+async function updAskBackup(latest, say) {
+  let r = { has: false, exportAt: 0 };
+  try {
+    r = PStore.status();
+  } catch (e) {
+    softFail('admin-login-and-manage', e);
+  }
+  if (!r.has || (r.exportAt && Date.now() - r.exportAt < 864e5)) return true;
+  const i = await choose(
+    'Sao lưu trước khi cập nhật?',
+    'Có bản mới ' +
+      latest +
+      '. Bạn chưa sao lưu dữ liệu ra file JSON gần đây. Nếu cập nhật mà chưa sao lưu, ghi chú, kế hoạch và dấu trang có thể bị mất khi có sự cố.',
+    [
+      { t: '💾 Sao lưu ra file trước (khuyên dùng)', cls: 'primary' },
+      { t: 'Cập nhật luôn, không sao lưu', cls: 'danger' },
+      { t: 'Để sau' },
+    ]
+  );
+  if (i === 1) return true;
+  if (i !== 0) {
+    say('Đã hoãn cập nhật (có bản mới ' + latest + ').');
+    return false;
+  }
+  let saved = false;
+  try {
+    saved = (await dtExport()) !== false;
+  } catch (e) {
+    softFail('admin-login-and-manage.backupBeforeUpdate', e);
+  }
+  window.updBkRefresh();
+  say(
+    saved
+      ? 'Đã sao lưu. Bấm "Kiểm tra cập nhật" lần nữa để cập nhật.'
+      : 'CHƯA sao lưu được, app chưa cập nhật. Hãy thử lại.'
+  );
+  return false;
+}
+/* Lưu tạm dữ liệu người đọc → xoá vỏ app cũ → tải lại trang để lấy bản mới */
+async function updInstall(latest, say) {
+  say('Có bản mới ' + latest + ' – đang lưu tạm dữ liệu của bạn…');
+  if (!(await PStore.safety('Lưu tạm trước khi cập nhật app ' + APP_VERSION + ' → ' + latest)))
+    toast('⚠️ Không lưu tạm được dữ liệu trước khi cập nhật.', 6000);
+  say('Có bản mới ' + latest + ' – đang xoá bản cũ và tải bản mới…');
+  await ktPurgeShell();
+  const u = new URL(location.href);
+  u.hash = '';
+  u.searchParams.set('_u', String(Date.now())); // đuôi ngẫu nhiên để vượt bộ nhớ đệm CDN
+  setTimeout(() => location.replace(u.href), 500);
+}
 $('#btnUpd').onclick = async () => {
   const btn = $('#btnUpd'),
     msg = $('#updMsg');
@@ -15208,77 +15279,15 @@ $('#btnUpd').onclick = async () => {
   say('Đang kiểm tra…');
   try {
     if (syncOn()) {
-      // nội dung Kinh Thánh + phần Giới thiệu đồng bộ cùng nhau
-      say('Đang kiểm tra nội dung mới…');
-      for (let k = 0; k < 30 && syncBusy; k++) await new Promise((r) => setTimeout(r, 500));
-      const before = SY.sha;
-      await syncNow({ auto: true, force: true });
-      pre =
-        syncState === 'ok'
-          ? SY.sha !== before
-            ? '✔ Đã cập nhật nội dung mới (gồm phần Giới thiệu).'
-            : '✔ Nội dung đã là bản mới nhất.'
-          : syncState === 'offline'
-            ? 'Chưa có mạng nên chưa kiểm tra được nội dung.'
-            : '⚠ Nội dung chưa cập nhật được: ' + (syncMsg || 'hãy thử lại sau.');
+      pre = await updSyncContent(say);
       say('Đang kiểm tra phiên bản app…');
     }
     const latest = await fetchLatestVersion();
     if (!latest) throw new Error('không đọc được số phiên bản');
-    if (latest === APP_VERSION) {
-      say('✔ App đang là bản mới nhất (' + APP_VERSION + ').');
-    } else {
-      let r = { has: false, exportAt: 0 };
-      try {
-        r = PStore.status();
-      } catch (e) {
-        softFail('admin-login-and-manage', e);
-      }
-      if (r.has && !(r.exportAt && Date.now() - r.exportAt < 864e5)) {
-        // có dữ liệu cá nhân mà chưa sao lưu file trong 24 giờ → hỏi trước khi cập nhật
-        const i = await choose(
-          'Sao lưu trước khi cập nhật?',
-          'Có bản mới ' +
-            latest +
-            '. Bạn chưa sao lưu dữ liệu ra file JSON gần đây. Nếu cập nhật mà chưa sao lưu, ghi chú, kế hoạch và dấu trang có thể bị mất khi có sự cố.',
-          [
-            { t: '💾 Sao lưu ra file trước (khuyên dùng)', cls: 'primary' },
-            { t: 'Cập nhật luôn, không sao lưu', cls: 'danger' },
-            { t: 'Để sau' },
-          ]
-        );
-        if (i === 0) {
-          let saved = false;
-          try {
-            saved = (await dtExport()) !== false;
-          } catch (e) {
-            softFail('admin-login-and-manage.backupBeforeUpdate', e);
-          }
-          window.updBkRefresh();
-          say(
-            saved
-              ? 'Đã sao lưu. Bấm "Kiểm tra cập nhật" lần nữa để cập nhật.'
-              : 'CHƯA sao lưu được, app chưa cập nhật. Hãy thử lại.'
-          );
-          btn.disabled = false;
-          return;
-        }
-        if (i !== 1) {
-          say('Đã hoãn cập nhật (có bản mới ' + latest + ').');
-          btn.disabled = false;
-          return;
-        }
-      }
-      say('Có bản mới ' + latest + ' – đang lưu tạm dữ liệu của bạn…');
-      if (!(await PStore.safety('Lưu tạm trước khi cập nhật app ' + APP_VERSION + ' → ' + latest)))
-        toast('⚠️ Không lưu tạm được dữ liệu trước khi cập nhật.', 6000);
-      say('Có bản mới ' + latest + ' – đang xoá bản cũ và tải bản mới…');
-      await ktPurgeShell();
-      const u = new URL(location.href);
-      u.hash = '';
-      u.searchParams.set('_u', String(Date.now())); // đuôi ngẫu nhiên để vượt bộ nhớ đệm CDN
-      setTimeout(() => location.replace(u.href), 500);
-      return;
+    if (latest === APP_VERSION) say('✔ App đang là bản mới nhất (' + APP_VERSION + ').');
+    else if (await updAskBackup(latest, say)) {
+      await updInstall(latest, say);
+      return; // trang sắp tải lại: nút vẫn khóa
     }
   } catch (e) {
     say('Không kiểm tra được: ' + (e.message || e));
@@ -22624,17 +22633,9 @@ const UserSync = {
 UserSync.init();
 PStore.init();
 })();
-/* ============ KHỞI ĐỘNG ============ */
-(async function init() {
-  applyTheme();
-  applyFont();
-  applyFs();
-  applyView();
-  updateOnline();
-  $$('#wakeSeg button').forEach((b) => b.classList.toggle('on', (b.dataset.v === '1') === S.wake));
-  setupPWA();
-  if (await PStore.bootRestore()) return; // localStorage bị xóa mà kho localForage còn dữ liệu → nạp lại rồi tải lại app
-  // Liên kết chia sẻ: ?kho=ten-nguoi-dung/ten-kho → tự kết nối ở chế độ chỉ đọc
+(() => {
+/* Liên kết chia sẻ: ?kho=ten-nguoi-dung/ten-kho → tự kết nối ở chế độ chỉ đọc */
+function connectSharedRepo() {
   try {
     const k = normRepo(new URLSearchParams(location.search).get('kho'));
     if (k.includes('/') && !GH.repo) {
@@ -22645,8 +22646,10 @@ PStore.init();
   } catch (e) {
     softFail('startup', e);
   }
+}
+/* thiết bị mới chưa cấu hình: tự nối với kho mặc định (chỉ đọc) để có dữ liệu ngay */
+function connectDefaultRepo() {
   try {
-    // thiết bị mới chưa cấu hình: tự nối với kho mặc định (chỉ đọc) để có dữ liệu ngay
     const dr = guessRepo();
     if (!GH.repo && dr && !localStorage.getItem('kt.nodefault')) {
       setGH({ repo: dr, token: '', branch: '', path: DEFAULT_FILE, auto: true });
@@ -22655,67 +22658,72 @@ PStore.init();
   } catch (e) {
     softFail('startup', e);
   }
+}
+/* Mở bộ nhớ, chờ font, nạp Kinh Thánh và chỗ đang đọc. Lỗi ném ra ngoài để init báo cho người dùng. */
+async function openLibrary() {
   try {
-    try {
-      setDb(
-        await openDBRetry(() => {
-          $('#bibleText').innerHTML = '<div class="empty"><b>Đang mở bộ nhớ của app…</b>Vui lòng chờ vài giây.</div>';
-        })
-      );
-    } catch (idbErr) {
-      console.warn('IndexedDB không mở được:', idbErr);
-      /* KHÔNG xóa kho (tránh mất dữ liệu do lỗi tạm lúc khởi động) – chuyển sang lưu dự phòng, kho chính vẫn được thử lại ngầm */
-      await memActivate();
-      setTimeout(() => toast('Máy chưa mở được bộ nhớ chính: app đang dùng chế độ lưu tạm'), 1500);
-    }
-    try {
-      await window.ktFontWait;
-    } catch (e) {
-      softFail('startup.ktFontWait', e);
-    } /* chờ font (đã tải song song lúc mở kho) xong mới dàn trang lần đầu → dàn đúng 1 lần, lưu được bản đệm, lần mở sau nhanh */
-    await dropDemoBook();
-    await reloadAll();
-    await restoreResume();
-    if (!bibleMeta.length && (await restoreFromDataCache())) {
-      await restoreResume();
-      toast('Đã khôi phục Kinh Thánh từ bản lưu trong máy');
-    }
+    setDb(
+      await openDBRetry(() => {
+        $('#bibleText').innerHTML = '<div class="empty"><b>Đang mở bộ nhớ của app…</b>Vui lòng chờ vài giây.</div>';
+      })
+    );
+  } catch (idbErr) {
+    console.warn('IndexedDB không mở được:', idbErr);
+    /* KHÔNG xóa kho (tránh mất dữ liệu do lỗi tạm lúc khởi động) – chuyển sang lưu dự phòng, kho chính vẫn được thử lại ngầm */
+    await memActivate();
+    setTimeout(() => toast('Máy chưa mở được bộ nhớ chính: app đang dùng chế độ lưu tạm'), 1500);
+  }
+  try {
+    await window.ktFontWait;
   } catch (e) {
-    $('#bibleText').innerHTML = `<div class="empty"><b>Không mở được bộ nhớ của app</b>${esc(e.message || e)}<br>
+    softFail('startup.ktFontWait', e);
+  } /* chờ font (đã tải song song lúc mở kho) xong mới dàn trang lần đầu → dàn đúng 1 lần, lưu được bản đệm, lần mở sau nhanh */
+  await dropDemoBook();
+  await reloadAll();
+  await restoreResume();
+  if (!bibleMeta.length && (await restoreFromDataCache())) {
+    await restoreResume();
+    toast('Đã khôi phục Kinh Thánh từ bản lưu trong máy');
+  }
+}
+/* “Đặt lại bộ nhớ app”: chỉ xóa kho nội dung trong IndexedDB rồi tải lại (kể cả khi trình duyệt không trả lời) */
+function resetAppStorage() {
+  if (
+    !confirm(
+      'Xóa nội dung Kinh Thánh đã tải trong máy để mở lại từ đầu? Lịch sử đọc, ghi chú, dấu trang được giữ nguyên.'
+    )
+  )
+    return;
+  let done = false;
+  const go = () => {
+    if (!done) {
+      done = true;
+      location.reload();
+    }
+  };
+  try {
+    const q = indexedDB.deleteDatabase(DB_NAME);
+    q.onsuccess = q.onerror = q.onblocked = go;
+  } catch (e) {
+    go();
+  }
+  setTimeout(go, 3000);
+}
+/* Không mở được bộ nhớ: nêu cách xử lý ngay trên trang đọc */
+function showStorageError(e) {
+  $('#bibleText').innerHTML = `<div class="empty"><b>Không mở được bộ nhớ của app</b>${esc(e.message || e)}<br>
       Hãy thử theo thứ tự:<br>1) Bấm “Thử lại” bên dưới.<br>2) Vuốt đóng hẳn app rồi mở lại (hoặc khởi động lại iPhone).<br>
       3) Kiểm tra iPhone còn dung lượng trống; nếu đang bật Duyệt web riêng tư thì tắt đi.<br>
       <span style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">
         <button class="btn primary" id="dbRetry">Thử lại</button><button class="btn" id="dbReset">Đặt lại bộ nhớ app</button><button class="btn" id="diagBtn">🔍 Kiểm tra</button></span>
       <small style="display:block;margin-top:10px;color:var(--muted)">“Đặt lại” chỉ xóa nội dung Kinh Thánh đã tải trong máy (tự tải lại khi có mạng). Lịch sử đọc, dấu trang, ghi chú, kế hoạch vẫn được giữ.</small></div>`;
-    const rt = $('#dbRetry'),
-      rs = $('#dbReset');
-    if (rt) rt.onclick = () => location.reload();
-    if (rs)
-      rs.onclick = () => {
-        if (
-          !confirm(
-            'Xóa nội dung Kinh Thánh đã tải trong máy để mở lại từ đầu? Lịch sử đọc, ghi chú, dấu trang được giữ nguyên.'
-          )
-        )
-          return;
-        let done = false;
-        const go = () => {
-          if (!done) {
-            done = true;
-            location.reload();
-          }
-        };
-        try {
-          const q = indexedDB.deleteDatabase(DB_NAME);
-          q.onsuccess = q.onerror = q.onblocked = go;
-        } catch (e) {
-          go();
-        }
-        setTimeout(go, 3000);
-      };
-    return;
-  }
-  updateSyncUI();
+  const rt = $('#dbRetry'),
+    rs = $('#dbReset');
+  if (rt) rt.onclick = () => location.reload();
+  if (rs) rs.onclick = resetAppStorage;
+}
+/* Việc làm sau khi trang đọc đã hiện */
+function startBackgroundWork() {
   if (!localStorage.getItem('kt.onboard')) setTimeout(showOnboard, 800); // lần đầu mở app: hiện hướng dẫn ngắn
   ctJoin(); // mỗi lần mở app tính 1 lượt truy cập
   setTimeout(() => {
@@ -22726,9 +22734,31 @@ PStore.init();
     }
   }, 8000); // lập sẵn chỉ mục tìm kiếm lúc rảnh (từng lát nhỏ) để lần mở tìm kiếm sau không phải chờ
   if (syncOn()) syncNow({ auto: true }); // mở app là tự kiểm tra nội dung mới trên nơi lưu trữ
+}
+/* ============ KHỞI ĐỘNG ============ (thứ tự các bước dưới đây là cố ý, đừng đảo) */
+(async function init() {
+  applyTheme();
+  applyFont();
+  applyFs();
+  applyView();
+  updateOnline();
+  $$('#wakeSeg button').forEach((b) => b.classList.toggle('on', (b.dataset.v === '1') === S.wake));
+  setupPWA();
+  if (await PStore.bootRestore()) return; // localStorage bị xóa mà kho localForage còn dữ liệu → nạp lại rồi tải lại app
+  connectSharedRepo();
+  connectDefaultRepo();
+  try {
+    await openLibrary();
+  } catch (e) {
+    showStorageError(e);
+    return;
+  }
+  updateSyncUI();
+  startBackgroundWork();
 })();
 /* Máy có chuột (máy tính): cho vùng đọc nhận tiêu điểm để cuộn được bằng bàn phím. Máy cảm ứng giữ nguyên (lật trang iPad). */
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelector('main').tabIndex = 0;
+})();
 </script>
 <script>
 /* Chỉ TÍNH hệ số --pgfit (không đụng vào khung trang, không đụng vào code lật trang) */
