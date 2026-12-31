@@ -5,7 +5,7 @@
  *  - Mất mạng: chỉ lúc MỞ TRANG (navigate) mới trả index.html làm dự phòng; tệp con không có bản lưu thì báo lỗi thật.
  *  - Tên bản lưu do build.js sinh từ VERSION (kt-NGÀY-x). Chỉ xoá bản lưu CŨ của chính sw.js; KHÔNG đụng kt-data-v1,
  *    kt-store-v1, kt-pgx-v3 của app. Tệp này được dựng từ src/sw.js — đừng sửa trực tiếp trong dist/. */
-const CACHE = 'kt-20261226-a'; // do build.js sinh từ VERSION: 2026.12.14e → kt-20261214-e
+const CACHE = 'kt-20261226-d'; // do build.js sinh từ VERSION: 2026.12.14e → kt-20261214-e
 const NET_TIMEOUT = 4000; // ms chờ mạng trước khi chuyển sang bản lưu
 const PRECACHE = ['./', './index.html'];
 const keyOf = (u) => u.origin + u.pathname; // bỏ ?_u=… để mỗi tệp chỉ có MỘT bản lưu
@@ -60,6 +60,9 @@ async function netFirst(e, r, u) {
   });
   // Lần kiểm tra bản mới có ?_u=… cố ý đòi bản thật từ mạng → không được thay bằng bản lưu khi mạng chậm.
   const patient = u.searchParams.has('_u');
+  // Trang (navigate) phải tải TRỌN rồi mới đưa cho trình duyệt: mạng đứt giữa chừng thì lỗi rơi vào catch bên dưới
+  // (dùng bản lưu), thay vì hiện một trang tải dở.
+  const whole = async (res) => (isNav && res.status === 200 ? new Response(await res.blob(), res) : res);
   let timer;
   try {
     if (!patient) {
@@ -67,14 +70,14 @@ async function netFirst(e, r, u) {
         timer = setTimeout(() => res(null), NET_TIMEOUT);
       });
       const first = await Promise.race([net, slow]);
-      if (first) return first;
+      if (first) return await whole(first);
       const hit = await fromCache(key, isNav);
       if (hit) {
         keep(net.catch(() => {}));
         return hit;
       } // mạng chậm + có bản lưu → dùng bản lưu, mạng cập nhật ở nền
     }
-    return await net; // không có gì để dự phòng → chờ mạng
+    return await whole(await net); // không có gì để dự phòng → chờ mạng
   } catch (_) {
     return (await fromCache(key, isNav)) || Response.error(); // mất mạng / lỗi mạng
   } finally {

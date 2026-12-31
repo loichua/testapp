@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Chỉ cho tải/gửi tới các địa chỉ app thật sự dùng. Thêm máy chủ mới (vd. máy chủ đồng bộ riêng ngoài *.workers.dev) thì phải thêm vào connect-src. -->
 <!-- Chỗ giữ sẵn trong script-src được build.js thay bằng mã băm của từng khối script: sửa tay tệp đã dựng thì script sẽ bị chặn. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-vXcBurbaAzrseHz+mO3BA+62CvLvJLCysApMPqhQz5s=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-9AFsR6WGWkLuwMb/ekJtHcKCoVAujEn2Gqt1JrlU66Q=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
@@ -6601,7 +6601,7 @@ function guardKeyboard() {
 }
 guardKeyboard();
 
-const APP_VERSION = '2026.12.26a'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.26d'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -6751,7 +6751,7 @@ const releaseMs = (remaining) => Math.round(50 + 120 * remaining);
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
-  __share('swipeTracker', () => swipeTracker, (v) => (swipeTracker = v)); __share('swipeVelocity', () => swipeVelocity, (v) => (swipeVelocity = v));
+  __share('sheetReady', () => sheetReady, (v) => (sheetReady = v)); __share('swipeTracker', () => swipeTracker, (v) => (swipeTracker = v)); __share('swipeVelocity', () => swipeVelocity, (v) => (swipeVelocity = v));
 /* Theo dõi cú vuốt lật trang, dùng chung cho trang chính và Trang giấy: khóa hướng, tiến độ, vận tốc,
    chờ dựng tờ giấy, thả tay, huỷ. Module thuần: không đụng giao diện; mỗi chế độ khai báo ngưỡng và cách vẽ. */
 
@@ -6760,6 +6760,138 @@ function swipeVelocity(points, windowMs) {
   const last = points[points.length - 1];
   const first = points.find((p) => last.t - p.t <= windowMs) || points[0];
   return last.t > first.t ? (last.x - first.x) / (last.t - first.t) : 0;
+}
+
+const settleSheet = (mode, s, sheet) => {
+  sheet.settle(s.prog, s.go).finally(() => mode.hold(false));
+};
+/** Ngắt cú vuốt đang dở (ngón thứ hai chạm vào, chạm mới khi chưa thấy thả tay). `T.st`: cú vuốt hiện tại. */
+function abortSwipe(mode, T) {
+  const s = T.st;
+  T.st = null;
+  if (!s) return;
+  mode.aborted(s);
+  // chưa dựng xong thì nhánh then() của lockSwipe() thấy T.st đã đổi và tự dọn
+  if (s.sheet) Promise.resolve(s.sheet.retract(s.prog)).finally(() => mode.hold(false));
+}
+/** Tờ giấy dựng xong: vẽ tiếp theo ngón, lật nốt (đã thả tay) hoặc bỏ (cú vuốt đã bị thay). */
+function sheetReady(mode, T, s, sheet) {
+  if (!sheet) {
+    s.failed = true;
+    mode.hold(false);
+  } else if (s.released)
+    settleSheet(mode, s, sheet); // vuốt nhanh: đã thả tay trước khi dựng xong → vẫn lật
+  else if (T.st !== s) {
+    sheet.drop();
+    mode.hold(false);
+  } else {
+    s.sheet = sheet;
+    sheet.draw(s.prog);
+  }
+}
+const lockDirection = (s, dx) => {
+  s.lock = true;
+  s.dir = dx < 0 ? 1 : -1;
+};
+function lockSwipe(mode, T, s, dx) {
+  lockDirection(s, dx);
+  const opening = mode.open(s);
+  if (!opening) return;
+  s.opening = true;
+  mode.hold(true);
+  opening.then(
+    (sheet) => sheetReady(mode, T, s, sheet),
+    (err) => {
+      mode.hold(false);
+      mode.failed(err);
+    }
+  );
+}
+/** Chưa khóa hướng: phân xử chờ / cuộn / khóa. Trả true nếu đã khóa và xử lý tiếp được. */
+function judgeSwipe(mode, T, s, e, dx) {
+  const verdict = mode.judge(Math.abs(dx), Math.abs(s.ly - s.y), e.timeStamp - s.ts);
+  if (verdict === 'wait') return false;
+  if (verdict === 'scroll') {
+    T.st = null; // đang cuộn dọc → nhường cho trình duyệt
+    return false;
+  }
+  if (s.late) {
+    lockDirection(s, dx);
+    mode.open(s);
+  } else lockSwipe(mode, T, s, dx);
+  return true;
+}
+/** Cập nhật tiến độ, mẫu vận tốc và vẽ theo ngón. */
+function followFinger(mode, s, dx, t) {
+  s.prog = Math.max(0, Math.min(1, (dx * -s.dir) / s.width));
+  s.pts.push({ x: s.lx, t });
+  if (s.pts.length > 6) s.pts.shift();
+  mode.drag(s, dx);
+  if (s.sheet) s.sheet.draw(s.prog);
+}
+function moveSwipe(mode, T, e) {
+  const s = T.st;
+  if (!s) return;
+  const t = e.touches[0];
+  if (t) {
+    s.lx = t.clientX;
+    s.ly = t.clientY;
+  }
+  if (e.touches.length !== 1) {
+    abortSwipe(mode, T);
+    return;
+  }
+  if (s.late && !mode.lateLocks) return;
+  const dx = s.lx - s.x;
+  if (!s.lock && !judgeSwipe(mode, T, s, e, dx)) return;
+  if (e.cancelable) e.preventDefault(); // không để trình duyệt kéo chữ trượt theo ngón
+  if (!s.late) followFinger(mode, s, dx, e.timeStamp);
+}
+/** Thả tay sau khi đã khóa hướng: quyết định lật hẳn hay quay về. */
+function releaseSheet(mode, s, cancelled) {
+  const go =
+    !cancelled &&
+    mode.commits({
+      prog: s.prog,
+      speed: swipeVelocity(s.pts, mode.window) * -s.dir, // dương = cùng chiều lật
+      ms: s.pts[s.pts.length - 1].t - s.ts,
+      px: s.prog * s.width,
+    });
+  s.go = go;
+  if (s.sheet) {
+    s.released = true;
+    settleSheet(mode, s, s.sheet);
+  } else if (!cancelled) s.released = true; // huỷ khi chưa dựng xong: sheetReady() sẽ bỏ tờ giấy
+}
+function endSwipe(mode, T, e, cancelled) {
+  const s = T.st;
+  T.st = null;
+  if (!s) return;
+  if (s.late || !s.lock) {
+    mode.loose(s, e.timeStamp - s.ts, cancelled);
+    return;
+  }
+  mode.lifted(s);
+  if (!s.opening || s.failed) return;
+  releaseSheet(mode, s, cancelled);
+}
+/** Trạng thái của một cú vuốt mới bắt đầu ở touchstart. */
+function newSwipe(e, extra) {
+  const t = e.touches[0];
+  return {
+    x: t.clientX,
+    y: t.clientY,
+    lx: t.clientX,
+    ly: t.clientY,
+    ts: e.timeStamp,
+    lock: false,
+    late: false,
+    dir: 0,
+    prog: 0,
+    sheet: null,
+    pts: [{ x: t.clientX, t: e.timeStamp }],
+    ...extra,
+  };
 }
 
 /**
@@ -6787,138 +6919,19 @@ function swipeVelocity(points, windowMs) {
  *   loose: thả tay khi chưa khóa hướng, hoặc cú vuốt "trễ" · lifted: thả tay sau khi đã khóa
  */
 function swipeTracker(mode) {
-  let st = null;
-
-  const settle = (s, sheet) => {
-    sheet.settle(s.prog, s.go).finally(() => mode.hold(false));
-  };
-
-  /** Ngắt cú vuốt đang dở (ngón thứ hai chạm vào, chạm mới khi chưa thấy thả tay). */
-  function abort() {
-    const s = st;
-    st = null;
-    if (!s) return;
-    mode.aborted(s);
-    // chưa dựng xong thì nhánh then() của lock() thấy st đã đổi và tự dọn
-    if (s.sheet) Promise.resolve(s.sheet.retract(s.prog)).finally(() => mode.hold(false));
-  }
-
-  function lock(s, dx) {
-    s.lock = true;
-    s.dir = dx < 0 ? 1 : -1;
-    const opening = mode.open(s);
-    if (!opening) return;
-    s.opening = true;
-    mode.hold(true);
-    opening.then(
-      (sheet) => {
-        if (!sheet) {
-          s.failed = true;
-          mode.hold(false);
-        } else if (s.released)
-          settle(s, sheet); // vuốt nhanh: đã thả tay trước khi dựng xong → vẫn lật
-        else if (st !== s) {
-          sheet.drop();
-          mode.hold(false);
-        } else {
-          s.sheet = sheet;
-          sheet.draw(s.prog);
-        }
-      },
-      (err) => {
-        mode.hold(false);
-        mode.failed(err);
-      }
-    );
-  }
-
-  function move(e) {
-    const s = st;
-    if (!s) return;
-    const t = e.touches[0];
-    if (t) {
-      s.lx = t.clientX;
-      s.ly = t.clientY;
-    }
-    if (e.touches.length !== 1) {
-      abort();
-      return;
-    }
-    if (s.late && !mode.lateLocks) return;
-    const dx = s.lx - s.x;
-    if (!s.lock) {
-      const verdict = mode.judge(Math.abs(dx), Math.abs(s.ly - s.y), e.timeStamp - s.ts);
-      if (verdict === 'wait') return;
-      if (verdict === 'scroll') {
-        st = null; // đang cuộn dọc → nhường cho trình duyệt
-        return;
-      }
-      if (s.late) {
-        s.lock = true;
-        s.dir = dx < 0 ? 1 : -1;
-        mode.open(s);
-      } else lock(s, dx);
-    }
-    if (e.cancelable) e.preventDefault(); // không để trình duyệt kéo chữ trượt theo ngón
-    if (s.late) return;
-    s.prog = Math.max(0, Math.min(1, (dx * -s.dir) / s.width));
-    s.pts.push({ x: s.lx, t: e.timeStamp });
-    if (s.pts.length > 6) s.pts.shift();
-    mode.drag(s, dx);
-    if (s.sheet) s.sheet.draw(s.prog);
-  }
-
-  function end(e, cancelled) {
-    const s = st;
-    st = null;
-    if (!s) return;
-    if (s.late || !s.lock) {
-      mode.loose(s, e.timeStamp - s.ts, cancelled);
-      return;
-    }
-    mode.lifted(s);
-    if (!s.opening || s.failed) return;
-    const go =
-      !cancelled &&
-      mode.commits({
-        prog: s.prog,
-        speed: swipeVelocity(s.pts, mode.window) * -s.dir, // dương = cùng chiều lật
-        ms: s.pts[s.pts.length - 1].t - s.ts,
-        px: s.prog * s.width,
-      });
-    s.go = go;
-    if (s.sheet) {
-      s.released = true;
-      settle(s, s.sheet);
-    } else if (!cancelled) s.released = true; // huỷ khi chưa dựng xong: then() sẽ bỏ tờ giấy
-  }
-
+  const T = { st: null };
+  const end = (e, cancelled) => endSwipe(mode, T, e, cancelled);
   return {
     /** Gọi ở touchstart. `extra` = null: chạm này không phải cú vuốt lật trang (chỉ ngắt cú đang dở). */
     start(e, extra) {
-      abort();
-      if (!extra) return;
-      const t = e.touches[0];
-      st = {
-        x: t.clientX,
-        y: t.clientY,
-        lx: t.clientX,
-        ly: t.clientY,
-        ts: e.timeStamp,
-        lock: false,
-        late: false,
-        dir: 0,
-        prog: 0,
-        sheet: null,
-        pts: [{ x: t.clientX, t: e.timeStamp }],
-        ...extra,
-      };
+      abortSwipe(mode, T);
+      if (extra) T.st = newSwipe(e, extra);
     },
-    gesture: { move, end: (e) => end(e, false), cancel: (e) => end(e, true) },
+    gesture: { move: (e) => moveSwipe(mode, T, e), end: (e) => end(e, false), cancel: (e) => end(e, true) },
     /** Có ngón đang vuốt (kể cả cú "trễ"). */
-    active: () => st !== null,
+    active: () => T.st !== null,
     /** Có ngón đang kéo tờ giấy (không tính cú "trễ"). */
-    dragging: () => st !== null && !st.late,
+    dragging: () => T.st !== null && !T.st.late,
   };
 }
 })();
@@ -7139,7 +7152,7 @@ function canonBookOrder(metas) {
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
-  __share('fixMk', () => fixMk, (v) => (fixMk = v)); __share('normBible', () => normBible, (v) => (normBible = v)); __share('normChapters', () => normChapters, (v) => (normChapters = v));
+  __share('assertSoundBooks', () => assertSoundBooks, (v) => (assertSoundBooks = v)); __share('damagedText', () => damagedText); __share('fixMk', () => fixMk, (v) => (fixMk = v)); __share('isDamagedBook', () => isDamagedBook); __share('normBible', () => normBible, (v) => (normBible = v)); __share('normChapters', () => normChapters, (v) => (normChapters = v));
 /* Chuẩn hoá dữ liệu Kinh Thánh khi nhập.
    Module thuần: không đụng giao diện, bộ nhớ hay biến của app; kiểm thử chạy thẳng bằng Node (tests/core.test.js). */
 /* dữ liệu cũ có dấu ẩn (U+2063) đánh dấu "chữ đầu câu nằm TRƯỚC tiêu đề giữa câu". Chuyển phần chữ đó về cuối câu liền trước (đúng như sách giấy) rồi bỏ dấu ẩn:
@@ -7162,6 +7175,16 @@ function fixMk(ch) {
     else v.t = (pre ? pre + ' ' : '') + post;
   }
   return ch;
+}
+/* Sách đã lưu trong máy bị hỏng cấu trúc (không đọc hết được): xuất hay ghi tiếp sẽ làm mất phần hỏng, nên phải chặn và báo tên sách. */
+const listOrNone = (x) => !x || Array.isArray(x);
+const soundVerse = (v) => !!v && typeof v.t === 'string' && listOrNone(v.fn) && listOrNone(v.q);
+const soundChapter = (c) => !c || (Array.isArray(c) && c.every(soundVerse));
+const isDamagedBook = (rec) => !rec || !Array.isArray(rec.chapters) || !rec.chapters.every(soundChapter);
+const damagedText = (names) => `Dữ liệu sách ${names.join(', ')} trong máy bị hỏng nên không đọc hết được.`;
+function assertSoundBooks(recs) {
+  const bad = recs.filter(isDamagedBook).map((r) => (r && r.name) || '?');
+  if (bad.length) throw new Error(damagedText(bad) + ' Hãy nhập lại sách này từ tệp rồi làm lại.');
 }
 function normVerses(ch) {
   if (Array.isArray(ch))
@@ -7215,7 +7238,7 @@ function normBible(j) {
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
-  __share('fnMapOf', () => fnMapOf, (v) => (fnMapOf = v)); __share('isVerseBracket', () => isVerseBracket); __share('richText', () => richText, (v) => (richText = v)); __share('secHTML', () => secHTML, (v) => (secHTML = v));
+  __share('FN_REF', () => FN_REF); __share('fnMapOf', () => fnMapOf, (v) => (fnMapOf = v)); __share('isVerseBracket', () => isVerseBracket); __share('richText', () => richText, (v) => (richText = v)); __share('secHTML', () => secHTML, (v) => (secHTML = v));
 /* Nhận dạng văn bản dán vào: số câu, tiêu đề, chú thích, thơ.
    Module thuần: không đụng giao diện, bộ nhớ hay biến của app; kiểm thử chạy thẳng bằng Node (tests/core.test.js). */
 
@@ -7296,6 +7319,14 @@ function secHTML(h, fm) {
     '</div>'
   );
 }
+})();
+(() => {
+/* Nhận dạng văn bản dán vào: tìm số câu, tiêu đề, chú thích cuối → danh sách câu (chỉ bản quản trị).
+   Module thuần: không đụng giao diện, bộ nhớ hay biến của app. */
+})();
+(() => {
+/* Văn bản soạn thảo ↔ danh sách câu (# tiêu đề · dòng trống = đoạn mới · > thơ · * ghi chú in nghiêng), chỉ bản quản trị.
+   Module thuần: không đụng giao diện, bộ nhớ hay biến của app. */
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
@@ -8177,14 +8208,27 @@ async function openBook(name, chapter) {
   pgxAfterOpen(name, t, onShown);
   return r;
 }
+/* Sách hỏng: báo ngay tại chỗ đọc; ô chọn sách vẫn dùng được để sang sách khác. */
+function renderBookDamaged(name) {
+  curBook = null;
+  $('#selBook').value = name;
+  $('#pgBook').textContent = name; // chân trang của chế độ Trang giấy không được còn ghi sách cũ
+  $('#selChap').innerHTML = $('#selVerse').innerHTML = '';
+  $('#bibleText').className = 'reader';
+  $('#bibleText').innerHTML =
+    `<div class="empty"><b>Không mở được sách này</b>${esc(damagedText([name]))} Các sách khác vẫn đọc được.</div>`;
+  $('#chapNav').hidden = true;
+  $('#prevChap').disabled = $('#nextChap').disabled = true; // nút cạnh trang, phím mũi tên và vuốt đều theo hai cờ này
+}
 async function loadAndShowBook(name, chapter) {
   const seq = ++openBookSeq;
   const pre = bkTake(name); // dữ liệu đã nạp sẵn (nếu có) → không phải chờ đọc lại
   let rec = pre ? await pre : null;
   if (!rec && seq === openBookSeq) rec = await dbGet('books', name);
   if (seq !== openBookSeq) return; // đã có lần mở sách khác sau lần này
+  if (rec && isDamagedBook(rec)) return renderBookDamaged(name);
   curBook = rec;
-  if (curBook && curBook.chapters && !BKFX.has(curBook)) {
+  if (curBook && !BKFX.has(curBook)) {
     curBook.chapters.forEach(fixMk);
     BKFX.add(curBook);
   }
@@ -8241,7 +8285,7 @@ async function stepChapter(d) {
   const nb = bibleMeta[idx + d];
   if (!nb) return;
   const rec = await dbGet('books', nb.name);
-  await openBook(nb.name, d > 0 ? 1 : rec ? rec.chapters.length : 1);
+  await openBook(nb.name, d > 0 ? 1 : (rec && !isDamagedBook(rec) && rec.chapters.length) || 1);
 }
 /* Điểm nhấn: câu được tô nền nổi, số câu đổi màu đậm, ~3 giây rồi mờ dần (chế độ Trang giấy: viền đen cho rõ) */
 /* Giữ màu đến khi người đọc chạm / cuộn / bấm phím lần đầu (bỏ qua 0,7 giây đầu vì chính cú nhảy cũng gây cuộn), tối đa 7 giây; sau đó mờ dần */
@@ -10136,7 +10180,7 @@ async function restoreResume() {
   c.innerHTML = `<button type="button" class="rsgo"><span class="rsl">📍 ${(() => {
     const a = rsAgo(RESUME.at);
     return a ? a.charAt(0).toUpperCase() + a.slice(1) + ' bạn đọc đến:' : 'Tiếp tục đọc từ:';
-  })()}</span> <b>${esc(r.book)} ${r.ch}${r.n > 1 ? ':' + r.n : ''}</b> <span class="rsl">›</span></button><button type="button" class="rsx" aria-label="Ẩn">✕</button>`;
+  })()}</span> <b>${esc(r.book)} ${esc(r.ch)}${r.n > 1 ? ':' + esc(r.n) : ''}</b> <span class="rsl">›</span></button><button type="button" class="rsx" aria-label="Ẩn">✕</button>`;
   c.querySelector('.rsgo').onclick = async () => {
     hideResumeChip();
     await goBookmark({ book: r.book, ch: r.ch, n: r.n || 1 });
@@ -10161,7 +10205,7 @@ function markBookmarks() {
   $$('#bibleText .v.bm').forEach((e) => e.classList.remove('bm'));
   if (!curBook) return;
   BM.forEach((b) => {
-    if (b.book !== curBook.name) return;
+    if (b.book !== curBook.name || !(b.ch >= 1 && b.n >= 1)) return; // số câu hỏng thì không dựng được bộ chọn
     const el = pgVerseEl(b.ch, b.n);
     if (el) el.classList.add('bm');
   });
@@ -10260,7 +10304,7 @@ function mkPinHistoryHtml(shown) {
   const rows = PH.slice(0, shown)
     .map(
       (x, i) =>
-        `<div class="bmitem phitem"><button class="bmmain" data-ph="${i}"><b>${esc(x.book)} ${x.ch}:${x.n}</b><small>Ghim ${esc(bmWhen(x.at))} · ${esc(rsAgo(x.at))}</small></button><button class="iconbtn" data-phpin="${i}" aria-label="Ghim lại chỗ này" title="Ghim lại chỗ này">📍</button><button class="iconbtn" data-phdel="${i}" aria-label="Xóa khỏi lịch sử">${MK_X}</button></div>`
+        `<div class="bmitem phitem"><button class="bmmain" data-ph="${i}"><b>${esc(x.book)} ${esc(x.ch)}:${esc(x.n)}</b><small>Ghim ${esc(bmWhen(x.at))} · ${esc(rsAgo(x.at))}</small></button><button class="iconbtn" data-phpin="${i}" aria-label="Ghim lại chỗ này" title="Ghim lại chỗ này">📍</button><button class="iconbtn" data-phdel="${i}" aria-label="Xóa khỏi lịch sử">${MK_X}</button></div>`
     )
     .join('');
   const more =
@@ -10272,7 +10316,7 @@ function mkPinHistoryHtml(shown) {
 
 function mkResumeHtml() {
   if (!RESUME || !bibleMeta.some((m) => m.name === RESUME.book)) return '';
-  return `<div class="bmitem rsitem"><button class="bmmain" data-rsgo="1"><b>📍 Chỗ đọc tiếp · ${esc(RESUME.book)} ${RESUME.ch}${RESUME.n > 1 ? ':' + RESUME.n : ''}</b><span class="bmt">Chạm để mở đúng chỗ đang đọc dở</span><small>${esc(rsAgo(RESUME.at))}</small></button><button class="iconbtn" data-rsdel="1" aria-label="Bỏ chỗ đọc tiếp">${MK_X}</button></div>`;
+  return `<div class="bmitem rsitem"><button class="bmmain" data-rsgo="1"><b>📍 Chỗ đọc tiếp · ${esc(RESUME.book)} ${esc(RESUME.ch)}${RESUME.n > 1 ? ':' + esc(RESUME.n) : ''}</b><span class="bmt">Chạm để mở đúng chỗ đang đọc dở</span><small>${esc(rsAgo(RESUME.at))}</small></button><button class="iconbtn" data-rsdel="1" aria-label="Bỏ chỗ đọc tiếp">${MK_X}</button></div>`;
 }
 
 function mkListHtml() {
@@ -10280,7 +10324,7 @@ function mkListHtml() {
     return '<div class="empty" style="padding:28px 10px"><b>Chưa có vị trí nào</b>Chạm giữ vào một câu để đánh dấu.</div>';
   return BM.map(
     (b, i) =>
-      `<div class="bmitem"><button class="bmmain" data-go="${i}"><b>${esc(b.book)} ${b.ch}:${b.n}</b><span class="bmt">${esc(b.text)}</span><small>${esc(bmWhen(b.at))}</small></button><button class="iconbtn" data-del="${i}" aria-label="Xóa">${MK_X}</button></div>`
+      `<div class="bmitem"><button class="bmmain" data-go="${i}"><b>${esc(b.book)} ${esc(b.ch)}:${esc(b.n)}</b><span class="bmt">${esc(b.text)}</span><small>${esc(bmWhen(b.at))}</small></button><button class="iconbtn" data-del="${i}" aria-label="Xóa">${MK_X}</button></div>`
   ).join('');
 }
 
@@ -10865,7 +10909,7 @@ function lsRender() {
   if (refs.length)
     h += `<div class="lk">🔗 Câu liên kết</div><div class="chips">${refs.map((r, i) => `<button data-ref="${i}">${esc(r.label)}</button>`).join('')}</div>`;
   if (rel.length)
-    h += `<div class="lk">📝 Ghi chú liên quan</div><div class="chips">${rel.map((x, i) => `<button class="rel" data-rel="${i}">${esc(x.book)} ${x.ch}:${esc(lsKey(x))} · ${esc(x.text.slice(0, 24))}${x.text.length > 24 ? '…' : ''}</button>`).join('')}</div>`;
+    h += `<div class="lk">📝 Ghi chú liên quan</div><div class="chips">${rel.map((x, i) => `<button class="rel" data-rel="${i}">${esc(x.book)} ${esc(x.ch)}:${esc(lsKey(x))} · ${esc(x.text.slice(0, 24))}${x.text.length > 24 ? '…' : ''}</button>`).join('')}</div>`;
   box.innerHTML = h;
   box.hidden = !h;
 }
@@ -10889,7 +10933,7 @@ function lsNotesHtml(q) {
       ? rows
           .map(
             ({ b, i }) =>
-              `<div class="bmitem"><button class="bmmain" data-edit="${i}"><b>${esc(b.book)} ${b.ch}:${esc(lsKey(b))}</b><span class="bmt">${esc(b.text)}</span><small>${esc(bmWhen(b.at))}</small></button><button class="iconbtn" data-go="${i}" aria-label="Đến câu" title="Đến câu">📖</button></div>`
+              `<div class="bmitem"><button class="bmmain" data-edit="${i}"><b>${esc(b.book)} ${esc(b.ch)}:${esc(lsKey(b))}</b><span class="bmt">${esc(b.text)}</span><small>${esc(bmWhen(b.at))}</small></button><button class="iconbtn" data-go="${i}" aria-label="Đến câu" title="Đến câu">📖</button></div>`
           )
           .join('')
       : `<div class="empty" style="padding:28px 10px"><b>${LS.length ? 'Không tìm thấy ghi chú nào' : 'Chưa có bài học nào'}</b>${LS.length ? 'Thử từ khóa khác.' : 'Chạm vào câu (hoặc nhiều câu) rồi nhấn giữ để viết.'}</div>`)
@@ -13676,7 +13720,7 @@ lsmLayout();
  *  - Lập chỉ mục trong bộ nhớ lần đầu mở (rồi dùng lại)
  *  - Gõ không dấu → bỏ qua dấu; gõ có dấu → khớp đúng dấu
  * ========================================================= */
-const bs = { idx: null, building: null, res: [], all: [], shown: 0, facet: '', go: null, nt: -1, topKeep: 0 };
+const bs = { idx: null, building: null, res: [], all: [], shown: 0, facet: '', go: null, nt: -1, topKeep: 0, bad: [] };
 const BS_PAGE = 30;
 
 /* Chỉ số sách đầu tiên của Tân Ước (nhận theo tên "Mát-thêu"/"Matthêu"/"Ma-thi-ơ"…; không nhận ra thì suy từ tổng số sách) → -1 nếu không biết */
@@ -13735,6 +13779,7 @@ async function bsBuild() {
       const gen = bs.gen || 0;
       const recs = new Map((await dbAll('books')).map((b) => [b.name, b]));
       const out = [],
+        bad = [], // sách hỏng dữ liệu: bỏ qua và nói rõ tên ở dòng kết quả
         FC = /[\u0300-\u036f]/;
       let t0 = performance.now();
       /* Lập chỉ mục theo từng lát ngắn (~6ms) và nhường luồng chính giữa các lát: không còn đứng máy vài giây trên iPhone cũ
@@ -13742,6 +13787,10 @@ async function bsBuild() {
       for (const m of bibleMeta) {
         const rec = recs.get(m.name);
         if (!rec) continue;
+        if (isDamagedBook(rec)) {
+          bad.push(m.name);
+          continue;
+        }
         for (let ci = 0; ci < rec.chapters.length; ci++) {
           for (const v of rec.chapters[ci]) {
             const t = String(v.t)
@@ -13765,6 +13814,7 @@ async function bsBuild() {
         return bsBuild();
       } // dữ liệu vừa đổi giữa chừng → lập lại
       bs.idx = out;
+      bs.bad = bad;
       bs.building = null;
       return out;
     })();
@@ -14003,6 +14053,9 @@ function bsMore() {
   $('#bsItems').insertAdjacentHTML('beforeend', bsItemsHtml(a, bs.shown));
   bsMoreBtn();
 }
+function bsBadNote(info) {
+  if (bs.bad.length) info.textContent += ' Chưa tìm trong phần hỏng. ' + damagedText(bs.bad);
+}
 function bsRender() {
   const n = bs.res.length,
     info = $('#bsInfo'),
@@ -14013,10 +14066,12 @@ function bsRender() {
     info.textContent = bs.go ? '' : `Không tìm thấy “${q}” trong ${bsScopeLabel()}.`;
     $('#bsItems').innerHTML = bs.go ? '' : bsEmptyHtml();
     $('#bsMore').innerHTML = '';
+    bsBadNote(info);
     return;
   }
   const books = new Set(bs.res.map((e) => e.b)).size;
   info.textContent = `Tìm thấy ${n} câu${books > 1 ? ' trong ' + books + ' sách' : ''} · ${bs.facet || bsScopeLabel()}`;
+  bsBadNote(info);
   bs.shown = Math.min(BS_PAGE, n);
   $('#bsItems').innerHTML = bsItemsHtml(0, bs.shown);
   bsMoreBtn();
@@ -14395,6 +14450,7 @@ function toB64(str) {
 async function buildBooks() {
   const metas = (await dbAll('bookMeta')).sort((a, b) => a.order - b.order),
     recs = await dbAll('books');
+  assertSoundBooks(recs); // thiếu kiểm này thì sách hỏng bị bỏ khỏi tệp sao lưu / bản đẩy lên mà vẫn báo khớp 100%
   const map = new Map(recs.map((b) => [b.name, b]));
   return metas
     .map((m) => ({
@@ -15360,75 +15416,124 @@ function poemLayout(art) {
   art.classList.toggle('poetry', on);
   return on;
 }
-function paperHTML(book, ch, verses, view, idp, flow) {
-  idp = idp || 'v';
-  const print = view !== 'verse';
+/* --- Dựng HTML một chương: đầu chương → từng câu → chú thích có số ở cuối chương --- */
+const paperIsNumFn = (f) => /^\[\d{1,3}\]/.test(String(f).trim());
+/** Chú thích của cả chương: fm tra theo số [n]; showFn = false khi chú thích đã gắn vào dấu [n] (không in lại). */
+function paperNotes(verses) {
   const fm = fnMapOf(verses.flatMap((v) => v.fn || [])),
-    used = new Set(); // chú thích cuối chương nào đã gắn vào dấu [n] thì không in lại ở cuối
+    used = new Set();
   verses.forEach((v) =>
     (String(v.t) + '\n' + String(v.h || '')).replace(/\[(\d{1,3})\]/g, (m, k) => {
       used.add(k);
       return m;
     })
   ); // dấu [n] nằm trong tiêu đề cũng tính là đã gắn
-  const isNumFn = (f) => /^\[\d{1,3}\]/.test(String(f).trim());
   const showFn = (f) => {
     const x = String(f).match(/^\[(\d{1,3})\]/);
     return !(x && fm[x[1]] && used.has(x[1]));
   };
+  return { fm, showFn };
+}
+/* Trang tựa chương 1 như Kinh Thánh in: mỗi dòng của "Tiêu đề trên tên sách" (Enter = xuống dòng) là một hàng chữ in đậm;
+   dòng đầu (khi có từ 2 dòng trở lên, chưa kể chữ "CỦA" cuối) là tên nhóm sách, to, kèm vạch kẻ mảnh ở dưới; các dòng giữa là "SÁCH…" cỡ lớn; chữ "CỦA" ở cuối nhỏ hơn; rồi tên sách thật lớn.
+   Tự tách "SÁCH CỦA" / "SÁCH THỨ NHẤT - CỦA" thành hai hàng; tiêu đề phụ đặt DƯỚI tên sách vẫn giữ kiểu cũ. */
+function paperTitlePage(sub, ch, subIsBelow) {
+  // → { above, below }: hai phần HTML nằm trên và dưới tên sách
+  const ofIdx = sub.findIndex((x) => /^CỦA\s+\S/i.test(x)); // dòng "CỦA GIĂNG" → nằm DƯỚI tên sách như Kinh Thánh in, dòng trước nó nằm trên
+  if (sub.length && +ch === 1 && ofIdx >= 0) return paperTitleAroundName(sub.slice(0, ofIdx), sub.slice(ofIdx));
+  if (sub.length && +ch === 1 && !subIsBelow) return { above: paperTitleAbove(sub.slice()), below: '' };
+  return { above: '', below: '' };
+}
+function paperTitleAroundName(top, bot) {
+  const above = top
+    .map(
+      (x, i) =>
+        `<div class="tpl ${top.length > 1 && i === 0 ? 't1' : 'pt'}">${esc(x)}</div>` +
+        (top.length > 1 && i === 0 ? '<hr class="tprule">' : '')
+    )
+    .join('');
+  return { above, below: bot.map((x) => `<div class="tpl tb">${esc(x)}</div>`).join('') };
+}
+function paperTitleAbove(L) {
+  const cm = L[L.length - 1].match(/^(.*\S)[\s\-–—]+(CỦA)$/i);
+  if (cm) {
+    L[L.length - 1] = cm[1];
+    L.push(cm[2]);
+  }
+  const hasOf = L.length > 1 && /^CỦA$/i.test(L[L.length - 1]),
+    core = hasOf ? L.slice(0, -1) : L;
+  return (
+    core
+      .map(
+        (x, i) =>
+          `<div class="tpl ${core.length > 1 && i === 0 ? 't1' : 't2'}">${esc(x)}</div>` +
+          (core.length > 1 && i === 0 ? '<hr class="tprule">' : '')
+      )
+      .join('') + (hasOf ? `<div class="tpl t3">${esc(L[L.length - 1])}</div>` : '')
+  );
+}
+/** Đầu chương: trang tựa / tên sách / số chương (kiểu cuộn liền từ chương 2 thì gọn lại). */
+function paperHeadHTML(book, ch, print, flow) {
   const sub = String(subOf(book))
     .split('\n')
     .map((x) => x.trim())
     .filter(Boolean);
   const subIsBelow = subBelowOf(book);
-  /* Trang tựa chương 1 như Kinh Thánh in: mỗi dòng của "Tiêu đề trên tên sách" (Enter = xuống dòng) là một hàng chữ in đậm;
-     dòng đầu (khi có từ 2 dòng trở lên, chưa kể chữ "CỦA" cuối) là tên nhóm sách, to, kèm vạch kẻ mảnh ở dưới; các dòng giữa là "SÁCH…" cỡ lớn; chữ "CỦA" ở cuối nhỏ hơn; rồi tên sách thật lớn.
-     Tự tách "SÁCH CỦA" / "SÁCH THỨ NHẤT - CỦA" thành hai hàng; tiêu đề phụ đặt DƯỚI tên sách vẫn giữ kiểu cũ. */
-  let tpHTML = '',
-    tpBottom = '';
-  const ofIdx = sub.findIndex((x) => /^CỦA\s+\S/i.test(x)); // dòng "CỦA GIĂNG" → nằm DƯỚI tên sách như Kinh Thánh in, dòng trước nó nằm trên
-  if (sub.length && +ch === 1 && ofIdx >= 0) {
-    const top = sub.slice(0, ofIdx),
-      bot = sub.slice(ofIdx);
-    tpHTML = top
-      .map(
-        (x, i) =>
-          `<div class="tpl ${top.length > 1 && i === 0 ? 't1' : 'pt'}">${esc(x)}</div>` +
-          (top.length > 1 && i === 0 ? '<hr class="tprule">' : '')
-      )
-      .join('');
-    tpBottom = bot.map((x) => `<div class="tpl tb">${esc(x)}</div>`).join('');
-  } else if (sub.length && +ch === 1 && !subIsBelow) {
-    const L = sub.slice(),
-      cm = L[L.length - 1].match(/^(.*\S)[\s\-–—]+(CỦA)$/i);
-    if (cm) {
-      L[L.length - 1] = cm[1];
-      L.push(cm[2]);
-    }
-    const hasOf = L.length > 1 && /^CỦA$/i.test(L[L.length - 1]),
-      core = hasOf ? L.slice(0, -1) : L;
-    tpHTML =
-      core
-        .map(
-          (x, i) =>
-            `<div class="tpl ${core.length > 1 && i === 0 ? 't1' : 't2'}">${esc(x)}</div>` +
-            (core.length > 1 && i === 0 ? '<hr class="tprule">' : '')
-        )
-        .join('') + (hasOf ? `<div class="tpl t3">${esc(L[L.length - 1])}</div>` : '');
-  }
+  const { above: tpHTML, below: tpBottom } = paperTitlePage(sub, ch, subIsBelow);
   const subHTML =
     !tpHTML && !tpBottom && sub.length && +ch === 1
       ? `<div class="bksub${subIsBelow ? ' below' : ''}">${sub.map(esc).join('<br>')}</div>`
       : '';
   const below = !!subHTML && subIsBelow;
-  let out =
-    flow && +ch > 1
-      ? print
-        ? ''
-        : `<div class="hd"><h3 class="sec">Chương ${esc(ch)}</h3></div>`
-      : `<div class="chhead${tpHTML || tpBottom ? ' tp' : ''}${tpBottom ? ' tp2' : ''}">${tpHTML}${below ? '' : subHTML}<div class="bk">${esc(+ch === 1 ? titleOf(book) : book)}</div>${tpBottom}${below ? subHTML : ''}<div class="ch">Chương ${esc(ch)}</div></div>`;
-  if (!verses.length) return out + '<p class="sub">Chương này chưa có nội dung.</p>';
-  let cur = null;
+  if (flow && +ch > 1) return print ? '' : `<div class="hd"><h3 class="sec">Chương ${esc(ch)}</h3></div>`;
+  return `<div class="chhead${tpHTML || tpBottom ? ' tp' : ''}${tpBottom ? ' tp2' : ''}">${tpHTML}${below ? '' : subHTML}<div class="bk">${esc(+ch === 1 ? titleOf(book) : book)}</div>${tpBottom}${below ? subHTML : ''}<div class="ch">Chương ${esc(ch)}</div></div>`;
+}
+/** Kiểu “Từng câu”: mỗi câu một đoạn, chú thích ngay dưới. */
+function paperLineHTML(v, attrs, num, vt, vm, showFn) {
+  return (
+    `<p class="vline"><span ${attrs}>${num}${richText(vt, vm).replace(/\n/g, '<br>')}</span></p>` +
+    (v.fn || [])
+      .filter(showFn)
+      .map((f) => `<div class="fn${paperIsNumFn(f) ? '' : ' fnv'}">${esc(f)}</div>`)
+      .join('')
+  );
+}
+/** Câu thơ: mỗi dòng một <span> thụt theo q; số chương lớn (dc) đứng NGOÀI các dòng thơ để nằm đúng lề trái. */
+function paperPoemHTML(v, { attrs, dc, num, vt, vm }) {
+  const L = vt.split('\n');
+  let h = 0; // h = số dòng văn xuôi đầu câu (nối thành một đoạn)
+  if (+v.q[0] === 0) {
+    while (h < L.length && +v.q[h] === 0) h++;
+  }
+  const head = h ? `${num}${richText(L.slice(0, h).join(' '), vm)}` : '';
+  return (
+    `<span ${attrs}>${dc}${head}` +
+    L.slice(h)
+      .map((ln, j) => {
+        const k = h + j;
+        return `<span class="pl q${+v.q[k] === 0 ? 0 : Math.max(+v.q[k] || 1, k ? 2 : 1)}">${k === 0 ? num : ''}${richText(nbJoin(ln), vm)}</span>`;
+      })
+      .join('') +
+    '</span>' +
+    (h ? ' ' : '')
+  );
+}
+/** Câu văn xuôi; câu cuối đoạn nối 2 chữ cuối để không bị 1 chữ lẻ xuống dòng. */
+function paperProseHTML(v, next, { attrs, dc, num, vm }) {
+  const paraEnd = !next || next.p || next.h || (Array.isArray(next.q) && next.q.length && +next.q[0] !== 0);
+  return `<span ${attrs}>${dc}${num}${richText(paraEnd ? nbJoin(v.t) : v.t, vm)}</span> `;
+}
+const paperIsPoem = (x) => !!(x && Array.isArray(x.q) && x.q.length);
+/** Số chương chữ lớn ở câu 1 (câu số 1 vẫn hiện đứng sau). */
+function paperDropCap(book, ch, verses, i, print) {
+  const v = verses[i];
+  if (!(print && i === 0 && v.n === 1 && !dcOffOf(book))) return '';
+  return `<span class="dc${paperIsPoem(v) || paperIsPoem(verses[1]) ? ' dcp' : ''}">${esc(ch)}</span>`;
+}
+/* Thân chương. cur = khối đang mở: 'p' (đoạn văn), 'q' (khối thơ) hoặc null. */
+function paperBodyHTML(book, ch, verses, { print, idp, flow, fm, showFn }) {
+  let out = '',
+    cur = null;
   const close = () => {
     if (cur) {
       out += cur === 'p' ? '</p>' : '</div>';
@@ -15443,62 +15548,46 @@ function paperHTML(book, ch, verses, view, idp, flow) {
       close();
       out += secHTML(v.h, vm);
     }
-    const lead = print && i === 0 && v.n === 1 && !dcOffOf(book); // câu 1: số chương chữ lớn, vẫn hiện số câu 1 đứng sau
-    const poemAt = (x) => !!(x && Array.isArray(x.q) && x.q.length);
-    const dc = lead ? `<span class="dc${poemAt(v) || poemAt(verses[1]) ? ' dcp' : ''}">${esc(ch)}</span>` : '';
+    const dc = paperDropCap(book, ch, verses, i, print);
     const num = (v.pre ? richText(v.pre, vm) + ' ' : '') + `<sup class="vn">${v.n}${v.e > v.n ? '–' + v.e : ''}</sup>`; // v.pre = chữ mở đầu đoạn đứng trước số câu (vd "Khi Na-a-man đã lìa khỏi Ê-li-sê, đi cách xa xa, 20 thì…")
     const attrs = `class="v" id="${idp}${v.n}" data-n="${v.n}"${flow ? ` data-ch="${ch}"` : ''}`;
     if (!print) {
       close();
-      out +=
-        `<p class="vline"><span ${attrs}>${num}${richText(vt, vm).replace(/\n/g, '<br>')}</span></p>` +
-        (v.fn || [])
-          .filter(showFn)
-          .map((f) => `<div class="fn${isNumFn(f) ? '' : ' fnv'}">${esc(f)}</div>`)
-          .join('');
+      out += paperLineHTML(v, attrs, num, vt, vm, showFn);
       return;
     }
-    const headP = isPoem && +v.q[0] === 0,
-      want = isPoem && !headP ? 'q' : 'p'; // headP: câu mở đầu bằng văn xuôi (vd "…và nói rằng:") rồi mới tới thơ → phần văn xuôi nối liền đoạn văn trước, chỉ từ dòng thơ đầu tiên mới xuống dòng thụt
+    // câu mở đầu bằng văn xuôi (vd "…và nói rằng:") rồi mới tới thơ → phần văn xuôi nối liền đoạn văn trước, chỉ từ dòng thơ đầu tiên mới xuống dòng thụt
+    const want = isPoem && +v.q[0] !== 0 ? 'q' : 'p';
     if (!cur || cur !== want || v.p) {
       close();
       cur = want;
       out += want === 'p' ? '<p class="para">' : '<div class="poem">';
     }
-    if (isPoem) {
-      const L = vt.split('\n');
-      let h = 0;
-      if (headP) {
-        while (h < L.length && +v.q[h] === 0) h++;
-      } // h = số dòng văn xuôi đầu câu (nối thành một đoạn)
-      const head = h ? `${num}${richText(L.slice(0, h).join(' '), vm)}` : '';
-      out +=
-        `<span ${attrs}>${dc}${head}` +
-        L.slice(h)
-          .map((ln, j) => {
-            const k = h + j;
-            return `<span class="pl q${+v.q[k] === 0 ? 0 : Math.max(+v.q[k] || 1, k ? 2 : 1)}">${k === 0 ? num : ''}${richText(nbJoin(ln), vm)}</span>`;
-          })
-          .join('') +
-        '</span>' +
-        (h ? ' ' : ''); // số chương lớn đứng NGOÀI các dòng thơ để nằm đúng lề trái
-    } else {
-      const nx = verses[i + 1],
-        paraEnd = !nx || nx.p || nx.h || (Array.isArray(nx.q) && nx.q.length && +nx.q[0] !== 0); // câu cuối đoạn: nối 2 chữ cuối để không bị 1 chữ lẻ xuống dòng
-      out += `<span ${attrs}>${dc}${num}${richText(paraEnd ? nbJoin(v.t) : v.t, vm)}</span> `;
-    }
+    const parts = { attrs, dc, num, vt, vm };
+    out += isPoem ? paperPoemHTML(v, parts) : paperProseHTML(v, verses[i + 1], parts);
     /* Ghi chú KHÔNG số (vd "(Phó cho quản phường nhạc…)"): xuống dòng ngay sau câu đó, in nghiêng, cỡ chữ thường — không đẩy xuống cuối chương */
-    const un = (v.fn || []).filter((f) => !isNumFn(f));
+    const un = (v.fn || []).filter((f) => !paperIsNumFn(f));
     if (un.length) {
       close();
       out += un.map((f) => `<div class="fn fnv">${esc(f)}</div>`).join('');
     }
   });
   close();
-  if (print) {
-    const fns = verses.flatMap((v) => v.fn || []).filter((f) => isNumFn(f) && showFn(f));
-    if (fns.length) out += `<div class="fns">${fns.map((f) => `<div class="fn">${esc(f)}</div>`).join('')}</div>`;
-  }
+  return out;
+}
+/** Chú thích có số chưa gắn vào đâu, in ở cuối chương. */
+function paperEndNotesHTML(verses, showFn) {
+  const fns = verses.flatMap((v) => v.fn || []).filter((f) => paperIsNumFn(f) && showFn(f));
+  return fns.length ? `<div class="fns">${fns.map((f) => `<div class="fn">${esc(f)}</div>`).join('')}</div>` : '';
+}
+function paperHTML(book, ch, verses, view, idp, flow) {
+  idp = idp || 'v';
+  const print = view !== 'verse';
+  const { fm, showFn } = paperNotes(verses);
+  let out = paperHeadHTML(book, ch, print, flow);
+  if (!verses.length) return out + '<p class="sub">Chương này chưa có nội dung.</p>';
+  out += paperBodyHTML(book, ch, verses, { print, idp, flow, fm, showFn });
+  if (print) out += paperEndNotesHTML(verses, showFn);
   return refMarkHTML(out); // đánh dấu dòng tham chiếu/chú thích có câu trích dẫn là chạm được (js/editor/verse-viewer.js)
 }
 /*--PURE-END--*/
@@ -16198,41 +16287,95 @@ function makeIcon(size) {
     softFail('offline-pwa', e);
   }
 })();
+(() => {
 /* Nút “Cài app” lên Màn hình chính (độc lập, không đụng vào phần khác) */
+/* không tính 'fullscreen': chế độ toàn màn hình khi đọc trong trình duyệt không phải là đã cài */
+function ktInstStandalone() {
+  try {
+    return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  } catch (e) {
+    return false;
+  }
+}
+const ktInstEls = () => ({
+  sec: document.getElementById('ktInstSec'),
+  grp: document.getElementById('ktInstGrp'),
+  btn: document.getElementById('ktInstBtn'),
+  sub: document.getElementById('ktInstSub'),
+});
+function ktInstRefresh(dp) {
+  try {
+    const e = ktInstEls();
+    if (!e.grp) return;
+    const show = !ktInstStandalone(); // đã chạy từ biểu tượng Màn hình chính → không cần nút
+    e.sec.hidden = !show;
+    e.grp.hidden = !show;
+    if (!show) return;
+    e.btn.textContent = dp ? 'Cài app' : 'Xem cách cài';
+    e.sub.textContent = dp
+      ? 'Bấm “Cài app”, rồi chọn Cài đặt/Thêm. App sẽ có biểu tượng riêng ở Màn hình chính'
+      : 'Mở app như ứng dụng thật, đọc được cả khi không có mạng';
+  } catch (err) {
+    softFail('pwa-install-button.refresh', err);
+  }
+}
+/* Các bước cài, tùy loại máy và trình duyệt đang dùng */
+function ktInstSteps(ua, iOS, inApp) {
+  let steps;
+  if (inApp)
+    steps = [
+      'Bạn đang mở trong trình duyệt của app khác (Zalo, Facebook…), trình duyệt này không cài được.',
+      iOS
+        ? 'Hãy bấm biểu tượng ⋯ hoặc “Mở bằng Safari”, rồi làm lại.'
+        : 'Hãy bấm biểu tượng ⋯ hoặc “Mở bằng Chrome”, rồi làm lại.',
+    ];
+  else if (iOS)
+    steps = [
+      'Dùng trình duyệt Safari (hoặc Chrome trên iPhone).',
+      'Bấm nút Chia sẻ (hình ô vuông có mũi tên đi lên), ở thanh dưới hoặc thanh trên.',
+      'Kéo xuống, chọn “Thêm vào Màn hình chính”.',
+      'Bấm “Thêm” ở góc trên. Biểu tượng Kinh Thánh sẽ hiện ở Màn hình chính.',
+    ];
+  else if (/Android/i.test(ua))
+    steps = [
+      'Bấm nút ⋮ (ba chấm) ở góc trên của Chrome.',
+      'Chọn “Cài đặt ứng dụng” hoặc “Thêm vào Màn hình chính”.',
+      'Bấm “Cài đặt”. Biểu tượng Kinh Thánh sẽ hiện ở Màn hình chính.',
+      'Nếu không thấy mục này: hãy tải lại trang một lần, đợi vài giây rồi thử lại.',
+    ];
+  else
+    steps = [
+      'Trên máy tính, dùng Chrome hoặc Edge.',
+      'Bấm biểu tượng “Cài đặt” (hình màn hình có mũi tên) ở bên phải thanh địa chỉ, hoặc vào menu ⋮ → “Cài đặt Kinh Thánh…”.',
+      'Bấm “Cài đặt”. App sẽ mở thành cửa sổ riêng và có biểu tượng trên máy.',
+      'Nếu không thấy: tải lại trang một lần, đợi vài giây rồi thử lại.',
+    ];
+  return steps;
+}
+/* Hộp hướng dẫn cài tay */
+function ktInstGuide(steps) {
+  const title = 'Cách cài app lên Màn hình chính';
+  const o = document.createElement('div');
+  o.className = 'overlay';
+  o.style.zIndex = '95';
+  o.innerHTML =
+    '<div class="sheet"><h3>' +
+    esc(title) +
+    '</h3><ol style="margin:0 0 14px;padding-left:22px;line-height:1.6">' +
+    steps.map((t) => '<li style="margin:0 0 6px">' + esc(t) + '</li>').join('') +
+    '</ol><div class="btns" style="flex-direction:column"><button class="btn primary" data-k="x" type="button">Đã hiểu</button></div></div>';
+  o.addEventListener('click', (e) => {
+    if (e.target === o || e.target.closest('[data-k="x"]')) o.remove();
+  });
+  document.body.appendChild(o);
+}
 (function () {
   let dp = null; // sự kiện cài đặt của Chrome/Edge/Android (nếu có)
-  const standalone = () => {
-    try {
-      return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-    } catch (e) {
-      return false;
-    }
-  }; // (không tính 'fullscreen': chế độ toàn màn hình khi đọc trong trình duyệt không phải là đã cài)
   const ua = navigator.userAgent || '';
   const iOS = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const inApp = /FBAN|FBAV|FB_IAB|Zalo|Instagram|Line\/|Messenger|MicroMessenger|TikTok/i.test(ua); // trình duyệt nhúng trong app khác: không cài được
-  const els = () => ({
-    sec: document.getElementById('ktInstSec'),
-    grp: document.getElementById('ktInstGrp'),
-    btn: document.getElementById('ktInstBtn'),
-    sub: document.getElementById('ktInstSub'),
-  });
-  function refresh() {
-    try {
-      const e = els();
-      if (!e.grp) return;
-      const show = !standalone(); // đã chạy từ biểu tượng Màn hình chính → không cần nút
-      e.sec.hidden = !show;
-      e.grp.hidden = !show;
-      if (!show) return;
-      e.btn.textContent = dp ? 'Cài app' : 'Xem cách cài';
-      e.sub.textContent = dp
-        ? 'Bấm “Cài app”, rồi chọn Cài đặt/Thêm. App sẽ có biểu tượng riêng ở Màn hình chính'
-        : 'Mở app như ứng dụng thật, đọc được cả khi không có mạng';
-    } catch (err) {
-      softFail('pwa-install-button.refresh', err);
-    }
-  }
+  const refresh = () => ktInstRefresh(dp);
+  const guide = () => ktInstGuide(ktInstSteps(ua, iOS, inApp));
   window.addEventListener('beforeinstallprompt', (ev) => {
     ev.preventDefault();
     dp = ev;
@@ -16247,51 +16390,6 @@ function makeIcon(size) {
       softFail('pwa-install-button', e);
     }
   });
-  function guide() {
-    let title = 'Cách cài app lên Màn hình chính',
-      steps;
-    if (inApp)
-      steps = [
-        'Bạn đang mở trong trình duyệt của app khác (Zalo, Facebook…), trình duyệt này không cài được.',
-        iOS
-          ? 'Hãy bấm biểu tượng ⋯ hoặc “Mở bằng Safari”, rồi làm lại.'
-          : 'Hãy bấm biểu tượng ⋯ hoặc “Mở bằng Chrome”, rồi làm lại.',
-      ];
-    else if (iOS)
-      steps = [
-        'Dùng trình duyệt Safari (hoặc Chrome trên iPhone).',
-        'Bấm nút Chia sẻ (hình ô vuông có mũi tên đi lên), ở thanh dưới hoặc thanh trên.',
-        'Kéo xuống, chọn “Thêm vào Màn hình chính”.',
-        'Bấm “Thêm” ở góc trên. Biểu tượng Kinh Thánh sẽ hiện ở Màn hình chính.',
-      ];
-    else if (/Android/i.test(ua))
-      steps = [
-        'Bấm nút ⋮ (ba chấm) ở góc trên của Chrome.',
-        'Chọn “Cài đặt ứng dụng” hoặc “Thêm vào Màn hình chính”.',
-        'Bấm “Cài đặt”. Biểu tượng Kinh Thánh sẽ hiện ở Màn hình chính.',
-        'Nếu không thấy mục này: hãy tải lại trang một lần, đợi vài giây rồi thử lại.',
-      ];
-    else
-      steps = [
-        'Trên máy tính, dùng Chrome hoặc Edge.',
-        'Bấm biểu tượng “Cài đặt” (hình màn hình có mũi tên) ở bên phải thanh địa chỉ, hoặc vào menu ⋮ → “Cài đặt Kinh Thánh…”.',
-        'Bấm “Cài đặt”. App sẽ mở thành cửa sổ riêng và có biểu tượng trên máy.',
-        'Nếu không thấy: tải lại trang một lần, đợi vài giây rồi thử lại.',
-      ];
-    const o = document.createElement('div');
-    o.className = 'overlay';
-    o.style.zIndex = '95';
-    o.innerHTML =
-      '<div class="sheet"><h3>' +
-      esc(title) +
-      '</h3><ol style="margin:0 0 14px;padding-left:22px;line-height:1.6">' +
-      steps.map((t) => '<li style="margin:0 0 6px">' + esc(t) + '</li>').join('') +
-      '</ol><div class="btns" style="flex-direction:column"><button class="btn primary" data-k="x" type="button">Đã hiểu</button></div></div>';
-    o.addEventListener('click', (e) => {
-      if (e.target === o || e.target.closest('[data-k="x"]')) o.remove();
-    });
-    document.body.appendChild(o);
-  }
   document.addEventListener('click', async (e) => {
     const b = e.target.closest && e.target.closest('#ktInstBtn');
     if (!b) return;
@@ -16317,6 +16415,7 @@ function makeIcon(size) {
     if (e.target.closest && e.target.closest('#btnSettings')) refresh();
   });
   refresh();
+})();
 })();
 function setupPWA() {
   /* Khai báo cài đặt: manifest được tạo bằng mã (blob) ngay lúc chạy, không dùng tệp manifest.webmanifest riêng. */
@@ -16414,18 +16513,8 @@ function ktTop() {
   if (cn) cn.style.height = '';
 }
 
-/* Báo cáo tình trạng bộ nhớ của máy: mỗi nơi lưu (IndexedDB, Cache Storage, localStorage) đang giữ gì – để biết chính xác nơi nào hỏng */
-async function ktDiag() {
-  const L = [],
-    add = (k, v) => L.push(k + ': ' + v);
-  add('Bản app', APP_VERSION);
-  add(
-    'Chạy từ Màn hình chính',
-    navigator.standalone === true || matchMedia('(display-mode: standalone)').matches ? 'có' : 'không (đang ở Safari)'
-  );
-  add('iOS / trình duyệt', (navigator.userAgent.match(/OS ([\d_]+)/) || [])[1] || navigator.userAgent.slice(0, 60));
-  add('Mạng', navigator.onLine ? 'có' : 'không');
-  add('IndexedDB mở được', db ? 'có' : 'KHÔNG');
+/* Từng phần của báo cáo: phần nào lỗi thì ghi lỗi ngay ở dòng của nó, các phần sau vẫn chạy. */
+async function ktDiagIdb(add) {
   if (db) {
     try {
       add('  số sách trong IndexedDB', (await dbAll('bookMeta')).length);
@@ -16433,8 +16522,8 @@ async function ktDiag() {
       add('  đọc IndexedDB', 'lỗi: ' + (e.message || e));
     }
   }
-  add('Chế độ lưu tạm (RAM)', MEM.on ? 'ĐANG BẬT' : 'tắt');
-  add('Tự sửa kho đã chạy', window.ktHealed ? 'có' : 'không');
+}
+async function ktDiagCaches(add) {
   try {
     if (!('caches' in self)) add('Cache Storage', 'không hỗ trợ');
     else {
@@ -16446,6 +16535,8 @@ async function ktDiag() {
   } catch (e) {
     add('Cache Storage', 'lỗi: ' + (e.message || e));
   }
+}
+function ktDiagLocalStorage(add) {
   try {
     let n = 0,
       c = 0;
@@ -16457,6 +16548,8 @@ async function ktDiag() {
   } catch (e) {
     add('localStorage', 'lỗi: ' + (e.message || e));
   }
+}
+async function ktDiagQuota(add) {
   try {
     add(
       'Xin lưu vĩnh viễn',
@@ -16480,13 +16573,9 @@ async function ktDiag() {
   } catch (e) {
     softFail('offline-pwa.ktDiag', e);
   }
-  add(
-    'Service worker điều khiển trang',
-    'serviceWorker' in navigator && navigator.serviceWorker.controller ? 'có' : 'chưa'
-  );
-  add('Đồng bộ gần nhất', SY.at ? new Date(SY.at).toLocaleString('vi-VN') : 'chưa');
-  add('Lỗi đã bỏ qua trong phiên này', softFails);
-  const txt = L.concat(softLog).join('\n');
+}
+/* Hộp hiện báo cáo: chép nội dung hoặc đóng (chạm nền cũng đóng) */
+function ktDiagShow(txt) {
   const o = document.createElement('div');
   o.className = 'overlay';
   o.style.zIndex = '95';
@@ -16501,6 +16590,32 @@ async function ktDiag() {
     copyText(txt).then((ok) => toast(ok ? 'Đã chép' : 'Không chép được'));
   });
   document.body.appendChild(o);
+}
+/* Báo cáo tình trạng bộ nhớ của máy: mỗi nơi lưu (IndexedDB, Cache Storage, localStorage) đang giữ gì – để biết chính xác nơi nào hỏng */
+async function ktDiag() {
+  const L = [],
+    add = (k, v) => L.push(k + ': ' + v);
+  add('Bản app', APP_VERSION);
+  add(
+    'Chạy từ Màn hình chính',
+    navigator.standalone === true || matchMedia('(display-mode: standalone)').matches ? 'có' : 'không (đang ở Safari)'
+  );
+  add('iOS / trình duyệt', (navigator.userAgent.match(/OS ([\d_]+)/) || [])[1] || navigator.userAgent.slice(0, 60));
+  add('Mạng', navigator.onLine ? 'có' : 'không');
+  add('IndexedDB mở được', db ? 'có' : 'KHÔNG');
+  await ktDiagIdb(add);
+  add('Chế độ lưu tạm (RAM)', MEM.on ? 'ĐANG BẬT' : 'tắt');
+  add('Tự sửa kho đã chạy', window.ktHealed ? 'có' : 'không');
+  await ktDiagCaches(add);
+  ktDiagLocalStorage(add);
+  await ktDiagQuota(add);
+  add(
+    'Service worker điều khiển trang',
+    'serviceWorker' in navigator && navigator.serviceWorker.controller ? 'có' : 'chưa'
+  );
+  add('Đồng bộ gần nhất', SY.at ? new Date(SY.at).toLocaleString('vi-VN') : 'chưa');
+  add('Lỗi đã bỏ qua trong phiên này', softFails);
+  ktDiagShow(L.concat(softLog).join('\n'));
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest && e.target.closest('#diagBtn')) ktDiag();
@@ -17204,7 +17319,7 @@ async function pgNbrHTML(d) {
     const nb = bibleMeta[idx + d];
     if (!nb) return null;
     const rec = await dbGet('books', nb.name);
-    if (!rec) return null;
+    if (!rec || isDamagedBook(rec)) return null; // sách hỏng: không dựng sẵn, mở thẳng sẽ có thông báo
     name = nb.name;
     ch = d > 0 ? 1 : rec.chapters.length;
     verses = rec.chapters[ch - 1] || [];
@@ -17584,37 +17699,24 @@ async function pgFlip0(dir, dur) {
   }
 }
 })();
+(() => {
 /* Trang giấy, phần 4: vuốt, chạm, lăn chuột và phím. */
-(function () {
-  const view = $('#pgView');
-  let t0 = 0;
-  view.addEventListener(
-    'mousedown',
-    () => {
-      t0 = Date.now();
-    },
-    true
-  ); // chuột: t0 chỉ được ghi ở touchstart nên bấm dải trên bằng chuột không hiện thanh công cụ
-  /* Cú vuốt ngay lúc trang trước còn đang lật (hoặc quá ngắn/nhanh để kịp khóa) không bị nuốt: xếp hàng rồi lật nối tiếp */
-  const turns = flipQueue({
-    ready: () => !pg.busy && !swipe.dragging(),
-    alive: () => pgOn() && !document.querySelector('.vmenu-bg'),
-    turn: (dir, hurry) => pgFlip(dir, hurry ? FLIP_MS.hurry : FLIP_MS.tap),
-    wait: (fn) => setTimeout(fn, 16),
-  });
-  const quick = (s, ms) => {
-    const dx = s.lx - s.x,
-      dy = s.ly - s.y;
-    return ms <= 450 && Math.abs(dx) >= 24 && Math.abs(dx) >= Math.abs(dy) * 1.2 ? (dx < 0 ? 1 : -1) : 0;
-  };
-  /* Cú vuốt nhanh/ngắn chưa kịp khóa hướng, hoặc vuốt lúc trang trước còn đang lật → xếp hàng */
-  const queueQuick = (s, ms) => {
-    const d = quick(s, ms);
-    if (!d) return;
-    pg.swallow = Date.now() + 160;
-    turns.push(d);
-  };
-  const swipe = swipeTracker({
+/* Cú vuốt nhanh/ngắn: trả hướng lật (1 / -1), 0 nếu không tính. */
+function pgInputQuick(s, ms) {
+  const dx = s.lx - s.x,
+    dy = s.ly - s.y;
+  return ms <= 450 && Math.abs(dx) >= 24 && Math.abs(dx) >= Math.abs(dy) * 1.2 ? (dx < 0 ? 1 : -1) : 0;
+}
+/* Cú vuốt nhanh/ngắn chưa kịp khóa hướng, hoặc vuốt lúc trang trước còn đang lật → xếp hàng */
+function pgInputQueue(turns, s, ms) {
+  const d = pgInputQuick(s, ms);
+  if (!d) return;
+  pg.swallow = Date.now() + 160;
+  turns.push(d);
+}
+/** Cách nhận và vẽ cú vuốt lật của Trang giấy. */
+function pgInputSwipe(turns) {
+  return swipeTracker({
     /* Ngưỡng chống run tay: chạm / giữ nhẹ mà ngón nhích vài điểm ảnh KHÔNG bị tính là vuốt.
        Vuốt nhanh vẫn nhạy (9px); giữ lâu hơn 0,22 giây thì cần nhích hẳn 18px mới coi là vuốt. */
     judge: (adx, ady, age) => {
@@ -17648,7 +17750,7 @@ async function pgFlip0(dir, dur) {
     drag: () => {},
     loose: (s, ms, cancelled) => {
       if (cancelled || (!s.late && document.querySelector('.vmenu-bg'))) return;
-      queueQuick(s, ms);
+      pgInputQueue(turns, s, ms);
     },
     lifted: () => {
       pg.swallow = Date.now() + 160;
@@ -17656,117 +17758,132 @@ async function pgFlip0(dir, dur) {
     aborted: () => {},
     failed: (err) => softFail('paper.swipe', err),
   });
+}
+/* Chạm xuống: bắt đầu theo dõi cú vuốt. `io`: { view, swipe, gesture, turns, t0 } */
+function pgInputTouchStart(io, e) {
+  const onBackdrop = (pg.busy || io.turns.size() > 0) && e.target === document.body;
+  if (!io.view.contains(e.target) && !onBackdrop) return;
+  io.t0 = Date.now();
+  pg.touching = true;
+  const one = e.touches.length === 1;
+  if (one) followTouch(e, io.gesture);
+  if (!pg.busy) pg.swallow = 0; // chạm mới → không còn nuốt cú chạm (trước đây phải bấm 2 lần)
+  const waiting = pg.busy || io.turns.size() > 0;
+  if (!pgOn() || !one || (waiting && document.querySelector('.vmenu-bg'))) {
+    io.swipe.start(e, null);
+    return;
+  }
+  if (waiting) {
+    io.swipe.start(e, { late: true });
+    return;
+  }
+  pgSync();
+  io.swipe.start(e, { width: innerWidth * 0.7 });
+  if (pg.prep.key !== pgKey()) {
+    clearTimeout(pg.prepT);
+    pgPrepNow();
+  } // chưa kịp dựng sẵn → dựng ngay khi vừa chạm
+}
+/* Chạm dải trên cùng = hiện/ẩn thanh công cụ */
+function pgInputClick(io, e) {
+  if (!pgOn()) return;
+  if (pg.busy || Date.now() < (pg.swallow || 0)) {
+    e.stopPropagation();
+    e.preventDefault();
+    return;
+  }
+  if (e.target.closest('.fnk,.fnx,.rfk')) return; // chú thích hiện bằng khung nổi: không dàn trang lại → chữ không nhảy
+  if (Date.now() - io.t0 > 480) return; // giữ lâu: để menu chạm giữ xử lý
+  const cl = document.body.classList,
+    eat = () => {
+      e.stopPropagation();
+      e.preventDefault();
+    };
+  if (cl.contains('pgchrome')) {
+    cl.remove('pgchrome');
+    return eat();
+  }
+  if (e.clientY < 64) {
+    cl.add('pgchrome');
+    return eat();
+  }
+  /* Đã bỏ chạm mép trái/phải để lật trang (dễ chạm nhầm): chỉ lật bằng vuốt, phím ← → hoặc lăn chuột */
+}
+/* Laptop: lăn chuột / vuốt hai ngón. `W`: { last, flipAt } */
+function pgInputWheel(W, e) {
+  // mỗi lần cuộn chỉ lật ĐÚNG 1 trang: quán tính của touchpad (dòng sự kiện liên tục) bị bỏ qua
+  if (!pgOn()) return;
+  e.preventDefault();
+  const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX,
+    now = Date.now();
+  const gap = now - W.last;
+  W.last = now;
+  if (pg.busy || Math.abs(d) < 8) return;
+  if (gap < 220 && W.flipAt && now - W.flipAt < 1800) return; // vẫn là cùng một cú vuốt/quán tính
+  if (now - W.flipAt < 450) return;
+  W.flipAt = now;
+  pgFlip(d > 0 ? 1 : -1);
+}
+function pgInputKey(turns, e) {
+  if (!pgOn() || e.altKey || e.ctrlKey || e.metaKey) return;
+  const a = document.activeElement;
+  if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+  if (e.repeat) {
+    if (/^(ArrowRight|ArrowLeft|PageDown|PageUp| )$/.test(e.key)) e.preventDefault();
+    return;
+  }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+    e.preventDefault();
+    turns.push(1);
+  } // 2026.12.10a: phím bấm lúc trang trước còn đang lật không bị bỏ rơi (trước đây phải bấm lần nữa)
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    e.preventDefault();
+    turns.push(-1);
+  }
+}
+/* Cửa sổ đổi cỡ: dàn lại sau khi yên 180ms. */
+function pgInputResize(swipe) {
+  if (pg._dim === innerWidth + 'x' + innerHeight && pg.pages >= 1 && !pg.dirty)
+    return; /* 2026.12.11e: cửa sổ trở về đúng cỡ lần đo trước (bàn phím hạ) → không dàn lại */
+  if (!pg.busy && !swipe.dragging() && !window.ktKbFocus) pgRefresh();
+}
+(function () {
+  const io = { view: $('#pgView'), t0: 0, turns: null, swipe: null, gesture: null };
+  const view = io.view;
+  view.addEventListener(
+    'mousedown',
+    () => {
+      io.t0 = Date.now();
+    },
+    true
+  ); // chuột: t0 chỉ được ghi ở touchstart nên bấm dải trên bằng chuột không hiện thanh công cụ
+  /* Cú vuốt ngay lúc trang trước còn đang lật (hoặc quá ngắn/nhanh để kịp khóa) không bị nuốt: xếp hàng rồi lật nối tiếp */
+  const turns = (io.turns = flipQueue({
+    ready: () => !pg.busy && !io.swipe.dragging(),
+    alive: () => pgOn() && !document.querySelector('.vmenu-bg'),
+    turn: (dir, hurry) => pgFlip(dir, hurry ? FLIP_MS.hurry : FLIP_MS.tap),
+    wait: (fn) => setTimeout(fn, 16),
+  }));
+  const swipe = (io.swipe = pgInputSwipe(turns));
   const lift = (done) => (e) => {
     pg.touching = false;
     done(e);
   };
-  const gesture = { move: swipe.gesture.move, end: lift(swipe.gesture.end), cancel: lift(swipe.gesture.cancel) };
+  io.gesture = { move: swipe.gesture.move, end: lift(swipe.gesture.end), cancel: lift(swipe.gesture.cancel) };
   /* Nghe ở document: đang lật thì trang thật bị co/ẩn nên ngón tay chạm trúng NỀN (body) chứ không phải vùng đọc —
      nếu chỉ nghe trên vùng đọc thì cú vuốt đó mất. */
-  document.addEventListener(
-    'touchstart',
-    (e) => {
-      const onBackdrop = (pg.busy || turns.size() > 0) && e.target === document.body;
-      if (!view.contains(e.target) && !onBackdrop) return;
-      t0 = Date.now();
-      pg.touching = true;
-      const one = e.touches.length === 1;
-      if (one) followTouch(e, gesture);
-      if (!pg.busy) pg.swallow = 0; // chạm mới → không còn nuốt cú chạm (trước đây phải bấm 2 lần)
-      const waiting = pg.busy || turns.size() > 0;
-      if (!pgOn() || !one || (waiting && document.querySelector('.vmenu-bg'))) {
-        swipe.start(e, null);
-        return;
-      }
-      if (waiting) {
-        swipe.start(e, { late: true });
-        return;
-      }
-      pgSync();
-      swipe.start(e, { width: innerWidth * 0.7 });
-      if (pg.prep.key !== pgKey()) {
-        clearTimeout(pg.prepT);
-        pgPrepNow();
-      } // chưa kịp dựng sẵn → dựng ngay khi vừa chạm
-    },
-    { passive: true }
-  );
-  view.addEventListener(
-    'click',
-    (e) => {
-      // chạm dải trên cùng = hiện/ẩn thanh công cụ
-      if (!pgOn()) return;
-      if (pg.busy || Date.now() < (pg.swallow || 0)) {
-        e.stopPropagation();
-        e.preventDefault();
-        return;
-      }
-      if (e.target.closest('.fnk,.fnx,.rfk')) return; // chú thích hiện bằng khung nổi: không dàn trang lại → chữ không nhảy
-      if (Date.now() - t0 > 480) return; // giữ lâu: để menu chạm giữ xử lý
-      const cl = document.body.classList,
-        eat = () => {
-          e.stopPropagation();
-          e.preventDefault();
-        };
-      if (cl.contains('pgchrome')) {
-        cl.remove('pgchrome');
-        return eat();
-      }
-      if (e.clientY < 64) {
-        cl.add('pgchrome');
-        return eat();
-      }
-      /* Đã bỏ chạm mép trái/phải để lật trang (dễ chạm nhầm): chỉ lật bằng vuốt, phím ← → hoặc lăn chuột */
-    },
-    true
-  );
-  let wheelLast = 0,
-    wheelFlipAt = 0; // laptop: lăn chuột / vuốt hai ngón
-  view.addEventListener(
-    'wheel',
-    (e) => {
-      // mỗi lần cuộn chỉ lật ĐÚNG 1 trang: quán tính của touchpad (dòng sự kiện liên tục) bị bỏ qua
-      if (!pgOn()) return;
-      e.preventDefault();
-      const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX,
-        now = Date.now();
-      const gap = now - wheelLast;
-      wheelLast = now;
-      if (pg.busy || Math.abs(d) < 8) return;
-      if (gap < 220 && wheelFlipAt && now - wheelFlipAt < 1800) return; // vẫn là cùng một cú vuốt/quán tính
-      if (now - wheelFlipAt < 450) return;
-      wheelFlipAt = now;
-      pgFlip(d > 0 ? 1 : -1);
-    },
-    { passive: false }
-  );
+  document.addEventListener('touchstart', (e) => pgInputTouchStart(io, e), { passive: true });
+  view.addEventListener('click', (e) => pgInputClick(io, e), true);
+  const wheel = { last: 0, flipAt: 0 };
+  view.addEventListener('wheel', (e) => pgInputWheel(wheel, e), { passive: false });
   $('#pgFoot').addEventListener('click', () => document.body.classList.toggle('pgchrome'));
   let rsT;
   addEventListener('resize', () => {
     clearTimeout(rsT);
-    rsT = setTimeout(() => {
-      if (pg._dim === innerWidth + 'x' + innerHeight && pg.pages >= 1 && !pg.dirty)
-        return; /* 2026.12.11e: cửa sổ trở về đúng cỡ lần đo trước (bàn phím hạ) → không dàn lại */
-      if (!pg.busy && !swipe.dragging() && !window.ktKbFocus) pgRefresh();
-    }, 180);
+    rsT = setTimeout(() => pgInputResize(swipe), 180);
   });
-  addEventListener('keydown', (e) => {
-    if (!pgOn() || e.altKey || e.ctrlKey || e.metaKey) return;
-    const a = document.activeElement;
-    if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
-    if (e.repeat) {
-      if (/^(ArrowRight|ArrowLeft|PageDown|PageUp| )$/.test(e.key)) e.preventDefault();
-      return;
-    }
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
-      e.preventDefault();
-      turns.push(1);
-    } // 2026.12.10a: phím bấm lúc trang trước còn đang lật không bị bỏ rơi (trước đây phải bấm lần nữa)
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-      e.preventDefault();
-      turns.push(-1);
-    }
-  });
+  addEventListener('keydown', (e) => pgInputKey(turns, e));
+})();
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
@@ -18228,7 +18345,7 @@ function pgxBandLines(M, g, lh) {
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
-  __share('pgxLayout', () => pgxLayout, (v) => (pgxLayout = v));
+  __share('PGX_FOLLOW', () => PGX_FOLLOW, (v) => (PGX_FOLLOW = v)); __share('pgxCandOk', () => pgxCandOk); __share('pgxCapOf', () => pgxCapOf); __share('pgxFill', () => pgxFill, (v) => (pgxFill = v)); __share('pgxFillCap', () => pgxFillCap, (v) => (pgxFillCap = v)); __share('pgxLayout', () => pgxLayout, (v) => (pgxLayout = v)); __share('pgxRun', () => pgxRun, (v) => (pgxRun = v));
 /* Trang giấy PGX, phần 2: phân trang bằng số học. */
 /* ───────────── PGX: phân trang bằng số học ───────────── */
 const PGX_ORPH = 2,
@@ -18428,134 +18545,8 @@ function pgxLayout0(M, g) {
   M.band = band;
   const XG = new Uint8Array(M.nb),
     FL = new Uint8Array(M.nb); // XG: dòng trống thêm trước khối; FL: cụm tiêu đề được phép đi cùng chỉ 1 dòng (khi đẩy cả cụm sang cột sau làm hụt quá nhiều)
-  /* Phân trang một đoạn của dòng chảy: từ (start, from0) tới stop (hoặc hết sách); bandL = số dòng băng tên chương ở trang đầu của đoạn.
-     Có câu cần ở đầu trang thì đoạn trước dừng ở đó (trang cuối của đoạn được chia đều hai cột như trang cuối sách) và đoạn sau bắt đầu một trang mới. */
-  const seg = (start, from0, stop, bandL) => {
-    const HP = new Map(); // trang có chiều cao riêng (thấp hơn) để hai cột đều nhau khi cột phải không bù nổi
-    const baseH = (p) => (p === 0 ? n - bandL : n); // số dòng của một trang đầy
-    const hOf = (p) => (HP.has(p) ? HP.get(p) : baseH(p));
-    const capOf = (ci) => hOf(ci >> 1);
-    let cols = null;
-    const bad = (cols, skip) => {
-      // cột đầu tiên mà phần dư KHÔNG bù nổi bằng dòng trống trong cột
-      const lp = Math.ceil(cols.length / 2) - 1;
-      for (let ci = 0; ci < 2 * lp; ci++) {
-        const c = cols[ci],
-          sl = c.cap - c.used;
-        if (sl > 0.01 && !skip.has(ci) && sl > pgxFillCap(c, M.K, XG) + 0.75 * c.s.length) return ci;
-      }
-      return -1;
-    };
-    if (M.nb > start) {
-      const skip = new Set();
-      let it = 0;
-      for (;;) {
-        cols = pgxRun(M, start, from0, capOf, XG, FL, stop);
-        const ci = bad(cols, skip);
-        if (ci < 0 || ++it > 4000) break;
-        let done = false,
-          tries = 0; // nới thêm 1 dòng trống ở một khoảng cách phía trước; chỉ nhận nếu không làm hỏng cột nào trước đó
-        for (let x = ci; x >= 0 && x >= ci - 3 && !done; x--) {
-          const c = cols[x];
-          for (let i = c.s.length - 1; i >= 1 && !done && tries < 24; i--) {
-            const s = c.s[i];
-            if (s[1] === 0 && pgxCandOk(M.K, s[0]) && XG[s[0]] < pgxCapOf(M.K, s[0], null)) {
-              tries++;
-              XG[s[0]]++;
-              const r = pgxRun(M, start, from0, capOf, XG, FL, stop),
-                nb = bad(r, skip);
-              if (nb < 0 || nb > ci) done = true;
-              else XG[s[0]]--;
-            }
-          }
-        }
-        if (!done && PGX_FOLLOW > 1) {
-          // cột hụt vì cụm tiêu đề bị đẩy sang cột sau: cho cụm đó đi cùng 1 dòng thay vì 2
-          const nx = cols[ci + 1],
-            b = nx && nx.s.length ? nx.s[0][0] : -1;
-          if (b >= 0 && nx.s[0][1] === 0 && M.K[b] === K_HD && !FL[b]) {
-            FL[b] = 1;
-            const r = pgxRun(M, start, from0, capOf, XG, FL, stop),
-              nb = bad(r, skip);
-            if (nb < 0 || nb > ci) done = true;
-            else FL[b] = 0;
-          }
-        }
-        if (!done && ci & 1) {
-          // cột phải hụt không bù nổi: hạ chiều cao cả trang, dồn dòng từ cột trái sang cho hai cột sâu bằng nhau
-          const p = ci >> 1,
-            h0 = hOf(p),
-            okc = (c) => {
-              const sl = c.cap - c.used;
-              return sl < 0.01 || sl <= pgxFillCap(c, M.K, XG) + 0.75 * c.s.length;
-            };
-          for (let h = h0 - 1; h >= Math.max(3, Math.ceil(h0 / 2)) && !done; h--) {
-            HP.set(p, h);
-            const r = pgxRun(M, start, from0, capOf, XG, FL, stop);
-            if (r.length > 2 * p + 1 && okc(r[2 * p]) && okc(r[2 * p + 1])) done = true;
-            else HP.delete(p);
-          }
-        }
-        if (!done) skip.add(ci);
-      }
-    } else cols = [{ cap: n - bandL, used: 0, s: [] }];
-    const P = Math.ceil(cols.length / 2),
-      lp = P - 1,
-      A = cols[2 * lp],
-      B = cols[2 * lp + 1],
-      capP = lp === 0 ? n - bandL : n;
-    const pageH = new Array(P).fill(0).map((_, p) => hOf(p));
-    const T = A.used + (B ? B.used : 0);
-    if (A.s.length && (B || T > 5)) {
-      // trang cuối sách: chia đều hai cột
-      const b0 = A.s[0][0],
-        f0 = A.s[0][1];
-      let c2 = Math.max(3, Math.ceil(T / 2)),
-        res = null;
-      let first = null;
-      const okc = (c, h) => {
-        const sl = h - c.used;
-        return sl < 0.01 || sl <= pgxFillCap(c, M.K, XG) + 0.75 * c.s.length || h / (h - sl) <= 1.2;
-      };
-      for (; c2 <= capP; c2++) {
-        const r = pgxRun(M, b0, f0, () => c2, XG, FL, stop);
-        if (r.length <= 2) {
-          if (!first) first = r;
-          const h = Math.max(r[0].used, r[1] ? r[1].used : 0);
-          if (r.every((c) => okc(c, h))) {
-            res = r;
-            break;
-          }
-        }
-      }
-      if (!res) res = first;
-      if (res) {
-        cols.splice(2 * lp);
-        cols.push(...res);
-        pageH[lp] = Math.max(res[0].used, res[1] ? res[1].used : 0);
-      }
-    } else pageH[lp] = A.used;
-    for (let p = 0; p < P; p++) {
-      const ca = cols[2 * p],
-        cb = cols[2 * p + 1],
-        h = pageH[p];
-      if (p < lp || (cb && p === lp)) {
-        pgxFill(ca, h, M.K, XG);
-        if (cb) pgxFill(cb, h, M.K, XG);
-      }
-    }
-    const pages = [];
-    for (let p = 0; p < P; p++)
-      pages.push({
-        A: cols[2 * p],
-        B: cols[2 * p + 1] || null,
-        h: pageH[p],
-        k: p < lp ? baseH(p) / pageH[p] : 1,
-        band: p === 0 ? bandL : 0,
-      }); // k: trang hạ chiều cao thì giãn đều khoảng cách dòng của CẢ trang để vẫn đầy trang, hai cột cùng nhịp dòng
-    return pages;
-  };
-  M.pages = jump ? seg(start, 0, jump, band).concat(seg(jump[0], jump[1], null, 0)) : seg(start, 0, null, band);
+  const part = (start, from0, stop, bandL) => pgxSegment({ M, n, XG, FL, start, from0, stop, bandL, HP: new Map() });
+  M.pages = jump ? part(start, 0, jump, band).concat(part(jump[0], jump[1], null, 0)) : part(start, 0, null, band);
   M.xg = XG;
   pgxTables(M);
   return true;
@@ -18609,6 +18600,160 @@ function pgxTables(M) {
   M.cr = cr;
   M.pv = pv;
   M.pfirst = pfirst;
+}
+})();
+(() => {
+  const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
+  __share('pgxSegment', () => pgxSegment, (v) => (pgxSegment = v));
+/* Trang giấy PGX: phân trang một đoạn của dòng chảy, cân hai cột. */
+/* Đoạn chạy từ (start, from0) tới stop (hoặc hết sách); bandL = số dòng băng tên chương ở trang đầu của đoạn.
+   Có câu cần ở đầu trang thì đoạn trước dừng ở đó (trang cuối của đoạn được chia đều hai cột như trang cuối sách) và đoạn sau bắt đầu một trang mới.
+   `G` là một đoạn: { M, n, XG, FL, start, from0, stop, bandL, HP }
+   XG: dòng trống thêm trước khối; FL: cụm tiêu đề được đi cùng chỉ 1 dòng; HP: trang có chiều cao riêng (thấp hơn) để hai cột đều nhau khi cột phải không bù nổi. */
+const pgxBaseH = (G, p) => (p === 0 ? G.n - G.bandL : G.n); // số dòng của một trang đầy
+const pgxPageH = (G, p) => (G.HP.has(p) ? G.HP.get(p) : pgxBaseH(G, p));
+const pgxSegRun = (G) => pgxRun(G.M, G.start, G.from0, (ci) => pgxPageH(G, ci >> 1), G.XG, G.FL, G.stop);
+/** Phần dư của cột có bù nổi bằng dòng trống trong cột không. */
+function pgxColFits(G, c) {
+  const sl = c.cap - c.used;
+  return sl < 0.01 || sl <= pgxFillCap(c, G.M.K, G.XG) + 0.75 * c.s.length;
+}
+/** Cột đầu tiên (không tính trang cuối) mà phần dư KHÔNG bù nổi; -1 nếu không có. */
+function pgxBadColumn(G, cols, skip) {
+  const lp = Math.ceil(cols.length / 2) - 1;
+  for (let ci = 0; ci < 2 * lp; ci++) if (!skip.has(ci) && !pgxColFits(G, cols[ci])) return ci;
+  return -1;
+}
+/** Chạy lại sau một thay đổi thử: true nếu không còn cột hỏng nào từ cột ci trở về trước. */
+function pgxImproved(G, ci, skip) {
+  const nb = pgxBadColumn(G, pgxSegRun(G), skip);
+  return nb < 0 || nb > ci;
+}
+/** Cách 1: nới thêm 1 dòng trống ở một khoảng cách phía trước; chỉ nhận nếu không làm hỏng cột nào trước đó. */
+function pgxTryBlankLine(G, cols, ci, skip) {
+  const { M, XG } = G;
+  let tries = 0;
+  for (let x = ci; x >= 0 && x >= ci - 3; x--) {
+    const c = cols[x];
+    for (let i = c.s.length - 1; i >= 1 && tries < 24; i--) {
+      const s = c.s[i];
+      if (s[1] === 0 && pgxCandOk(M.K, s[0]) && XG[s[0]] < pgxCapOf(M.K, s[0], null)) {
+        tries++;
+        XG[s[0]]++;
+        if (pgxImproved(G, ci, skip)) return true;
+        XG[s[0]]--;
+      }
+    }
+  }
+  return false;
+}
+/** Cách 2: cột hụt vì cụm tiêu đề bị đẩy sang cột sau → cho cụm đó đi cùng 1 dòng thay vì 2. */
+function pgxTryShortFollow(G, cols, ci, skip) {
+  const { M, FL } = G;
+  const nx = cols[ci + 1],
+    b = nx && nx.s.length ? nx.s[0][0] : -1;
+  if (!(b >= 0 && nx.s[0][1] === 0 && M.K[b] === K_HD && !FL[b])) return false;
+  FL[b] = 1;
+  if (pgxImproved(G, ci, skip)) return true;
+  FL[b] = 0;
+  return false;
+}
+/** Cách 3 (cột phải hụt): hạ chiều cao cả trang, dồn dòng từ cột trái sang cho hai cột sâu bằng nhau. */
+function pgxTryLowerPage(G, ci) {
+  const p = ci >> 1,
+    h0 = pgxPageH(G, p);
+  for (let h = h0 - 1; h >= Math.max(3, Math.ceil(h0 / 2)); h--) {
+    G.HP.set(p, h);
+    const r = pgxSegRun(G);
+    if (r.length > 2 * p + 1 && pgxColFits(G, r[2 * p]) && pgxColFits(G, r[2 * p + 1])) return true;
+    G.HP.delete(p);
+  }
+  return false;
+}
+/** Xếp chữ vào cột, sửa dần từng cột hụt bằng ba cách trên. */
+function pgxColumns(G) {
+  if (!(G.M.nb > G.start)) return [{ cap: G.n - G.bandL, used: 0, s: [] }];
+  const skip = new Set();
+  let cols,
+    it = 0;
+  for (;;) {
+    cols = pgxSegRun(G);
+    const ci = pgxBadColumn(G, cols, skip);
+    if (ci < 0 || ++it > 4000) return cols;
+    const done =
+      pgxTryBlankLine(G, cols, ci, skip) ||
+      (PGX_FOLLOW > 1 && pgxTryShortFollow(G, cols, ci, skip)) ||
+      (!!(ci & 1) && pgxTryLowerPage(G, ci));
+    if (!done) skip.add(ci);
+  }
+}
+/** Trang cuối của đoạn: cột thấp nhất chứa đủ chữ trong hai cột (không có thì lấy lần vừa trang đầu tiên). */
+function pgxEvenColumns(G, A, T, capP) {
+  const { M, XG } = G,
+    b0 = A.s[0][0],
+    f0 = A.s[0][1];
+  let first = null;
+  const okc = (c, h) => {
+    const sl = h - c.used;
+    return sl < 0.01 || sl <= pgxFillCap(c, M.K, XG) + 0.75 * c.s.length || h / (h - sl) <= 1.2;
+  };
+  for (let c2 = Math.max(3, Math.ceil(T / 2)); c2 <= capP; c2++) {
+    const r = pgxRun(M, b0, f0, () => c2, XG, G.FL, G.stop);
+    if (r.length <= 2) {
+      if (!first) first = r;
+      const h = Math.max(r[0].used, r[1] ? r[1].used : 0);
+      if (r.every((c) => okc(c, h))) return r;
+    }
+  }
+  return first;
+}
+/** Chia đều hai cột ở trang cuối (sửa `cols` tại chỗ); trả về chiều cao từng trang. */
+function pgxBalanceLast(G, cols) {
+  const P = Math.ceil(cols.length / 2),
+    lp = P - 1,
+    A = cols[2 * lp],
+    B = cols[2 * lp + 1];
+  const pageH = new Array(P).fill(0).map((_, p) => pgxPageH(G, p));
+  const T = A.used + (B ? B.used : 0);
+  if (A.s.length && (B || T > 5)) {
+    const res = pgxEvenColumns(G, A, T, pgxBaseH(G, lp));
+    if (res) {
+      cols.splice(2 * lp);
+      cols.push(...res);
+      pageH[lp] = Math.max(res[0].used, res[1] ? res[1].used : 0);
+    }
+  } else pageH[lp] = A.used;
+  return pageH;
+}
+/** Bù phần dư cuối cột cho mọi trang (trang cuối chỉ bù khi có đủ hai cột). */
+function pgxFillPages(G, cols, pageH) {
+  const P = pageH.length,
+    lp = P - 1;
+  for (let p = 0; p < P; p++) {
+    const ca = cols[2 * p],
+      cb = cols[2 * p + 1],
+      h = pageH[p];
+    if (p < lp || (cb && p === lp)) {
+      pgxFill(ca, h, G.M.K, G.XG);
+      if (cb) pgxFill(cb, h, G.M.K, G.XG);
+    }
+  }
+}
+function pgxSegment(G) {
+  const cols = pgxColumns(G),
+    pageH = pgxBalanceLast(G, cols);
+  pgxFillPages(G, cols, pageH);
+  const P = pageH.length;
+  const pages = [];
+  for (let p = 0; p < P; p++)
+    pages.push({
+      A: cols[2 * p],
+      B: cols[2 * p + 1] || null,
+      h: pageH[p],
+      k: p < P - 1 ? pgxBaseH(G, p) / pageH[p] : 1,
+      band: p === 0 ? G.bandL : 0,
+    }); // k: trang hạ chiều cao thì giãn đều khoảng cách dòng của CẢ trang để vẫn đầy trang, hai cột cùng nhịp dòng
+  return pages;
 }
 })();
 (() => {
@@ -18783,7 +18928,7 @@ async function pgxModelOf(name) {
   const g = pgxGeom();
   if (!g) return null;
   const rec = await dbGet('books', name);
-  if (!rec || !rec.chapters || !rec.chapters.length) return null;
+  if (!rec || isDamagedBook(rec) || !rec.chapters.length) return null;
   rec.chapters.forEach(fixMk);
   return pgxEnsure(rec, g);
 }
@@ -19000,7 +19145,7 @@ async function pgxWarm() {
       const nb = bibleMeta[idx + d];
       if (!nb) continue;
       const rec = await dbGet('books', nb.name);
-      if (!rec || !rec.chapters || !rec.chapters.length) continue;
+      if (!rec || isDamagedBook(rec) || !rec.chapters.length) continue;
       rec.chapters.forEach(fixMk);
       if (pgxGet(rec, g)) continue;
       await pgxStoreLoad(rec);
@@ -19183,19 +19328,19 @@ async function dtImport(file) {
   }
   return dtApply(j, 'Tệp này');
 }
-async function dtApply(j, srcName) {
-  // khôi phục từ một đối tượng dữ liệu (file JSON hoặc bản sao lưu trong máy)
-  if (!j || j.app !== 'kinhthanh' || j.kind !== 'user-data') {
-    psNotice('Chưa khôi phục được: đây không phải file sao lưu của app này.', true);
-    return toast('Đây không phải file sao lưu của app này');
-  }
+/* Đọc tệp sao lưu: phần nào sai kiểu thì coi như không có, mục thiếu trường bắt buộc thì bỏ */
+function dtParse(j) {
   const reads = j.reads && typeof j.reads === 'object' && !Array.isArray(j.reads) ? j.reads : {},
     lessons = Array.isArray(j.lessons) ? j.lessons : [],
     marks = Array.isArray(j.marks) ? j.marks : [];
   const days = Object.keys(reads).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(reads[k]));
   const L = lessons.filter((x) => x && x.book && x.ch >= 1 && typeof x.text === 'string'),
     M = marks.filter((x) => x && x.book && x.ch >= 1 && x.n >= 1);
-  const i = await choose(
+  return { reads, days, L, M };
+}
+/* 0 = khôi phục (giữ dữ liệu đang có), 1 = thay hoàn toàn, khác = hủy */
+function dtAskMode({ days, L, M }, srcName) {
+  return choose(
     'Khôi phục dữ liệu',
     `${srcName || 'Tệp này'} có ${days.length} ngày đọc, ${L.length} ghi chú, ${M.length} dấu trang.\n\nNên chọn “Khôi phục”: dữ liệu đang có trên máy vẫn được giữ lại.`,
     [
@@ -19204,27 +19349,34 @@ async function dtApply(j, srcName) {
       { t: 'Hủy' },
     ]
   );
-  if (i !== 0 && i !== 1) return;
-  if (
-    !(await PStore.safety('Lưu tạm trước khi khôi phục')) &&
-    !confirm('Không lưu tạm được bản hiện tại, nên sẽ không quay lại được.\n\nVẫn tiếp tục?')
-  )
-    return; // giữ lại bản hiện tại phòng khi chọn nhầm
-  const fails0 = saveFails; // đếm lỗi ghi vào máy trong lần khôi phục này
-  if (i === 1) {
-    setRD({});
-    setLS([]);
-    setBM([]);
-    setRSH([]);
-    saveRsh();
-    setPH([]);
-    savePH();
+}
+/* “Thay hoàn toàn”: xóa nhật ký, ghi chú, dấu trang, lịch sử, kế hoạch và chỗ đang đọc đang có */
+function dtWipe() {
+  setPLAN(null);
+  savePlan();
+  setPCUST(null);
+  try {
+    localStorage.removeItem('kt.planCustom');
+  } catch (e) {
+    saveFailed('kế hoạch đọc', e);
   }
-  if (planOK(j.plan) && (i === 1 || !PLAN)) {
+  setRESUME(null);
+  saveResume();
+  setRD({});
+  setLS([]);
+  setBM([]);
+  setRSH([]);
+  saveRsh();
+  setPH([]);
+  savePH();
+}
+/* Kế hoạch và chỗ đang đọc: chỉ lấy từ tệp khi thay hoàn toàn hoặc máy chưa có */
+function dtRestorePlanResume(j, replace) {
+  if (planOK(j.plan) && (replace || !PLAN)) {
     setPLAN(planNorm(j.plan));
     savePlan();
   }
-  if (j.planCustom && (i === 1 || !PCUST) && (j.planCustom.mode === 'days' || j.planCustom.mode === 'chapters')) {
+  if (j.planCustom && (replace || !PCUST) && (j.planCustom.mode === 'days' || j.planCustom.mode === 'chapters')) {
     setPCUST({ mode: j.planCustom.mode, val: j.planCustom.val });
     try {
       localStorage.setItem('kt.planCustom', JSON.stringify(PCUST));
@@ -19232,13 +19384,16 @@ async function dtApply(j, srcName) {
       saveFailed('kế hoạch đọc', e);
     }
   }
-  if (j.resume && j.resume.book && j.resume.ch >= 1 && (i === 1 || !RESUME)) {
+  if (j.resume && j.resume.book && j.resume.ch >= 1 && (replace || !RESUME)) {
     setRESUME({ book: String(j.resume.book), ch: +j.resume.ch, n: +j.resume.n || 0, at: +j.resume.at || Date.now() });
     saveResume();
   }
-  if (Array.isArray(j.rshist)) {
+}
+/* Lịch sử chỗ đọc: mỗi ngày giữ lần mới nhất */
+function dtMergeResumeHistory(rshist) {
+  if (Array.isArray(rshist)) {
     const m = new Map(RSH.map((x) => [dayKey(x.at), x]));
-    j.rshist.forEach((x) => {
+    rshist.forEach((x) => {
       if (x && x.book && x.ch >= 1 && x.at) {
         const k = dayKey(x.at),
           c = m.get(k);
@@ -19248,9 +19403,11 @@ async function dtApply(j, srcName) {
     setRSH([...m.values()].sort((a, b) => b.at - a.at).slice(0, 60));
     saveRsh();
   }
-  if (Array.isArray(j.pinhist)) {
+}
+function dtMergePinHistory(pinhist) {
+  if (Array.isArray(pinhist)) {
     const m = new Map(PH.map((x) => [phKey(x), x]));
-    j.pinhist.forEach((x) => {
+    pinhist.forEach((x) => {
       if (x && x.book && x.ch >= 1 && x.n >= 1 && x.at) {
         const c = m.get(phKey(x));
         if (!c || (x.to || x.at) > (c.to || c.at))
@@ -19260,6 +19417,9 @@ async function dtApply(j, srcName) {
     setPH([...m.values()].sort((a, b) => (b.to || b.at) - (a.to || a.at)).slice(0, PH_MAX));
     savePH();
   }
+}
+/* Gộp ngày đọc, ghi chú (bản mới hơn thắng), dấu trang (giữ bản đang có) rồi ghi vào máy */
+function dtMergeJournal({ reads, days, L, M }) {
   days.forEach((k) => {
     const set = new Set(RD[k] || []);
     reads[k].forEach((x) => {
@@ -19288,6 +19448,32 @@ async function dtApply(j, srcName) {
   saveLS();
   saveBM();
   markBookmarks();
+}
+async function dtApply(j, srcName) {
+  // khôi phục từ một đối tượng dữ liệu (file JSON hoặc bản sao lưu trong máy)
+  if (!j || j.app !== 'kinhthanh' || j.kind !== 'user-data') {
+    psNotice('Chưa khôi phục được: đây không phải file sao lưu của app này.', true);
+    return toast('Đây không phải file sao lưu của app này');
+  }
+  const data = dtParse(j);
+  const i = await dtAskMode(data, srcName);
+  if (i !== 0 && i !== 1) return;
+  if (
+    !(await PStore.safety('Lưu tạm trước khi khôi phục')) &&
+    !confirm('Không lưu tạm được bản hiện tại, nên sẽ không quay lại được.\n\nVẫn tiếp tục?')
+  )
+    return; // giữ lại bản hiện tại phòng khi chọn nhầm
+  const fails0 = saveFails; // đếm lỗi ghi vào máy trong lần khôi phục này
+  if (i === 1) dtWipe();
+  dtRestorePlanResume(j, i === 1);
+  if (i === 1 && !j.resume) {
+    // savePlan() vừa đặt chỗ đọc tiếp = đầu Kinh Thánh, nhưng bản sao lưu không có chỗ đang đọc
+    setRESUME(null);
+    saveResume();
+  }
+  dtMergeResumeHistory(j.rshist);
+  dtMergePinHistory(j.pinhist);
+  dtMergeJournal(data);
   if (saveFails > fails0) {
     psNotice(
       'Đã khôi phục trên màn hình nhưng CHƯA ghi hết vào máy (bộ nhớ đầy hoặc bị chặn). Hãy giải phóng bộ nhớ rồi khôi phục lại, đừng đóng app.',
