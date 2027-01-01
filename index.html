@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Chỉ cho tải/gửi tới các địa chỉ app thật sự dùng. Thêm máy chủ mới (vd. máy chủ đồng bộ riêng ngoài *.workers.dev) thì phải thêm vào connect-src. -->
 <!-- Chỗ giữ sẵn trong script-src được build.js thay bằng mã băm của từng khối script: sửa tay tệp đã dựng thì script sẽ bị chặn. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-8z8/d3GqUP0JPS0G1jh4BpVHTsj/vm7FbHf5jjPXoVM=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-rQem/tagN4HvgNZj3IV2bp4Oky1ZhTsZt0G2hYUnFZI=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
@@ -6601,7 +6601,7 @@ function guardKeyboard() {
 }
 guardKeyboard();
 
-const APP_VERSION = '2026.12.26g'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.26h'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -15225,7 +15225,7 @@ window.updBkRefresh = () => {
   try {
     r = PStore.status();
   } catch (e) {
-    softFail('admin-login-and-manage.window.updBkRefresh', e);
+    softFail('app-update.updBkRefresh', e);
   }
   const fresh = r.exportAt && Date.now() - r.exportAt < 864e5; // sao lưu trong 24 giờ gần nhất
   w.classList.toggle('ok', !r.has || !!fresh);
@@ -15255,7 +15255,7 @@ async function ktPurgeShell() {
       await Promise.all(ks.filter((k) => k !== MEM_CACHE && k !== DATA_CACHE).map((k) => caches.delete(k)));
     }
   } catch (e) {
-    softFail('admin-login-and-manage.ktPurgeShell', e);
+    softFail('app-update.ktPurgeShell', e);
   }
   try {
     if ('serviceWorker' in navigator) {
@@ -15263,7 +15263,7 @@ async function ktPurgeShell() {
       await Promise.all(rs.map((r) => r.unregister()));
     }
   } catch (e) {
-    softFail('admin-login-and-manage.ktPurgeShell', e);
+    softFail('app-update.ktPurgeShell', e);
   }
 }
 /* Nội dung Kinh Thánh + phần Giới thiệu đồng bộ cùng nhau. Trả về câu kết quả để giữ ở dòng đầu thông báo. */
@@ -15286,7 +15286,7 @@ async function updAskBackup(latest, say) {
   try {
     r = PStore.status();
   } catch (e) {
-    softFail('admin-login-and-manage', e);
+    softFail('app-update.updAskBackup', e);
   }
   if (!r.has || (r.exportAt && Date.now() - r.exportAt < 864e5)) return true;
   const i = await choose(
@@ -15309,7 +15309,7 @@ async function updAskBackup(latest, say) {
   try {
     saved = (await dtExport()) !== false;
   } catch (e) {
-    softFail('admin-login-and-manage.backupBeforeUpdate', e);
+    softFail('app-update.backupBeforeUpdate', e);
   }
   window.updBkRefresh();
   say(
@@ -15369,7 +15369,7 @@ $('#btnSettings').onclick = () => {
   try {
     window.updBkRefresh();
   } catch (e) {
-    softFail('admin-login-and-manage', e);
+    softFail('app-update.btnSettings', e);
   }
   show('#settings');
 };
