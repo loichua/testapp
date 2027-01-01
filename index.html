@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Chỉ cho tải/gửi tới các địa chỉ app thật sự dùng. Thêm máy chủ mới (vd. máy chủ đồng bộ riêng ngoài *.workers.dev) thì phải thêm vào connect-src. -->
 <!-- Chỗ giữ sẵn trong script-src được build.js thay bằng mã băm của từng khối script: sửa tay tệp đã dựng thì script sẽ bị chặn. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-9AFsR6WGWkLuwMb/ekJtHcKCoVAujEn2Gqt1JrlU66Q=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-8z8/d3GqUP0JPS0G1jh4BpVHTsj/vm7FbHf5jjPXoVM=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
@@ -6601,7 +6601,7 @@ function guardKeyboard() {
 }
 guardKeyboard();
 
-const APP_VERSION = '2026.12.26d'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.26g'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -7845,6 +7845,19 @@ const FONTS = {
 };
 const fontP = {},
   fontOK = {};
+// Địa chỉ các tệp phông tiếng Việt / Latin trong một stylesheet của Google Fonts
+function fontFileUrls(css) {
+  const us = [];
+  css.replace(/\/\*\s*(vietnamese|latin|latin-ext)\s*\*\/[^}]*?url\(([^)]+)\)/g, (m, k, u) => {
+    us.push(u.replace(/['"]/g, ''));
+    return m;
+  });
+  return us;
+}
+const prefetchFontFile = (u) =>
+  fetch(u)
+    .then((r) => r.blob())
+    .catch((e) => softFail('settings.prefetchFont', e));
 function fontWarm(name) {
   // font chưa về kịp: tải NGẦM file font (không áp vào trang) để lần mở sau có sẵn trong bộ nhớ máy → hiện chữ ngay
   const f = FONTS[name];
@@ -7853,20 +7866,8 @@ function fontWarm(name) {
   fetch('https://fonts.googleapis.com/css2?family=' + f.q + '&display=swap')
     .then((r) => r.text())
     .then((css) => {
-      const us = [];
-      css.replace(/\/\*\s*(vietnamese|latin|latin-ext)\s*\*\/[^}]*?url\(([^)]+)\)/g, (m, k, u) => {
-        us.push(u.replace(/['"]/g, ''));
-        return m;
-      });
-      us.reduce(
-        (p, u) =>
-          p.then(() =>
-            fetch(u)
-              .then((r) => r.blob())
-              .catch((e) => softFail('settings.prefetchFont', e))
-          ),
-        Promise.resolve()
-      );
+      // tải lần lượt từng tệp phông để vào bộ nhớ đệm
+      fontFileUrls(css).reduce((p, u) => p.then(() => prefetchFontFile(u)), Promise.resolve());
     })
     .catch((e) => softFail('settings.cacheFonts', e));
 }
@@ -11117,6 +11118,66 @@ function lsShareText() {
     `Câu gốc: “${c.quote}”\n\n${lsTa.value.trim()}`
   );
 }
+// Lời các câu ns ghép lại, từ dữ liệu một chương (bỏ dấu chú thích)
+const lsQuoteOf = (ns, data) =>
+  ns
+    .map((k) => {
+      const v = data.find((x) => x.n === k);
+      return v
+        ? v.t
+            .replace(/\[\d+\]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        : '';
+    })
+    .filter(Boolean)
+    .join(' ');
+// Như trên nhưng lấy từ chữ đang hiện trên màn hình
+const lsQuoteOnScreen = (ns) =>
+  ns
+    .map((k) => {
+      const el = $('#v' + k);
+      return el
+        ? el.textContent
+            .replace(/^\s*\d+\s*/, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        : '';
+    })
+    .filter(Boolean)
+    .join(' ');
+// Đang đọc sách khác: lấy đúng câu từ kho dữ liệu rồi điền vào
+function lsFillQuoteFromStore(ns) {
+  const me = lsCur;
+  dbGet('books', me.book)
+    .then((rec) => {
+      if (lsCur !== me) return;
+      const q = lsQuoteOf(ns, (rec && rec.chapters && rec.chapters[me.ch - 1]) || []);
+      me.quote = q;
+      $('#lsVerse').textContent = q;
+      lsVerseFit();
+      if (me.mode === 'view') lsMode('view');
+    })
+    .catch((e) => softFail('lessonDialog.quote', e));
+}
+/* iPhone chỉ bật bàn phím khi focus() chạy NGAY trong cú chạm — trước đây chờ 280ms nên bàn phím không hiện. Focus ngay, giữ thêm một lần dự phòng. */
+function lsFocusNow() {
+  lsFocus();
+  setTimeout(() => {
+    try {
+      if (!lsEl.hidden && document.activeElement !== lsRich) lsFocus();
+    } catch (e) {
+      softFail('lesson-dialog', e);
+    }
+  }, 280);
+}
+// Số bài, giờ tạo, ẩn câu, tiêu đề: theo bài cũ, hoặc mặc định cho bài mới
+function lsFillMeta(old) {
+  lsCur.no = old ? lsNoOf(old) : lsNoNext();
+  lsCur.cr = old ? +old.cr || +old.at || Date.now() : Date.now();
+  lsCur.hd = old ? (old.hd ? 1 : 0) : lsPrefHide() ? 1 : 0;
+  lsCur.tt = old ? old.tt || '' : '';
+}
 window.addEventListener('openLesson', (e) => {
   const d = e.detail || {},
     book = d.book,
@@ -11126,54 +11187,12 @@ window.addEventListener('openLesson', (e) => {
   const key = compressRange(ns),
     n = ns[0];
   const same = !!(curBook && curBook.name === book); // chỉ lấy chữ từ màn hình khi đang đọc đúng sách này (tránh lấy nhầm câu của sách khác)
-  const data = (same && curBook.chapters[ch - 1]) || [];
-  const quoteOf = (dat) =>
-    ns
-      .map((k) => {
-        const v = dat.find((x) => x.n === k);
-        return v
-          ? v.t
-              .replace(/\[\d+\]/g, '')
-              .replace(/\s+/g, ' ')
-              .trim()
-          : '';
-      })
-      .filter(Boolean)
-      .join(' ');
-  let quote = quoteOf(data);
-  if (!quote && same)
-    quote = ns
-      .map((k) => {
-        const el = $('#v' + k);
-        return el
-          ? el.textContent
-              .replace(/^\s*\d+\s*/, '')
-              .replace(/\s+/g, ' ')
-              .trim()
-          : '';
-      })
-      .filter(Boolean)
-      .join(' ');
+  let quote = lsQuoteOf(ns, (same && curBook.chapters[ch - 1]) || []);
+  if (!quote && same) quote = lsQuoteOnScreen(ns);
   const old = LS.find((x) => x.book === book && x.ch === ch && compressRange(x.ns || [x.n]) === key);
   lsCur = { book, ch, n, ns, key, quote, old, back: !!d.back };
-  lsCur.no = old ? lsNoOf(old) : lsNoNext();
-  lsCur.cr = old ? +old.cr || +old.at || Date.now() : Date.now();
-  lsCur.hd = old ? (old.hd ? 1 : 0) : lsPrefHide() ? 1 : 0;
-  lsCur.tt = old ? old.tt || '' : '';
-  if (!same) {
-    // đang đọc sách khác: lấy đúng câu từ kho dữ liệu rồi điền vào
-    const me = lsCur;
-    dbGet('books', book)
-      .then((rec) => {
-        if (lsCur !== me) return;
-        const q = quoteOf((rec && rec.chapters && rec.chapters[ch - 1]) || []);
-        me.quote = q;
-        $('#lsVerse').textContent = q;
-        lsVerseFit();
-        if (me.mode === 'view') lsMode('view');
-      })
-      .catch((e) => softFail('lessonDialog.quote', e));
-  }
+  lsFillMeta(old);
+  if (!same) lsFillQuoteFromStore(ns);
   $('#lsRef').textContent = `${bookDisplay(book)} ${ch}:${key}`;
   $('#lsVerse').textContent = quote;
   lsVerseFit();
@@ -11182,66 +11201,60 @@ window.addEventListener('openLesson', (e) => {
   lsRender();
   lsMode(old ? 'view' : 'edit'); // bài học cũ: mở chế độ xem · bài học mới: mở chế độ soạn
   lsShow();
-  /* iPhone chỉ bật bàn phím khi focus() chạy NGAY trong cú chạm — trước đây chờ 280ms nên bàn phím không hiện. Focus ngay, giữ thêm một lần dự phòng. */
-  if (!old) {
-    lsFocus();
-    setTimeout(() => {
-      try {
-        if (!lsEl.hidden && document.activeElement !== lsRich) lsFocus();
-      } catch (e) {
-        softFail('lesson-dialog', e);
-      }
-    }, 280);
-  }
+  if (!old) lsFocusNow();
 });
 lsEl.addEventListener('click', (e) => {
   if (e.target === lsEl) lsClose();
 });
 $('#lsClose').onclick = lsClose;
+// Bài đã lưu có y như đang soạn không
+function lsSameAsSaved(old, text, html) {
+  return (
+    old.text === text &&
+    (old.html || '') === html &&
+    lsNoOf(old) === lsCur.no &&
+    (+old.cr || +old.at) === lsCur.cr &&
+    (old.hd ? 1 : 0) === (lsCur.hd ? 1 : 0) &&
+    (old.tt || '') === (lsCur.tt || '')
+  );
+}
+function lsUpdateSaved(old, text, html) {
+  old.text = text;
+  if (html) old.html = html;
+  else delete old.html;
+  old.no = lsCur.no;
+  old.cr = lsCur.cr;
+  if (lsCur.tt) old.tt = lsCur.tt;
+  else delete old.tt;
+  if (lsCur.hd) old.hd = 1;
+  else delete old.hd;
+  old.at = Date.now();
+}
+function lsAddNew(text, html) {
+  const { book, ch, n, ns } = lsCur;
+  const o = { book, ch, n, ns, text, at: Date.now(), no: lsCur.no, cr: lsCur.cr };
+  if (lsCur.tt) o.tt = lsCur.tt;
+  if (lsCur.hd) o.hd = 1;
+  if (html) o.html = html;
+  LS.unshift(o);
+  lsCur.old = o;
+  $('#lsDel').hidden = false;
+}
 function lsPersist() {
   // lưu ghi chú đang soạn; trả về true nếu có lưu
   if (!lsCur) return false;
   if (lsDirty) lsSyncNow();
   const t = lsTa.value.trim();
   if (!t) return false;
-  const { book, ch, n, ns, old } = lsCur,
+  const { old } = lsCur,
     html = lsCur.html || '';
-  if (old) {
-    if (!lsDirty) {
-      if (lsUnsaved) saveLS();
-      return true;
-    } // lần trước ghi vào máy không được → thử lại
-    if (
-      old.text === t &&
-      (old.html || '') === html &&
-      lsNoOf(old) === lsCur.no &&
-      (+old.cr || +old.at) === lsCur.cr &&
-      (old.hd ? 1 : 0) === (lsCur.hd ? 1 : 0) &&
-      (old.tt || '') === (lsCur.tt || '')
-    ) {
-      setLsDirty(false);
-      if (lsUnsaved) saveLS();
-      return true;
-    }
-    old.text = t;
-    if (html) old.html = html;
-    else delete old.html;
-    old.no = lsCur.no;
-    old.cr = lsCur.cr;
-    if (lsCur.tt) old.tt = lsCur.tt;
-    else delete old.tt;
-    if (lsCur.hd) old.hd = 1;
-    else delete old.hd;
-    old.at = Date.now();
-  } else {
-    const o = { book, ch, n, ns, text: t, at: Date.now(), no: lsCur.no, cr: lsCur.cr };
-    if (lsCur.tt) o.tt = lsCur.tt;
-    if (lsCur.hd) o.hd = 1;
-    if (html) o.html = html;
-    LS.unshift(o);
-    lsCur.old = o;
-    $('#lsDel').hidden = false;
+  if (old && (!lsDirty || lsSameAsSaved(old, t, html))) {
+    setLsDirty(false);
+    if (lsUnsaved) saveLS(); // lần trước ghi vào máy không được → thử lại
+    return true;
   }
+  if (old) lsUpdateSaved(old, t, html);
+  else lsAddNew(t, html);
   setLsDirty(false);
   saveLS();
   return true;
@@ -11872,82 +11885,76 @@ function lsBlocksInSel() {
   });
   return [...out];
 }
+// Chạy một thao tác soạn thảo của trình duyệt; lỗi chỉ ghi nhật ký
+function lsTry(fn) {
+  try {
+    fn();
+  } catch (e) {
+    softFail('lesson-rich-text.lsExec', e);
+  }
+}
+// Khối chứa một nút chữ (mục danh sách, đoạn, tiêu đề)
+function lsBlockOf(node) {
+  const el = node && (node.nodeType === 3 ? node.parentElement : node);
+  return el && el.closest && el.closest('li,p,h1,h2,h3');
+}
+// Thụt lề đoạn thường: tự thụt 40px/lần. Trong danh sách thì trả về false để dùng lệnh gốc (lồng danh sách)
+function lsIndentBlocks(cmd) {
+  const n = lsRange && lsRange.startContainer,
+    el = n && (n.nodeType === 3 ? n.parentElement : n);
+  if (el && el.closest && el.closest('li')) return false;
+  lsBlocksInSel()
+    .filter((b) => !/^(LI|BLOCKQUOTE)$/.test(b.tagName))
+    .forEach((b) => {
+      const cur = parseInt(b.style.marginLeft) || 0,
+        nx = Math.max(0, Math.min(400, cur + (cmd === 'indent' ? 40 : -40)));
+      b.style.marginLeft = nx ? nx + 'px' : '';
+    });
+  lsSync();
+  return true;
+}
+// Danh sách không đặt trong tiêu đề hay trích dẫn
+function lsLeaveHeading() {
+  const v = String(document.queryCommandValue('formatBlock') || '').toLowerCase();
+  if (/^h[1-6]$/.test(v) || v === 'blockquote') document.execCommand('formatBlock', false, 'p');
+}
+// Con trỏ có đang ở cuối đoạn không
+function lsAtBlockEnd(r0) {
+  if (!r0 || !r0.collapsed) return false;
+  const bk = lsBlockOf(r0.startContainer);
+  if (!bk) return false;
+  const t = document.createRange();
+  t.selectNodeContents(bk);
+  t.setStart(r0.startContainer, r0.startOffset);
+  return t.toString() === '';
+}
+function lsCaretToBlockEnd() {
+  const sl = getSelection(),
+    bk = lsBlockOf(sl.anchorNode);
+  if (!bk || !lsRich.contains(bk)) return;
+  const r = document.createRange();
+  r.selectNodeContents(bk);
+  r.collapse(false);
+  sl.removeAllRanges();
+  sl.addRange(r);
+}
 function lsExec(cmd, val) {
   lsRestore();
-  if (cmd === 'indent' || cmd === 'outdent') {
-    // đoạn thường: tự thụt lề 40px/lần; trong danh sách: dùng lệnh gốc (lồng danh sách)
-    const n = lsRange && lsRange.startContainer,
-      el = n && (n.nodeType === 3 ? n.parentElement : n);
-    if (!(el && el.closest && el.closest('li'))) {
-      lsBlocksInSel()
-        .filter((b) => !/^(LI|BLOCKQUOTE)$/.test(b.tagName))
-        .forEach((b) => {
-          const cur = parseInt(b.style.marginLeft) || 0,
-            nx = Math.max(0, Math.min(400, cur + (cmd === 'indent' ? 40 : -40)));
-          b.style.marginLeft = nx ? nx + 'px' : '';
-        });
-      lsSync();
-      return;
-    }
-  }
-  try {
+  if ((cmd === 'indent' || cmd === 'outdent') && lsIndentBlocks(cmd)) return;
+  lsTry(() => {
     document.execCommand('styleWithCSS', false, /** @type {any} */ (true));
     document.execCommand('defaultParagraphSeparator', false, 'p');
-  } catch (e) {
-    softFail('lesson-rich-text.lsExec', e);
-  }
-  if (/^insert(Un)?orderedList$/.test(cmd)) {
-    try {
-      const v = String(document.queryCommandValue('formatBlock') || '').toLowerCase();
-      if (/^h[1-6]$/.test(v) || v === 'blockquote') document.execCommand('formatBlock', false, 'p');
-    } catch (e) {
-      softFail('lesson-rich-text.lsExec', e);
-    }
-  } // danh sách không đặt trong tiêu đề
-  const r0 = lsRange;
+  });
+  if (/^insert(Un)?orderedList$/.test(cmd)) lsTry(lsLeaveHeading);
   let atEnd = false; // con trỏ đang ở cuối đoạn? (một số trình duyệt đẩy con trỏ về đầu sau khi tạo danh sách)
-  try {
-    if (r0 && r0.collapsed) {
-      const n = r0.startContainer,
-        el = n.nodeType === 3 ? n.parentElement : n,
-        bk = el && el.closest && el.closest('li,p,h1,h2,h3');
-      if (bk) {
-        const t = document.createRange();
-        t.selectNodeContents(bk);
-        t.setStart(r0.startContainer, r0.startOffset);
-        atEnd = t.toString() === '';
-      }
-    }
-  } catch (e) {
-    softFail('lesson-rich-text.lsExec', e);
-  }
-  try {
-    document.execCommand(cmd, false, val);
-  } catch (e) {
-    softFail('lesson-rich-text.lsExec', e);
-  }
+  lsTry(() => (atEnd = lsAtBlockEnd(lsRange)));
+  lsTry(() => document.execCommand(cmd, false, val));
   if (cmd === 'fontName') lsNote('font', val);
   else if (cmd === 'removeFormat') {
     lsPend = null;
     lsPendSize = 0;
   }
-  if (atEnd && /^(insert(Un)?orderedList|formatBlock)$/.test(cmd)) {
-    try {
-      const sl = getSelection(),
-        a = sl.anchorNode,
-        el = a && (a.nodeType === 3 ? a.parentElement : a),
-        bk = el && el.closest && el.closest('li,p,h1,h2,h3');
-      if (bk && lsRich.contains(bk)) {
-        const r = document.createRange();
-        r.selectNodeContents(bk);
-        r.collapse(false);
-        sl.removeAllRanges();
-        sl.addRange(r);
-      }
-    } catch (e) {
-      softFail('lesson-rich-text.lsExec', e);
-    }
-  }
+  if (atEnd && /^(insert(Un)?orderedList|formatBlock)$/.test(cmd)) lsTry(lsCaretToBlockEnd);
   lsSync();
 }
 function lsSetSize(pt) {
@@ -12593,35 +12600,34 @@ const wx = (s) =>
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
-function wPara(text, o) {
-  o = o || {};
-  const sz = o.sz || 26;
-  const rpr = () => {
-    const sp = o.spc;
-    return `<w:rPr><w:rFonts w:ascii="${o.font || 'Times New Roman'}" w:hAnsi="${o.font || 'Times New Roman'}" w:cs="${o.font || 'Times New Roman'}"/>${o.b ? '<w:b/>' : ''}${o.i ? '<w:i/>' : ''}${o.caps ? '<w:caps/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}${sp ? `<w:spacing w:val="${sp}"/>` : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/><w:lang w:val="vi-VN" w:eastAsia="vi-VN" w:bidi="ar-SA"/></w:rPr>`;
-  };
-  const runOf = (t, br) => `<w:r>${rpr()}${br ? '<w:br/>' : ''}<w:t xml:space="preserve">${wx(t)}</w:t></w:r>`;
-  const runs =
-    o.rx != null
-      ? o.rx
-      : String(text)
-          .split('\n')
-          .map((ln, k) => {
-            return runOf(ln, k);
-          })
-          .join('');
+// Kiểu chữ của một đoạn chạy (<w:rPr>)
+function wRunProps(o) {
+  const sz = o.sz || 26,
+    font = o.font || 'Times New Roman';
+  return `<w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${o.b ? '<w:b/>' : ''}${o.i ? '<w:i/>' : ''}${o.caps ? '<w:caps/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}${o.spc ? `<w:spacing w:val="${o.spc}"/>` : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/><w:lang w:val="vi-VN" w:eastAsia="vi-VN" w:bidi="ar-SA"/></w:rPr>`;
+}
+// Viền trái (thanh màu) và viền dưới
+function wBorders(o) {
   const bar = o.bar ? `<w:left w:val="single" w:sz="24" w:space="12" w:color="${o.bar}"/>` : '';
   const bot = o.border
     ? `<w:bottom w:val="single" w:sz="${o.borderSz || 6}" w:space="4" w:color="${o.borderColor || 'C9A96A'}"/>`
     : '';
-  const pbdr = bar || bot ? `<w:pBdr>${bar}${bot}</w:pBdr>` : '';
-  const ind =
-    o.left || o.right || o.first || o.hang
-      ? `<w:ind w:left="${o.left || 0}" w:right="${o.right || 0}"${o.first ? ` w:firstLine="${o.first}"` : ''}${o.hang ? ` w:hanging="${o.hang}"` : ''}/>`
-      : '';
+  return bar || bot ? `<w:pBdr>${bar}${bot}</w:pBdr>` : '';
+}
+function wIndent(o) {
+  if (!(o.left || o.right || o.first || o.hang)) return '';
+  return `<w:ind w:left="${o.left || 0}" w:right="${o.right || 0}"${o.first ? ` w:firstLine="${o.first}"` : ''}${o.hang ? ` w:hanging="${o.hang}"` : ''}/>`;
+}
+// Thuộc tính đoạn (<w:pPr>)
+function wParaProps(o) {
   const tabs = o.tab ? `<w:tabs><w:tab w:val="left" w:pos="${o.tab}"/></w:tabs>` : '';
-  const ppr = `<w:pPr>${o.keep ? '<w:keepNext/>' : ''}${o.pb ? '<w:pageBreakBefore/>' : ''}${pbdr}${o.shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.shade}"/>` : ''}${tabs}<w:spacing w:before="${o.before || 0}" w:after="${o.after == null ? 120 : o.after}" w:line="${o.line || 320}" w:lineRule="auto"/>${ind}<w:jc w:val="${o.align || 'left'}"/></w:pPr>`;
-  return `<w:p>${ppr}${runs}</w:p>`;
+  return `<w:pPr>${o.keep ? '<w:keepNext/>' : ''}${o.pb ? '<w:pageBreakBefore/>' : ''}${wBorders(o)}${o.shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.shade}"/>` : ''}${tabs}<w:spacing w:before="${o.before || 0}" w:after="${o.after == null ? 120 : o.after}" w:line="${o.line || 320}" w:lineRule="auto"/>${wIndent(o)}<w:jc w:val="${o.align || 'left'}"/></w:pPr>`;
+}
+function wPara(text, o) {
+  o = o || {};
+  const runOf = (t, br) => `<w:r>${wRunProps(o)}${br ? '<w:br/>' : ''}<w:t xml:space="preserve">${wx(t)}</w:t></w:r>`;
+  const runs = o.rx != null ? o.rx : String(text).split('\n').map(runOf).join('');
+  return `<w:p>${wParaProps(o)}${runs}</w:p>`;
 }
 /* Tên sách để in ra Word: theo ĐÚNG tên sách trong file Kinh Thánh của app (giữ nguyên dấu gạch, dấu cách, số đầu tên),
    chỉ đổi kiểu chữ: viết thường rồi hoa chữ cái đầu mỗi từ cách nhau bằng dấu cách (SÁNG THẾ KÝ → Sáng Thế Ký · XUẤT Ê-DÍP-TÔ KÝ → Xuất Ê-díp-tô Ký). */
@@ -13313,25 +13319,66 @@ document.addEventListener(
   },
   true
 ); // chạm chỗ khác → đóng khung chú thích
+// Bấm ngoài dấu chú thích: dòng tham chiếu / dòng chú thích có câu trích dẫn → cửa sổ xem câu
+function fnOpenRefLine(e) {
+  const rt = e.target.closest && e.target.closest('.rfk');
+  if (rt && openRefFrom(rt.textContent, rt.matches('.fn') ? rt.textContent : '')) {
+    e.stopPropagation();
+    e.preventDefault();
+  }
+}
+// Trang giấy: đặt khung ngay sát dấu chú thích (dưới dấu; hết chỗ thì lên trên) để mắt người đọc không phải rời vị trí đang đọc
+function fnPlacePop(el, mk) {
+  const vb = $('#pgView').getBoundingClientRect(),
+    mr = mk.getBoundingClientRect(),
+    h = el.offsetHeight,
+    gap = 10;
+  const lo = Math.max(8, vb.top + 4),
+    hi = Math.min(innerHeight - 8, vb.bottom - 4);
+  const room = { dn: hi - (mr.bottom + gap), up: mr.top - gap - lo };
+  const dn = room.dn >= h || room.dn >= room.up;
+  let top = dn ? mr.bottom + gap : mr.top - gap - h;
+  if (h > (dn ? room.dn : room.up)) {
+    el.style.maxHeight = Math.max(90, dn ? room.dn : room.up) + 'px';
+    top = dn ? mr.bottom + gap : mr.top - gap - el.offsetHeight;
+  }
+  el.style.top = Math.max(lo, Math.min(top, hi - el.offsetHeight)) + 'px';
+  const pr = el.getBoundingClientRect();
+  el.style.setProperty('--ax', Math.max(18, Math.min(pr.width - 18, mr.left + mr.width / 2 - pr.left)) + 'px');
+  el.classList.add(dn ? 'dn' : 'up');
+}
+// Trang giấy: chú thích hiện trong khung nổi, không làm dàn trang lại (bấm lại cùng dấu thì đóng)
+function fnShowPop(mk, text) {
+  const same = fnPop && fnPop.mk === mk;
+  fnPopClose();
+  if (same || !mk) return;
+  const el = document.createElement('div');
+  el.className = 'fnpop';
+  el.setAttribute('role', 'note');
+  el.textContent = text;
+  el.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    fnPopClose();
+  });
+  el.style.visibility = 'hidden';
+  document.body.appendChild(el);
+  mk.setAttribute('aria-expanded', 'true');
+  fnPop = { el, mk };
+  fnPlacePop(el, mk);
+  el.style.visibility = '';
+}
+// Dấu chú thích và ô chữ đi cặp với nó, từ phần tử được bấm
+function fnPair(k, x) {
+  const sibling = (el, cls) => (el && el.classList.contains(cls) ? el : null);
+  return { mk: k || sibling(x.previousElementSibling, 'fnk'), box: x || sibling(k.nextElementSibling, 'fnx') };
+}
 function toggleFn(e) {
   const k = e.target.closest('.fnk'),
     x = e.target.closest('.fnx');
-  if (!k && !x) {
-    // dòng tham chiếu / dòng chú thích có câu trích dẫn → cửa sổ xem câu
-    const rt = e.target.closest && e.target.closest('.rfk');
-    if (rt && openRefFrom(rt.textContent, rt.matches('.fn') ? rt.textContent : '')) {
-      e.stopPropagation();
-      e.preventDefault();
-    }
-    return;
-  }
+  if (!k && !x) return fnOpenRefLine(e);
   e.stopPropagation();
   e.preventDefault();
-  const mk =
-    k ||
-    (x.previousElementSibling && x.previousElementSibling.classList.contains('fnk') ? x.previousElementSibling : null);
-  const box =
-    x || (k.nextElementSibling && k.nextElementSibling.classList.contains('fnx') ? k.nextElementSibling : null);
+  const { mk, box } = fnPair(k, x);
   if (!box) return;
   const rl = refsIn(box.textContent); // chú thích có câu Kinh Thánh → hiện trong cửa sổ, đối chiếu ngay
   if (rl.length) {
@@ -13339,44 +13386,8 @@ function toggleFn(e) {
     openRefPop({ refs: rl, note: box.textContent });
     return;
   }
-  if (document.body.classList.contains('pg') && e.currentTarget && e.currentTarget.id === 'bibleText') {
-    // Trang giấy: khung nổi, không làm dàn trang lại
-    const same = fnPop && fnPop.mk === mk;
-    fnPopClose();
-    if (same || !mk) return;
-    const el = document.createElement('div');
-    el.className = 'fnpop';
-    el.setAttribute('role', 'note');
-    el.textContent = box.textContent;
-    el.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      fnPopClose();
-    });
-    el.style.visibility = 'hidden';
-    document.body.appendChild(el);
-    mk.setAttribute('aria-expanded', 'true');
-    fnPop = { el, mk };
-    /* Đặt khung ngay sát dấu chú thích (dưới dấu; hết chỗ thì lên trên) để mắt người đọc không phải rời vị trí đang đọc */
-    const vb = $('#pgView').getBoundingClientRect(),
-      mr = mk.getBoundingClientRect(),
-      h = el.offsetHeight,
-      gap = 10;
-    const lo = Math.max(8, vb.top + 4),
-      hi = Math.min(innerHeight - 8, vb.bottom - 4);
-    const room = { dn: hi - (mr.bottom + gap), up: mr.top - gap - lo };
-    const dn = room.dn >= h || room.dn >= room.up;
-    let top = dn ? mr.bottom + gap : mr.top - gap - h;
-    if (h > (dn ? room.dn : room.up)) {
-      el.style.maxHeight = Math.max(90, dn ? room.dn : room.up) + 'px';
-      top = dn ? mr.bottom + gap : mr.top - gap - el.offsetHeight;
-    }
-    el.style.top = Math.max(lo, Math.min(top, hi - el.offsetHeight)) + 'px';
-    const pr = el.getBoundingClientRect();
-    el.style.setProperty('--ax', Math.max(18, Math.min(pr.width - 18, mr.left + mr.width / 2 - pr.left)) + 'px');
-    el.classList.add(dn ? 'dn' : 'up');
-    el.style.visibility = '';
-    return;
-  }
+  if (document.body.classList.contains('pg') && e.currentTarget && e.currentTarget.id === 'bibleText')
+    return fnShowPop(mk, box.textContent);
   const open = box.hidden; // đang ẩn → bung ra
   box.hidden = !open;
   if (mk) mk.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -14768,25 +14779,23 @@ async function mayReplaceOwnData(A, o) {
   return false;
 }
 
+// Nội dung trong máy đã đúng bản mới nhất: ghi lại giờ kiểm tra (và dấu tệp nếu có)
+function markUpToDate(blob) {
+  SY.at = Date.now();
+  if (blob) SY.blob = blob;
+  saveSY();
+  return setSync('ok', 'Nội dung đã là bản mới nhất.');
+}
+const remoteBible = (r) => normBible((r.payload || {}).bible || r.payload || {});
 async function syncReadOnly(A, o) {
   if (checkedRecently(o)) return setSync('ok', 'Nội dung đã là bản mới nhất.');
   const blob = await freshMeta(), // hỏi thẳng GitHub: tệp có bị sửa không?
     hasLocal = bibleMeta.length > 0;
-  if (blob && hasLocal && SY.blob === blob && !SY.dirty) {
-    SY.at = Date.now();
-    saveSY();
-    return setSync('ok', 'Nội dung đã là bản mới nhất.');
-  }
+  if (blob && hasLocal && SY.blob === blob && !SY.dirty) return markUpToDate();
   const r = await readLatest(A, o, blob, hasLocal);
   if (!r) return setSync('ok', `Trên ${A.label} chưa có dữ liệu.`);
-  if (r.version === SY.sha && hasLocal) {
-    SY.at = Date.now();
-    if (r.blob) SY.blob = r.blob;
-    saveSY();
-    return setSync('ok', 'Nội dung đã là bản mới nhất.');
-  }
-  if (!normBible((r.payload || {}).bible || r.payload || {}).length)
-    throw new Error(`Dữ liệu trên ${A.label} chưa có nội dung Kinh Thánh.`);
+  if (r.version === SY.sha && hasLocal) return markUpToDate(r.blob);
+  if (!remoteBible(r).length) throw new Error(`Dữ liệu trên ${A.label} chưa có nội dung Kinh Thánh.`);
   if (!SY.sha && hasLocal && !(await mayReplaceOwnData(A, o))) return;
   await applyRemote(A, r);
   setSync('ok', `Đã cập nhật nội dung mới từ ${A.label}.`);
@@ -14812,16 +14821,20 @@ function setSync(st, msg) {
   syncMsg = msg || '';
   updateSyncUI();
 }
-function updateSyncUI() {
-  const on = syncOn();
-  let st = syncState;
-  if (st === 'ok' && SY.dirty && syncCanWrite()) st = 'dirty';
+// Màn trống (chưa có Kinh Thánh): nói vì sao chưa tải được và cho thử lại
+function showEmptySyncNotice(on, st) {
   const es = $('#emptySync');
   if (es)
     es.innerHTML =
       on && (st === 'err' || st === 'offline' || st === 'conflict')
         ? `<b>${esc(SYNC_TXT[st] || '')}</b>${syncMsg ? '<br>' + esc(syncMsg) : ''}<br><button class="btn" id="emptyRetry" style="margin-top:12px">↻ Thử tải lại</button>`
         : '';
+}
+function updateSyncUI() {
+  const on = syncOn();
+  let st = syncState;
+  if (st === 'ok' && SY.dirty && syncCanWrite()) st = 'dirty';
+  showEmptySyncNotice(on, st);
 }
 
 
@@ -16772,6 +16785,60 @@ function pgTextRects(el) {
   }
   return out;
 }
+// Số dòng chữ khác nhau trong một tập khung chữ
+function pgLineCount(rects, lh) {
+  let n = 0,
+    last = -1e9;
+  rects
+    .map((r) => (r.top + r.bottom) / 2)
+    .sort((a, b) => a - b)
+    .forEach((y) => {
+      if (y - last > lh * 0.6) {
+        n++;
+        last = y;
+      }
+    });
+  return n;
+}
+// 2026.12.10a: thử bằng khung phần tử (rẻ) trước. true/false = khối sau có đủ dòng đi kèm tiêu đề không; null = nhập nhằng
+function pgOrphanByBoxes(nx, { col, c1, lh, need }) {
+  const fr = [];
+  for (const r of nx.getClientRects()) if (r.height > 0.5) fr.push(r);
+  if (!fr.length) return null;
+  if (col(fr[0]) > c1) return true;
+  if (!fr.some((r) => col(r) !== c1)) return false;
+  const ln = fr.filter((r) => col(r) === c1).reduce((t, r) => t + r.height, 0) / lh;
+  if (ln >= need + 0.45) return false; // đủ dòng đi kèm
+  return ln <= need - 0.45 ? true : null;
+}
+// Đo từng chữ: tiêu đề nằm cuối trang mà nội dung sang hẳn trang sau, hoặc chỉ có 1 dòng nội dung đi kèm
+function pgOrphanByText(nx, { col, c1, lh, need }) {
+  const nr = pgTextRects(nx);
+  if (!nr.length) return false;
+  if (col(nr[0]) > c1) return true;
+  return (
+    nr.some((rc) => col(rc) !== c1) &&
+    pgLineCount(
+      nr.filter((rc) => col(rc) === c1),
+      lh
+    ) < need
+  );
+}
+// Tiêu đề h có bị kẹt cuối trang không (và chưa nằm sẵn ở đầu trang)
+function pgHeadStuck(h, { col, lh, need, top0 }) {
+  if (h.closest('[hidden]')) return false;
+  const hr = pgTextRects(h);
+  if (!hr.length) return false;
+  const c0 = col(hr[0]),
+    c1 = col(hr[hr.length - 1]);
+  let bad = c0 !== c1; // khối tiêu đề bị cắt đôi giữa hai trang
+  const nx = h.nextElementSibling;
+  if (!bad && nx) {
+    const env = { col, c1, lh, need };
+    bad = pgOrphanByBoxes(nx, env) ?? pgOrphanByText(nx, env);
+  }
+  return bad && hr[0].top - top0 > lh * 2 && !h.classList.contains('pgbrk');
+}
 function pgBrk(art, W, lh) {
   // đặt dấu .pgbrk cho tiêu đề bị kẹt cuối trang (chế độ 1 cột)
   pgNmWrap(art);
@@ -16784,64 +16851,10 @@ function pgBrk(art, W, lh) {
     aL = aR.left,
     top0 = aR.top + (parseFloat(art.style.paddingTop) || 0);
   const col = (rc) => Math.floor((rc.left - aL + 1) / W);
-  const nLines = (rs) => {
-    let n = 0,
-      last = -1e9;
-    rs.map((r) => (r.top + r.bottom) / 2)
-      .sort((a, b) => a - b)
-      .forEach((y) => {
-        if (y - last > lh * 0.6) {
-          n++;
-          last = y;
-        }
-      });
-    return n;
-  };
   hds.forEach((h, i) => {
-    if (h.closest('[hidden]')) return;
-    const hr = pgTextRects(h);
-    if (!hr.length) return;
-    const c0 = col(hr[0]),
-      c1 = col(hr[hr.length - 1]);
-    let bad = c0 !== c1; // khối tiêu đề bị cắt đôi giữa hai trang
-    const nx = h.nextElementSibling;
-    if (!bad && nx) {
-      {
-        // 2026.12.10a: thử bằng khung phần tử (rẻ) trước; chỉ khi nhập nhằng mới đo từng chữ
-        const fr = [];
-        let amb = false;
-        for (const r of nx.getClientRects()) if (r.height > 0.5) fr.push(r);
-        if (fr.length) {
-          if (col(fr[0]) > c1) bad = true;
-          else if (fr.some((r) => col(r) !== c1)) {
-            const ln = fr.filter((r) => col(r) === c1).reduce((t, r) => t + r.height, 0) / lh,
-              need = art._minFollow || 2;
-            if (ln >= need + 0.45) {
-              /* đủ dòng đi kèm */
-            } else if (ln <= need - 0.45) bad = true;
-            else amb = true;
-          }
-          if (!amb) {
-            if (bad && hr[0].top - top0 > lh * 2 && !h.classList.contains('pgbrk')) {
-              h.classList.add('pgbrk');
-              idx.push(i);
-            }
-            return;
-          }
-        }
-      }
-      const nr = pgTextRects(nx);
-      if (nr.length) {
-        if (col(nr[0]) > c1)
-          bad = true; // tiêu đề nằm cuối trang, nội dung sang hẳn trang sau
-        else if (nr.some((rc) => col(rc) !== c1) && nLines(nr.filter((rc) => col(rc) === c1)) < (art._minFollow || 2))
-          bad = true; // chỉ có 1 dòng nội dung đi kèm
-      }
-    }
-    if (bad && hr[0].top - top0 > lh * 2 && !h.classList.contains('pgbrk')) {
-      h.classList.add('pgbrk');
-      idx.push(i);
-    } // đã ở đầu trang rồi thì thôi
+    if (!pgHeadStuck(h, { col, lh, top0, need: art._minFollow || 2 })) return;
+    h.classList.add('pgbrk');
+    idx.push(i);
   });
   return idx;
 }
@@ -17953,57 +17966,53 @@ function pgColsSync() {
   return true;
 }
 /* Bọc tên riêng nhiều âm trên CHUỖI HTML (một lượt) — cùng luật với pgNmWrap (bỏ qua chữ trong sup / .vn / .dc / .fnk / [hidden]). */
+// Số ký tự tối đa một từ ghép có thể giữ nguyên trên một dòng, ước theo bề rộng khung đọc
+function pgNmMaxCh() {
+  const ar = document.getElementById('bibleText'),
+    vw = ar && ar.parentElement ? ar.parentElement.clientWidth : 0,
+    fsz = (ar && parseFloat(getComputedStyle(ar).fontSize)) || 18;
+  return vw ? Math.floor((vw * 0.9) / (fsz * 0.56)) : 99;
+}
+// Theo dõi thẻ mở/đóng; trả về mức thay đổi số lớp "không được bọc" (số câu, chú thích, phần ẩn…)
+function pgNmSkipDelta(tagText, stack) {
+  if (tagText.charCodeAt(1) === 47) return -(stack.pop() || 0);
+  if (tagText.charCodeAt(1) === 33 || /\/>$/.test(tagText)) return 0;
+  const tag = (tagText.match(/^<([a-zA-Z0-9]+)/) || [])[1] || '';
+  if (/^(br|wbr|img|hr|input|meta|link)$/i.test(tag)) return 0;
+  const skip =
+    /^sup$/i.test(tag) || /\sclass="[^"]*\b(vn|dc|fnk|pgnm)\b/.test(tagText) || /\shidden[\s>=]/.test(tagText) ? 1 : 0;
+  stack.push(skip);
+  return skip;
+}
+// Bọc các từ có gạch nối trong một đoạn chữ thuần
+function pgNmText(p, maxCh) {
+  PGNM_RE.lastIndex = 0;
+  let m,
+    pos = 0,
+    r = '';
+  while ((m = PGNM_RE.exec(p))) {
+    if (m.index > pos) r += p.slice(pos, m.index);
+    pgNmGroups(m[0]).forEach((g, k) => {
+      if (k) r += '<wbr class="pgw">';
+      r += g.length > maxCh ? g : '<span class="pgnm">' + g + '</span>';
+    });
+    pos = m.index + m[0].length;
+  }
+  return r + p.slice(pos);
+}
 function pgNmHTML(html, maxChArg) {
   if (html.indexOf('-') < 0 && html.indexOf('‐') < 0 && html.indexOf('‑') < 0) return html;
-  let maxCh = maxChArg;
-  if (maxCh == null) {
-    const ar = document.getElementById('bibleText'),
-      vw = ar && ar.parentElement ? ar.parentElement.clientWidth : 0,
-      fsz = (ar && parseFloat(getComputedStyle(ar).fontSize)) || 18;
-    maxCh = vw ? Math.floor((vw * 0.9) / (fsz * 0.56)) : 99;
-  }
-  const VOID = /^(br|wbr|img|hr|input|meta|link)$/i,
-    parts = html.split(/(<[^>]*>)/),
-    stack = [];
+  const maxCh = maxChArg ?? pgNmMaxCh();
+  const stack = [];
   let ex = 0,
     out = '';
-  for (let i = 0; i < parts.length; i++) {
-    const p = parts[i];
+  for (const p of html.split(/(<[^>]*>)/)) {
     if (!p) continue;
     if (p.charCodeAt(0) === 60) {
       // thẻ
-      if (p.charCodeAt(1) === 47) {
-        const e = stack.pop();
-        if (e) ex -= e;
-      } else if (p.charCodeAt(1) !== 33 && !/\/>$/.test(p)) {
-        const tag = (p.match(/^<([a-zA-Z0-9]+)/) || [])[1] || '';
-        if (!VOID.test(tag)) {
-          const e =
-            /^sup$/i.test(tag) || /\sclass="[^"]*\b(vn|dc|fnk|pgnm)\b/.test(p) || /\shidden[\s>=]/.test(p) ? 1 : 0;
-          stack.push(e);
-          ex += e;
-        }
-      }
+      ex += pgNmSkipDelta(p, stack);
       out += p;
-      continue;
-    }
-    if (ex || !/[-‐‑]/.test(p)) {
-      out += p;
-      continue;
-    }
-    PGNM_RE.lastIndex = 0;
-    let m,
-      pos = 0,
-      r = '';
-    while ((m = PGNM_RE.exec(p))) {
-      if (m.index > pos) r += p.slice(pos, m.index);
-      pgNmGroups(m[0]).forEach((g, k) => {
-        if (k) r += '<wbr class="pgw">';
-        r += g.length > maxCh ? g : '<span class="pgnm">' + g + '</span>';
-      });
-      pos = m.index + m[0].length;
-    }
-    out += r + p.slice(pos);
+    } else out += ex || !/[-‐‑]/.test(p) ? p : pgNmText(p, maxCh);
   }
   return out;
 }
@@ -18252,6 +18261,44 @@ function pgxPitch(g, lh0) {
   return { n, lh: Math.floor((fill / lh0 <= 1.1 ? fill : lh0) + 1e-6) };
 }
 /* Đo: khung ẩn rộng đúng một cột; chia từng đợt (generator) để nền không làm đứng máy */
+// Dòng đầu và dòng cuối (tính trong khối, l dòng) mà một câu nằm trên đó; null nếu câu không hiện
+function pgxVerseLines(v, top, l, lh) {
+  let f = null,
+    e = null;
+  for (const rc of v.getClientRects()) {
+    if (rc.width < 0.5 && rc.height < 0.5) continue;
+    if (!f) f = rc;
+    e = rc;
+  }
+  if (!f) return null;
+  const m1 = f.height > lh * 1.3 ? f.top + lh / 2 : f.top + f.height / 2,
+    m2 = e.height > lh * 1.3 ? e.bottom - lh / 2 : e.top + e.height / 2;
+  const mx = Math.max(0, l - 1);
+  const k1 = Math.max(0, Math.min(mx, Math.floor((m1 - top) / lh))),
+    k2 = Math.max(k1, Math.min(mx, Math.floor((m2 - top) / lh)));
+  return [k1, k2];
+}
+// Ghi số dòng, khoảng cách trên và vị trí các câu của khối q; trả về đáy khối (mốc cho khối sau)
+function pgxMeasureBlock(M, el, q, { base, lh, prevBot }) {
+  const r = el.getBoundingClientRect(),
+    top = r.top - base,
+    h = r.height;
+  let l = Math.round(h / lh);
+  if (l < 1) l = h > 0.5 ? 1 : 0;
+  if (Math.abs(h - l * lh) > 1.5) M.irreg++;
+  M.L[q] = l;
+  M.G[q] = Math.max(0, Math.min(255, Math.round((top - prevBot) / lh)));
+  for (const v of el.getElementsByClassName('v')) {
+    const lines = pgxVerseLines(v, r.top, l, lh);
+    if (!lines) continue;
+    M.vch.push(+v.dataset.ch || M.B[q].ch);
+    M.vn.push(+v.dataset.n);
+    M.vb.push(q);
+    M.vk.push(lines[0]);
+    M.vke.push(lines[1]);
+  }
+  return r.bottom - base;
+}
 function* pgxMeasureGen(M) {
   const g = M.g,
     { host, a } = pgxHost(g, M.poetry, M.print);
@@ -18266,8 +18313,6 @@ function* pgxMeasureGen(M) {
     a.style.setProperty('--lh', lh + 'px');
     const nb = M.nb,
       B = M.B,
-      L = M.L,
-      G = M.G,
       CH = 140;
     let i = 0,
       prevBot = 0,
@@ -18285,40 +18330,7 @@ function* pgxMeasureGen(M) {
           M.bad = true;
           continue;
         }
-        const r = el.getBoundingClientRect(),
-          top = r.top - base,
-          h = r.height;
-        let l = Math.round(h / lh);
-        if (l < 1) l = h > 0.5 ? 1 : 0;
-        if (Math.abs(h - l * lh) > 1.5) M.irreg++;
-        L[q] = l;
-        G[q] = Math.max(0, Math.min(255, Math.round((top - prevBot) / lh)));
-        prevBot = r.bottom - base;
-        const vs = el.getElementsByClassName('v');
-        for (let t = 0; t < vs.length; t++) {
-          const v = vs[t],
-            rs = v.getClientRects();
-          let f = null,
-            e = null;
-          for (let u = 0; u < rs.length; u++) {
-            if (rs[u].width < 0.5 && rs[u].height < 0.5) continue;
-            if (!f) f = rs[u];
-            e = rs[u];
-          }
-          if (!f) continue;
-          const m1 = f.height > lh * 1.3 ? f.top + lh / 2 : f.top + f.height / 2,
-            m2 = e.height > lh * 1.3 ? e.bottom - lh / 2 : e.top + e.height / 2;
-          let k1 = Math.floor((m1 - r.top) / lh),
-            k2 = Math.floor((m2 - r.top) / lh);
-          const mx = Math.max(0, l - 1);
-          k1 = Math.max(0, Math.min(mx, k1));
-          k2 = Math.max(k1, Math.min(mx, k2));
-          M.vch.push(+v.dataset.ch || B[q].ch);
-          M.vn.push(+v.dataset.n);
-          M.vb.push(q);
-          M.vk.push(k1);
-          M.vke.push(k2);
-        }
+        prevBot = pgxMeasureBlock(M, el, q, { base, lh, prevBot });
       }
       i = j;
       if (i < nb) yield;
@@ -18351,80 +18363,87 @@ function pgxBandLines(M, g, lh) {
 const PGX_ORPH = 2,
   PGX_WID = 2;
 let PGX_FOLLOW = 2;
+// Các cột đang xếp: cột hiện tại, chỗ còn trống, mở cột mới, đặt một đoạn khối [f, t) cách trên g dòng
+function pgxColumnStack(capOf) {
+  const C = {
+    cols: [],
+    /** @type {any} */
+    col: null,
+    open() {
+      C.col = { cap: capOf(C.cols.length), used: 0, s: [] };
+      C.cols.push(C.col);
+    },
+    rem: () => C.col.cap - C.col.used,
+    put(b, f, t, g) {
+      C.col.s.push([b, f, t, g]);
+      C.col.used += g + (t - f);
+    },
+  };
+  C.open();
+  return C;
+}
+// Cụm tiêu đề bắt đầu ở khối b: đi cùng ít nhất vài dòng của khối sau, không bị bỏ lại cuối cột. Trả về khối sau cụm.
+function pgxPutHeads(C, M, b, gp, FL) {
+  const { L, K, nb } = M;
+  let j = b,
+    tot = 0;
+  while (j < nb && K[j] === K_HD) {
+    tot += (j === b && C.col.used === 0 ? 0 : gp(j)) + L[j];
+    j++;
+  }
+  const need = tot + (j < nb ? gp(j) + Math.min(L[j], FL && FL[b] ? 1 : PGX_FOLLOW) : 0);
+  if (C.col.used > 0 && C.rem() < need) C.open();
+  for (; b < j; b++) C.put(b, 0, L[b], C.col.used === 0 ? 0 : gp(b));
+  return j;
+}
+// Xếp khối thường b (đã xếp tới dòng from, dài l dòng); trả về dòng xếp tiếp, hoặc null khi đã hết khối
+function pgxPutText(C, b, from, l, gap) {
+  const g = from === 0 && C.col.used > 0 ? gap : 0,
+    left = l - from,
+    a = C.rem() - g;
+  if (left <= a) {
+    C.put(b, from, l, g);
+    return null;
+  }
+  const k2 = Math.min(a, left - PGX_WID); // cắt khối: ≥2 dòng ở lại cột này, ≥2 dòng sang cột sau
+  if (k2 >= PGX_ORPH) {
+    C.put(b, from, from + k2, g);
+    C.open();
+    return from + k2;
+  }
+  if (C.col.used > 0) {
+    C.open();
+    return from;
+  }
+  const kk = Math.max(1, Math.min(a, left));
+  C.put(b, from, from + kk, g);
+  C.open();
+  return from + kk >= l ? null : from + kk;
+}
 function pgxRun(M, b0, f0, capOf, XG, FL, stop) {
   // stop = [khối, dòng]: dừng ngay trước vị trí đó (trang kết thúc ở đó); không có → chạy hết sách
   const L = M.L,
     G = M.G,
     K = M.K,
-    NB = M.nb,
-    NE = stop ? stop[0] + (stop[1] > 0 ? 1 : 0) : NB,
-    cols = [];
-  /** @type {any} */
-  let col = null;
+    NE = stop ? stop[0] + (stop[1] > 0 ? 1 : 0) : M.nb,
+    C = pgxColumnStack(capOf);
   const gp = (b) => G[b] + (XG ? XG[b] : 0);
-  const open = () => {
-    col = { cap: capOf(cols.length), used: 0, s: [] };
-    cols.push(col);
-  };
-  const rem = () => col.cap - col.used;
-  const put = (b, f, t, g) => {
-    col.s.push([b, f, t, g]);
-    col.used += g + (t - f);
-  };
-  open();
   let b = b0,
     from = f0;
   while (b < NE) {
-    const k = K[b],
-      l = stop && b === stop[0] ? stop[1] : L[b];
+    const l = stop && b === stop[0] ? stop[1] : L[b];
     if (l <= 0) {
       b++;
       from = 0;
-      continue;
+    } else if (K[b] === K_HD && from === 0) {
+      b = pgxPutHeads(C, M, b, gp, FL);
+    } else {
+      const next = pgxPutText(C, b, from, l, gp(b));
+      if (next === null) b++;
+      from = next || 0;
     }
-    if (k === K_HD && from === 0) {
-      // cụm tiêu đề: đi cùng ít nhất vài dòng của khối sau, không bị bỏ lại cuối cột
-      let j = b,
-        tot = 0;
-      while (j < NB && K[j] === K_HD) {
-        tot += (j === b && col.used === 0 ? 0 : gp(j)) + L[j];
-        j++;
-      }
-      const need = tot + (j < NB ? gp(j) + Math.min(L[j], FL && FL[b] ? 1 : PGX_FOLLOW) : 0);
-      if (col.used > 0 && rem() < need) open();
-      for (; b < j; b++) put(b, 0, L[b], col.used === 0 ? 0 : gp(b));
-      continue;
-    }
-    const g = from === 0 && col.used > 0 ? gp(b) : 0,
-      left = l - from,
-      a = rem() - g;
-    if (left <= a) {
-      put(b, from, l, g);
-      b++;
-      from = 0;
-      continue;
-    }
-    const k2 = Math.min(a, left - PGX_WID); // cắt khối: ≥2 dòng ở lại cột này, ≥2 dòng sang cột sau
-    if (k2 >= PGX_ORPH) {
-      put(b, from, from + k2, g);
-      from += k2;
-      open();
-      continue;
-    }
-    if (col.used > 0) {
-      open();
-      continue;
-    }
-    const kk = Math.max(1, Math.min(a, left));
-    put(b, from, from + kk, g);
-    from += kk;
-    if (from >= l) {
-      b++;
-      from = 0;
-    }
-    open();
   }
-  return cols;
+  return C.cols;
 }
 const pgxCandOk = (K, b) => b > 0 && K[b - 1] !== K_HD; // chỗ được chèn dòng trống: không bao giờ ngay sau tiêu đề (tiêu đề phải dính liền đoạn của nó)
 const pgxCapOf = (K, b, x) => Math.max(0, (K[b] === K_HD ? 3 : 1) - (x ? x[b] : 0));
@@ -19006,16 +19025,18 @@ function pgxGo(p) {
   rsTrack();
   pgxWarmSoon();
 }
+// Câu neo để sau khi dàn lại vẫn đứng đúng chỗ: câu được yêu cầu, câu vừa nhảy tới, câu neo cũ, hoặc câu đầu trang
+function pgxPickAnchor(keepVerse) {
+  if (keepVerse !== undefined && keepVerse !== null) return [S.chapter, +keepVerse];
+  if (pg.vWant && pg.vWant.page === pg.page && pg.vWant.key === S.book + '|' + S.chapter)
+    return [S.chapter, +pg.vWant.n];
+  if (PGX.anc && PGX.anc.book === S.book && PGX.anc.page === pg.page) return PGX.anc.v; // đổi cỡ chữ / xoay máy nhiều lần: giữ đúng câu gốc, không trôi dần
+  return pgxAnchor(pg.page);
+}
 function pgxRefresh(keepVerse) {
   const art = $('#bibleText');
   fnPopClose();
-  let anchor = null;
-  if (keepVerse !== undefined && keepVerse !== null) anchor = [S.chapter, +keepVerse];
-  else if (pg.vWant && pg.vWant.page === pg.page && pg.vWant.key === S.book + '|' + S.chapter)
-    anchor = [S.chapter, +pg.vWant.n];
-  else if (PGX.anc && PGX.anc.book === S.book && PGX.anc.page === pg.page)
-    anchor = PGX.anc.v; // đổi cỡ chữ / xoay máy nhiều lần: giữ đúng câu gốc, không trôi dần
-  else anchor = pgxAnchor(pg.page);
+  const anchor = pgxPickAnchor(keepVerse);
   const hadDom = !!(PGX.shown && art.firstChild);
   const changed = pgxCount();
   if (!pg.pages) return;
@@ -19132,6 +19153,32 @@ function pgxWarmSoon() {
     pgxWarm();
   }, 900);
 }
+// Đo một sách lúc máy rảnh, mỗi lượt tối đa 7 ms; false = bỏ dở vì đã rời Trang giấy hai cột hoặc đổi cỡ
+async function pgxMeasureIdle(M, g) {
+  const it = pgxMeasureGen(M);
+  for (;;) {
+    if (!pg2On() || !pgOn() || !curBook || pgxGeom().A !== g.A || pgxGeom().H !== g.H) return false;
+    while (pgcBusy()) await new Promise((r) => setTimeout(r, 400));
+    const t0 = performance.now();
+    let done = false;
+    while (!done && performance.now() - t0 < 7) done = !!it.next().done;
+    if (done) return true;
+    await new Promise((r) => pgcIdle(r));
+  }
+}
+// Chuẩn bị sẵn bản đo và cách chia trang của một sách; false = bỏ dở
+async function pgxWarmBook(rec, g) {
+  await pgxStoreLoad(rec);
+  let M = pgxFromStore(rec, g);
+  if (!M) {
+    M = pgxInit(rec, g);
+    if (!(await pgxMeasureIdle(M, g))) return false;
+    pgxSave(M);
+  }
+  pgxPut(M);
+  pgxLayout(M, g);
+  return true;
+}
 async function pgxWarm() {
   if (PGX.warming || !curBook || !pg2On()) return;
   const g = pgxGeom();
@@ -19148,24 +19195,7 @@ async function pgxWarm() {
       if (!rec || isDamagedBook(rec) || !rec.chapters.length) continue;
       rec.chapters.forEach(fixMk);
       if (pgxGet(rec, g)) continue;
-      await pgxStoreLoad(rec);
-      let M = pgxFromStore(rec, g);
-      if (!M) {
-        M = pgxInit(rec, g);
-        const it = pgxMeasureGen(M);
-        for (;;) {
-          if (!pg2On() || !pgOn() || !curBook || pgxGeom().A !== g.A || pgxGeom().H !== g.H) return;
-          while (pgcBusy()) await new Promise((r) => setTimeout(r, 400));
-          const t0 = performance.now();
-          let done = false;
-          while (!done && performance.now() - t0 < 7) done = !!it.next().done;
-          if (done) break;
-          await new Promise((r) => pgcIdle(r));
-        }
-        pgxSave(M);
-      }
-      pgxPut(M);
-      pgxLayout(M, g);
+      if (!(await pgxWarmBook(rec, g))) return;
     }
   } catch (e) {
     softFail('two-column-engine.pgxWarm', e);
@@ -19273,25 +19303,31 @@ function dtPayload() {
     pinhist: PH,
   };
 }
-async function dtDownload(name) {
-  // → true nếu đã xuất; false nếu người dùng hủy ở bảng Chia sẻ
-  const json = JSON.stringify(dtPayload(), null, 2);
+// iPhone (nhất là app trên Màn hình chính): tải thẳng hay bị lỗi → dùng bảng Chia sẻ (Lưu vào Tệp, AirDrop, iCloud…).
+// Trả về tệp chia sẻ được, hoặc null để tải theo cách thường.
+function dtShareableFile(json, name) {
   try {
-    // iPhone (nhất là app trên Màn hình chính): tải thẳng hay bị lỗi → dùng bảng Chia sẻ (Lưu vào Tệp, AirDrop, iCloud…)
     if (IS_IOS && navigator.canShare && window.File) {
       const f = new File([json], name, { type: 'application/json' });
-      if (navigator.canShare({ files: [f] })) {
-        try {
-          await navigator.share({ files: [f], title: 'Sao lưu Kinh Thánh' });
-          PStore.noteExport();
-          return true;
-        } catch (e) {
-          if (e && e.name === 'AbortError') return false;
-        } // lỗi khác → thử cách tải thường bên dưới
-      }
+      if (navigator.canShare({ files: [f] })) return f;
     }
   } catch (e) {
     softFail('personal-data-backup.dtDownload', e);
+  }
+  return null;
+}
+async function dtDownload(name) {
+  // → true nếu đã xuất; false nếu người dùng hủy ở bảng Chia sẻ
+  const json = JSON.stringify(dtPayload(), null, 2);
+  const f = dtShareableFile(json, name);
+  if (f) {
+    try {
+      await navigator.share({ files: [f], title: 'Sao lưu Kinh Thánh' });
+      PStore.noteExport();
+      return true;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return false;
+    } // lỗi khác → thử cách tải thường bên dưới
   }
   const blob = new Blob([json], { type: 'application/json' });
   const a = document.createElement('a');
@@ -19925,58 +19961,63 @@ function drawCardAge(c, x) {
   }
   x.restore();
 }
+// Một mảnh hạt nhiễu tạo sẵn (lát lại cho cả thẻ)
+function cardGrainTile({ dk, reseed, rnd }, gs, size) {
+  const tc = document.createElement('canvas');
+  tc.width = size;
+  tc.height = size;
+  const tx = tc.getContext('2d');
+  reseed(3);
+  for (let i = 0, n = Math.round((size * size) / 38); i < n; i++) {
+    const dark = rnd() < 0.62;
+    tx.fillStyle = dark
+      ? `rgba(${dk ? '0,0,0' : '70,45,15'},${(0.07 + rnd() * 0.17).toFixed(3)})`
+      : `rgba(255,255,255,${(0.05 + rnd() * 0.13).toFixed(3)})`;
+    tx.fillRect(rnd() * size, rnd() * size, gs, gs);
+  }
+  return tc;
+}
+function cardGrainTiled({ o, CL, CT, CW, CH }, x, tile, size) {
+  if (o.cache) {
+    // xem trước: ghép các mảnh hạt bằng drawImage (nhanh hơn createPattern + fillRect trên iPhone cũ)
+    for (let ty = Math.floor(CT / size) * size; ty < CT + CH; ty += size)
+      for (let tx = Math.floor(CL / size) * size; tx < CL + CW; tx += size) x.drawImage(tile, tx, ty);
+  } else {
+    x.fillStyle = x.createPattern(tile, 'repeat');
+    x.fillRect(CL, CT, CW, CH);
+  } // ảnh thật: giữ nguyên cách cũ để kết quả không đổi
+}
+// Không tạo được mảnh hạt: rắc từng hạt lên cả thẻ
+function cardGrainDots({ dk, reseed, rnd, CL, CT, CW, CH }, x, gs, gr) {
+  reseed(3);
+  for (let i = 0, n = Math.round(((CW * CH) / 70) * gr); i < n; i++) {
+    const dark = rnd() < 0.62;
+    x.fillStyle = dark
+      ? `rgba(${dk ? '0,0,0' : '70,45,15'},${(0.05 + rnd() * 0.13).toFixed(3)})`
+      : `rgba(255,255,255,${(0.04 + rnd() * 0.1).toFixed(3)})`;
+    x.fillRect(CL + rnd() * CW, CT + rnd() * CH, gs, gs);
+  }
+}
 function drawCardGrain(c, x) {
-  const { o, k, dk, reseed, rnd, CL, CT, CW, CH, rr } = c;
+  const { o, k, dk, rr } = c;
   const gr = Math.max(0, Math.min(100, o.grain || 0)) / 100;
   if (!(gr > 0)) return;
   x.save();
   rr(x);
   x.clip();
-  if (gr > 0) {
-    // hạt nhiễu: lát một mảnh hạt tạo sẵn (nhanh, kéo thanh trượt không giật); độ mạnh = gr
-    const gs = Math.max(0.7, 1.3 * k),
-      TS = 384,
-      tk = (dk ? 'd' : 'l') + gs.toFixed(2);
-    /** @type {any} */
-    const memo = drawVerseCard;
-    const GT = memo.gt || (memo.gt = {});
-    if (!GT[tk] && typeof document !== 'undefined') {
-      const tc = document.createElement('canvas');
-      tc.width = TS;
-      tc.height = TS;
-      const tx = tc.getContext('2d');
-      reseed(3);
-      for (let i = 0, n = Math.round((TS * TS) / 38); i < n; i++) {
-        const dark = rnd() < 0.62;
-        tx.fillStyle = dark
-          ? `rgba(${dk ? '0,0,0' : '70,45,15'},${(0.07 + rnd() * 0.17).toFixed(3)})`
-          : `rgba(255,255,255,${(0.05 + rnd() * 0.13).toFixed(3)})`;
-        tx.fillRect(rnd() * TS, rnd() * TS, gs, gs);
-      }
-      GT[tk] = tc;
-    }
-    if (GT[tk]) {
-      x.globalAlpha = Math.min(1, gr * 1.15);
-      if (o.cache) {
-        // xem trước: ghép các mảnh hạt bằng drawImage (nhanh hơn createPattern + fillRect trên iPhone cũ)
-        for (let ty = Math.floor(CT / TS) * TS; ty < CT + CH; ty += TS)
-          for (let tx2 = Math.floor(CL / TS) * TS; tx2 < CL + CW; tx2 += TS) x.drawImage(GT[tk], tx2, ty);
-      } else {
-        x.fillStyle = x.createPattern(GT[tk], 'repeat');
-        x.fillRect(CL, CT, CW, CH);
-      } // ảnh thật: giữ nguyên cách cũ để kết quả không đổi
-      x.globalAlpha = 1;
-    } else {
-      reseed(3);
-      for (let i = 0, n = Math.round(((CW * CH) / 70) * gr); i < n; i++) {
-        const dark = rnd() < 0.62;
-        x.fillStyle = dark
-          ? `rgba(${dk ? '0,0,0' : '70,45,15'},${(0.05 + rnd() * 0.13).toFixed(3)})`
-          : `rgba(255,255,255,${(0.04 + rnd() * 0.1).toFixed(3)})`;
-        x.fillRect(CL + rnd() * CW, CT + rnd() * CH, gs, gs);
-      }
-    }
-  }
+  // hạt nhiễu: lát một mảnh hạt tạo sẵn (nhanh, kéo thanh trượt không giật); độ mạnh = gr
+  const gs = Math.max(0.7, 1.3 * k),
+    TS = 384,
+    tk = (dk ? 'd' : 'l') + gs.toFixed(2);
+  /** @type {any} */
+  const memo = drawVerseCard;
+  const GT = memo.gt || (memo.gt = {});
+  if (!GT[tk] && typeof document !== 'undefined') GT[tk] = cardGrainTile(c, gs, TS);
+  if (GT[tk]) {
+    x.globalAlpha = Math.min(1, gr * 1.15);
+    cardGrainTiled(c, x, GT[tk], TS);
+    x.globalAlpha = 1;
+  } else cardGrainDots(c, x, gs, gr);
   x.restore();
 }
 function drawCardFrame(c, x) {
@@ -22515,6 +22556,31 @@ async function usApi(method, body) {
 }
 
 /* ---------- 3) BACKUP: tự đẩy lên GitHub ---------- */
+// Không cần gửi: máy chủ đã có đúng dữ liệu này, hoặc chưa có gì để sao lưu (đồng thời đặt trạng thái)
+function usNothingToUpload(o, data, h) {
+  if (o.auto && !usSt.meta.dirty && h === usSt.meta.hash) {
+    usSetState('ok', '');
+    return true;
+  }
+  if (usHasData(data) || usSt.meta.sha) return false;
+  usSetState('ok', 'Chưa có dữ liệu để sao lưu.');
+  return true;
+}
+function usAskConflict() {
+  return choose(
+    'Dữ liệu ở máy khác mới hơn',
+    'Bản sao lưu trên máy chủ khác với bản bạn đã đồng bộ lần trước. Bạn muốn làm gì?',
+    [
+      { t: '⬇ Khôi phục (gộp) rồi sao lưu lại', cls: 'primary' },
+      { t: '⬆ Ghi đè bằng dữ liệu máy này', cls: 'danger' },
+      { t: 'Để sau' },
+    ]
+  );
+}
+function usPushFailed(o, e) {
+  usSetState(e.network ? 'offline' : 'err', e.message || String(e));
+  if (!o.auto) toast('Lỗi: ' + (e.message || e));
+}
 async function usPush(o = {}) {
   if (usSt.busy) return;
   if (!usEnabled()) return;
@@ -22530,14 +22596,7 @@ async function usPush(o = {}) {
     /** @type {any} */
     const data = usSnapshot(),
       h = usHash(data);
-    if (o.auto && !usSt.meta.dirty && h === usSt.meta.hash) {
-      usSetState('ok', '');
-      return;
-    }
-    if (!usHasData(data) && !usSt.meta.sha) {
-      usSetState('ok', 'Chưa có dữ liệu để sao lưu.');
-      return;
-    }
+    if (usNothingToUpload(o, data, h)) return;
     data.exportedAt = new Date().toISOString();
     data.appVersion = APP_VERSION;
     const r = await usApi('PUT', { base: o.base != null ? o.base : usSt.meta.sha, data });
@@ -22546,25 +22605,13 @@ async function usPush(o = {}) {
     usSetState('ok', 'Đã sao lưu dữ liệu của bạn.');
     if (!o.auto) toast('✔ Đã sao lưu');
   } catch (e) {
-    if (e.status === 409 && !o.force) {
-      usSetState('conflict', usExplain(409));
-      if (!o.auto) {
-        usSt.busy = false;
-        const i = await choose(
-          'Dữ liệu ở máy khác mới hơn',
-          'Bản sao lưu trên máy chủ khác với bản bạn đã đồng bộ lần trước. Bạn muốn làm gì?',
-          [
-            { t: '⬇ Khôi phục (gộp) rồi sao lưu lại', cls: 'primary' },
-            { t: '⬆ Ghi đè bằng dữ liệu máy này', cls: 'danger' },
-            { t: 'Để sau' },
-          ]
-        );
-        if (i === 0) return usRestore({ mode: 'merge', silent: true });
-        if (i === 1) return usPush({ force: true, base: (e.body && e.body.sha) || '' });
-      }
-    } else {
-      usSetState(e.network ? 'offline' : 'err', e.message || String(e));
-      if (!o.auto) toast('Lỗi: ' + (e.message || e));
+    if (e.status !== 409 || o.force) return usPushFailed(o, e);
+    usSetState('conflict', usExplain(409));
+    if (!o.auto) {
+      usSt.busy = false;
+      const i = await usAskConflict();
+      if (i === 0) return usRestore({ mode: 'merge', silent: true });
+      if (i === 1) return usPush({ force: true, base: (e.body && e.body.sha) || '' });
     }
   } finally {
     usSt.busy = false;

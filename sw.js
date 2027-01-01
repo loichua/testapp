@@ -1,23 +1,26 @@
 /* Service worker — mạng trước, bản lưu khi mất mạng hoặc mạng quá chậm.
  *  - Ưu tiên bản MỚI NHẤT từ mạng. Nếu sau NET_TIMEOUT mà mạng chưa trả lời và đã có bản lưu thì dùng bản lưu ngay
  *    (mạng vẫn chạy tiếp ở nền để cập nhật bản lưu cho lần sau); chưa có bản lưu thì đành chờ mạng.
+ *  - Máy chủ đã trả lời nhưng trang tải nhỏ giọt (mạng yếu, không đứt): quá PAGE_TIMEOUT mà chưa tải TRỌN thì cũng
+ *    dùng bản lưu theo đúng cách trên.
  *  - Hỏi lại máy chủ bằng cache:'no-cache' (ETag/Last-Modified): chưa đổi thì nhận 304, không tải lại cả tệp.
  *  - Mất mạng: chỉ lúc MỞ TRANG (navigate) mới trả index.html làm dự phòng; tệp con không có bản lưu thì báo lỗi thật.
  *  - Tên bản lưu do build.js sinh từ VERSION (kt-NGÀY-x). Chỉ xoá bản lưu CŨ của chính sw.js; KHÔNG đụng kt-data-v1,
  *    kt-store-v1, kt-pgx-v3 của app. Tệp này được dựng từ src/sw.js — đừng sửa trực tiếp trong dist/. */
-const CACHE = 'kt-20261226-d'; // do build.js sinh từ VERSION: 2026.12.14e → kt-20261214-e
-const NET_TIMEOUT = 4000; // ms chờ mạng trước khi chuyển sang bản lưu
+const CACHE = 'kt-20261226-g'; // do build.js sinh từ VERSION: 2026.12.14e → kt-20261214-e
+const NET_TIMEOUT = 4000; // ms chờ máy chủ bắt đầu trả lời trước khi chuyển sang bản lưu
+const PAGE_TIMEOUT = 10000; // ms tối đa (tính từ lúc hỏi mạng) để tải TRỌN trang trước khi chuyển sang bản lưu
 const PRECACHE = ['./', './index.html'];
 const keyOf = (u) => u.origin + u.pathname; // bỏ ?_u=… để mỗi tệp chỉ có MỘT bản lưu
+
+const precache = (c, p) => fetch(p, { cache: 'no-cache' }).then((r) => (r.ok ? c.put(p, r) : null));
 
 self.addEventListener('install', (e) => {
   self.skipWaiting(); // bản mới kích hoạt ngay, không chờ đóng hết tab
   e.waitUntil(
     caches
       .open(CACHE)
-      .then((c) =>
-        Promise.all(PRECACHE.map((p) => fetch(p, { cache: 'no-cache' }).then((r) => (r.ok ? c.put(p, r) : null))))
-      )
+      .then((c) => Promise.all(PRECACHE.map((p) => precache(c, p))))
       .catch(() => {})
   ); // cài lúc mất mạng / thiếu tệp: bỏ qua, sẽ lưu dần khi người dùng mở trang
 });
@@ -34,6 +37,15 @@ self.addEventListener('activate', (e) => {
 async function fromCache(key, isNav) {
   const c = await caches.open(CACHE);
   return (await c.match(key)) || (isNav ? await c.match('./index.html') : undefined);
+}
+
+// Kết quả của p, hoặc null nếu quá ms mà p chưa xong (p vẫn chạy tiếp). p lỗi trước hạn → ném lỗi như p.
+function within(p, ms) {
+  let deadline;
+  const late = new Promise((res) => {
+    deadline = setTimeout(() => res(null), ms);
+  });
+  return Promise.race([p, late]).finally(() => clearTimeout(deadline));
 }
 
 async function netFirst(e, r, u) {
@@ -63,25 +75,24 @@ async function netFirst(e, r, u) {
   // Trang (navigate) phải tải TRỌN rồi mới đưa cho trình duyệt: mạng đứt giữa chừng thì lỗi rơi vào catch bên dưới
   // (dùng bản lưu), thay vì hiện một trang tải dở.
   const whole = async (res) => (isNav && res.status === 200 ? new Response(await res.blob(), res) : res);
-  let timer;
+  const page = net.then(whole); // trang đã tải trọn (tệp con: chính phản hồi của mạng)
+  page.catch(() => {}); // lỗi được xử lý ở nơi await bên dưới
   try {
     if (!patient) {
-      const slow = new Promise((res) => {
-        timer = setTimeout(() => res(null), NET_TIMEOUT);
-      });
-      const first = await Promise.race([net, slow]);
-      if (first) return await whole(first);
+      const start = Date.now();
+      if (await within(net, NET_TIMEOUT)) {
+        const done = await within(page, PAGE_TIMEOUT - (Date.now() - start));
+        if (done) return done;
+      }
       const hit = await fromCache(key, isNav);
       if (hit) {
-        keep(net.catch(() => {}));
+        keep(page.catch(() => {}));
         return hit;
       } // mạng chậm + có bản lưu → dùng bản lưu, mạng cập nhật ở nền
     }
-    return await whole(await net); // không có gì để dự phòng → chờ mạng
+    return await page; // không có gì để dự phòng → chờ mạng
   } catch (_) {
     return (await fromCache(key, isNav)) || Response.error(); // mất mạng / lỗi mạng
-  } finally {
-    clearTimeout(timer);
   }
 }
 
