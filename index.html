@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Chỉ cho tải/gửi tới các địa chỉ app thật sự dùng. Thêm máy chủ mới (vd. máy chủ đồng bộ riêng ngoài *.workers.dev) thì phải thêm vào connect-src. -->
 <!-- Chỗ giữ sẵn trong script-src được build.js thay bằng mã băm của từng khối script: sửa tay tệp đã dựng thì script sẽ bị chặn. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-rQem/tagN4HvgNZj3IV2bp4Oky1ZhTsZt0G2hYUnFZI=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VjwSbHFzcnvDO2Lvw94NksmSs89sohjWPlKSoIJgizE=' 'sha256-pSBObUZ36TVfyREg+6wenM5MZLvpZWlWsTMFvDepAY8=' 'sha256-zGGFvtRaWqeFI3C8uaJFJmWB64msrLpUAWvFIikxdi0=' 'sha256-Y4QvZD9w1vjTrNeyzRptnCbzkVy2mfJ64OArsF51F08=' 'sha256-Cdhp215fzA/n+ReaDniqXas+rqedJyWdT+nO3xcnlCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://countapi.mileshilliard.com https://api.countapi.xyz https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kinh Thánh</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#f7f3ea">
@@ -6464,8 +6464,8 @@ function softFail(where, err) {
     /* bỏ qua: console không dùng được */
   }
 }
-addEventListener('error', (e) => softFail('window.error', e.error || e.message));
-addEventListener('unhandledrejection', (e) => softFail('window.promise', e.reason));
+addEventListener('error', (e) => softFail('bootstrap.window.error', e.error || e.message));
+addEventListener('unhandledrejection', (e) => softFail('bootstrap.window.promise', e.reason));
 /* (softFail nằm ở đây, tệp nạp đầu tiên, vì mọi tệp sau — kể cả bootstrap — dùng nó ngay lúc nạp.) */
 /* Chặn mọi kiểu zoom trên iOS: chụm hai ngón, chạm đúp, gesture của Safari */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) =>
@@ -6601,7 +6601,7 @@ function guardKeyboard() {
 }
 guardKeyboard();
 
-const APP_VERSION = '2026.12.26h'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
+const APP_VERSION = '2026.12.26k'; // Lịch sử thay đổi: xem CHANGELOG.md (không ghi chú dài ở dòng này)
 const DB_NAME = 'kinhthanh-pwa';
 const DEFAULT_FILE = 'kinhthanh-data.json';
 // Kho dữ liệu mặc định: thiết bị mới mở app sẽ tự đọc (chế độ chỉ đọc) từ kho này.
@@ -7321,14 +7321,6 @@ function secHTML(h, fm) {
 }
 })();
 (() => {
-/* Nhận dạng văn bản dán vào: tìm số câu, tiêu đề, chú thích cuối → danh sách câu (chỉ bản quản trị).
-   Module thuần: không đụng giao diện, bộ nhớ hay biến của app. */
-})();
-(() => {
-/* Văn bản soạn thảo ↔ danh sách câu (# tiêu đề · dòng trống = đoạn mới · > thơ · * ghi chú in nghiêng), chỉ bản quản trị.
-   Module thuần: không đụng giao diện, bộ nhớ hay biến của app. */
-})();
-(() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
   __share('POEM_KEEP', () => POEM_KEEP); __share('POEM_OK', () => POEM_OK); __share('nbJoin', () => nbJoin); __share('poemSplit', () => poemSplit, (v) => (poemSplit = v));
 /* Tự nhận dạng xuống dòng cho THƠ: dữ liệu nhiều câu thơ lưu liền một dòng, nhưng sách in bắt đầu mỗi dòng thơ bằng chữ hoa.
@@ -7380,10 +7372,6 @@ function poemSplit(t) {
   }
   return out;
 }
-})();
-(() => {
-/* Quy tắc dấu thanh và chính tả y/i.
-   Module thuần: không đụng giao diện, bộ nhớ hay biến của app; kiểm thử chạy thẳng bằng Node (tests/core.test.js). */
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
@@ -7650,7 +7638,7 @@ async function fetchLatestVersion() {
       if (j && typeof j.version === 'string' && j.version) return j.version;
     }
   } catch (e) {
-    softFail('fetchLatestVersion', e);
+    softFail('utils.fetchLatestVersion', e);
   }
   const u = new URL(location.href);
   u.hash = '';
@@ -8111,7 +8099,7 @@ function bkPrefetch(name) {
         }
         return r;
       })
-      .catch((e) => (softFail('fallbackStore.loadBook', e), null));
+      .catch((e) => (softFail('fallback-store.loadBook', e), null));
     BKC.m.set(name, { t: Date.now(), p });
     while (BKC.m.size > 2) BKC.m.delete(BKC.m.keys().next().value);
   } catch (_) {
@@ -8455,7 +8443,7 @@ function bkBlurInput() {
     const ae = document.activeElement;
     if (ae && ae !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur();
   } catch (_) {
-    softFail('book-picker.openBookPick', _);
+    softFail('book-picker-sheet.openBookPick', _);
   }
 }
 
@@ -8496,13 +8484,13 @@ function bkMarkPicked(el, b) {
     el.querySelectorAll('.bkrow').forEach((r) => r.classList.remove('hit'));
     b.classList.add('hit');
   } catch (_) {
-    softFail('book-picker.pick', _);
+    softFail('book-picker-sheet.pick', _);
   } // phản hồi tức thì: sách lớn ở chế độ Trang giấy mở mất ~1 giây, người dùng tưởng chưa ăn nên bấm lần nữa
   try {
     const ae = document.activeElement;
     if (ae && ae.blur && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) ae.blur();
   } catch (_) {
-    softFail('book-picker.pick', _);
+    softFail('book-picker-sheet.pick', _);
   }
 }
 
@@ -8530,7 +8518,7 @@ async function bkWaitKeyboardDown(el) {
           if (vv) vv.removeEventListener('resize', chk);
           removeEventListener('resize', chk);
         } catch (_) {
-          softFail('book-picker.fin', _);
+          softFail('book-picker-sheet.fin', _);
         }
         setTimeout(r, 30);
       };
@@ -8541,7 +8529,7 @@ async function bkWaitKeyboardDown(el) {
       chk();
     });
   } catch (_) {
-    softFail('book-picker.pick', _);
+    softFail('book-picker-sheet.pick', _);
   }
 }
 
@@ -8558,7 +8546,7 @@ async function bkShowBook(el, name) {
     await openBook(name, 1);
     if (typeof setSearch === 'function' && typeof bsOn === 'function' && bsOn()) setSearch(false);
   } catch (_) {
-    softFail('book-picker.pick', _);
+    softFail('book-picker-sheet.pick', _);
   } // chỉ thoát chế độ tìm Kinh Thánh khi thật sự đang bật (đỡ một lần ép dàn trang)
   try {
     await new Promise((r) => {
@@ -8566,7 +8554,7 @@ async function bkShowBook(el, name) {
       setTimeout(r, 80);
     });
   } catch (_) {
-    softFail('book-picker.pick', _);
+    softFail('book-picker-sheet.pick', _);
   } // 1 khung hình là đủ (bỏ 2 khung + 90ms)
   if (bkPickEl === el) closeBookPick(true);
 }
@@ -8604,7 +8592,7 @@ function bkBindTaps(el, pick) {
       try {
         if (tp && tp.row && tp.row.dataset.bk) bkPrefetch(tp.row.dataset.bk);
       } catch (_) {
-        softFail('book-picker.openBookPick', _);
+        softFail('book-picker-sheet.openBookPick', _);
       } // ngón tay vừa chạm → nạp sách ngay
     },
     { passive: true }
@@ -8620,7 +8608,7 @@ function bkBindTaps(el, pick) {
         const q = el.querySelector('.bkq');
         if (document.activeElement === q) q.blur();
       } catch (_) {
-        softFail('book-picker.openBookPick', _);
+        softFail('book-picker-sheet.openBookPick', _);
       }
     },
     { passive: true }
@@ -8726,7 +8714,7 @@ function bkMobileSearchBar(el, sb, qi) {
       try {
         qi.focus({ preventScroll: true });
       } catch (_) {
-        softFail('book-picker.openBookPick', _);
+        softFail('book-picker-sheet.openBookPick', _);
       }
     });
   }
@@ -8741,7 +8729,7 @@ function bkBindSearchKeys(st, qi, pick) {
         try {
           qi.blur();
         } catch (_) {
-          softFail('book-picker.openBookPick', _);
+          softFail('book-picker-sheet.openBookPick', _);
         }
         pick(r);
       }
@@ -8752,7 +8740,7 @@ function bkBindSearchKeys(st, qi, pick) {
       try {
         st.vis[st.act].scrollIntoView({ block: 'nearest' });
       } catch (_) {
-        softFail('book-picker.openBookPick', _);
+        softFail('book-picker-sheet.openBookPick', _);
       }
     }
   });
@@ -8783,7 +8771,7 @@ function bkBindSearch(el, pick) {
     try {
       qi.focus();
     } catch (_) {
-      softFail('book-picker.openBookPick', _);
+      softFail('book-picker-sheet.openBookPick', _);
     }
   });
   if (matchMedia('(pointer:fine)').matches)
@@ -8791,7 +8779,7 @@ function bkBindSearch(el, pick) {
       try {
         qi.focus({ preventScroll: true });
       } catch (_) {
-        softFail('book-picker.openBookPick', _);
+        softFail('book-picker-sheet.openBookPick', _);
       }
     }, 60); // máy tính: gõ được ngay; điện thoại: không tự bật bàn phím
 }
@@ -8870,7 +8858,7 @@ function bkFitSheet(el) {
       fit();
     }
   } catch (_) {
-    softFail('book-picker.openBookPick', _);
+    softFail('book-picker-sheet.openBookPick', _);
   }
 }
 })();
@@ -9104,7 +9092,7 @@ function kjKeepOnPage(my, n) {
           pg.vWant.page = pg.page;
         }
       } catch (err) {
-        softFail('book-picker.ktJumpVerse', err);
+        softFail('chapter-verse-nav.ktJumpVerse', err);
       }
     }, t)
   );
@@ -9210,7 +9198,7 @@ function fitRgNow(e, inp, sample) {
       fit = need + 2 <= avail;
     }
   } catch (_) {
-    softFail('book-picker.fitRgNow', _);
+    softFail('chapter-verse-nav.fitRgNow', _);
   }
   if (fit) inp.style.paddingRight = tw + 'px';
   else if (nf) nf.classList.add('tight');
@@ -11158,7 +11146,7 @@ function lsFillQuoteFromStore(ns) {
       lsVerseFit();
       if (me.mode === 'view') lsMode('view');
     })
-    .catch((e) => softFail('lessonDialog.quote', e));
+    .catch((e) => softFail('lesson-dialog.quote', e));
 }
 /* iPhone chỉ bật bàn phím khi focus() chạy NGAY trong cú chạm — trước đây chờ 280ms nên bàn phím không hiện. Focus ngay, giữ thêm một lần dự phòng. */
 function lsFocusNow() {
@@ -14593,7 +14581,7 @@ async function dataCachePut(text) {
       new Response(text, { headers: { 'content-type': 'application/json', 'x-kt-repo': GH.repo } })
     );
   } catch (e) {
-    softFail('data-cache-and-sync.dataCachePut', e);
+    softFail('store-setup.dataCachePut', e);
   }
 }
 async function dataCacheGet() {
@@ -15649,13 +15637,10 @@ function applyArch(a) {
   try {
     localStorage.setItem(ARCH_KEY, JSON.stringify(archCache));
   } catch (e) {
-    softFail('archaic-words.applyArch', e);
+    softFail('archaic-engine.applyArch', e);
     saveFailed('từ điển từ cổ', e, true);
   }
 }
-})();
-(() => {
-/* Hộp thoại "Từ cổ": quét, xem trước, sửa và hoàn tác. */
 })();
 (() => {
   const __share = (n, get, set) => Object.defineProperty(globalThis, n, { get, set, configurable: true });
@@ -16055,9 +16040,6 @@ async function saveSmart(files) {
 }
 })();
 (() => {
-/* Xuất một sách ra tệp (PDF, Word, JSON). */
-})();
-(() => {
 /* ============ CÀI ĐẶT HIỂN THỊ ============ */
 /* Toàn màn hình khi đọc Trang giấy: Android/trình duyệt hỗ trợ Fullscreen API sẽ ẩn hẳn thanh trạng thái (sóng, giờ, pin);
    iPhone không có API này nên dùng kiểu thanh trạng thái trong suốt (black-translucent) để trang tràn lên sát mép trên */
@@ -16074,7 +16056,7 @@ function paperFullscreen(on) {
           () => {
             try {
               if (Math.min(screen.width, screen.height) < 600 && screen.orientation && screen.orientation.lock)
-                screen.orientation.lock('portrait').catch((e) => softFail('display.orientationLock', e));
+                screen.orientation.lock('portrait').catch((e) => softFail('display-settings.orientationLock', e));
             } catch (e) {
               softFail('display-settings.paperFullscreen', e);
             }
@@ -16090,7 +16072,7 @@ function paperFullscreen(on) {
       const r = document.exitFullscreen
         ? document.exitFullscreen()
         : document.webkitExitFullscreen && document.webkitExitFullscreen();
-      if (r && r.catch) r.catch((e) => softFail('display.lockScreen', e));
+      if (r && r.catch) r.catch((e) => softFail('display-settings.lockScreen', e));
     }
   } catch (e) {
     softFail('display-settings.paperFullscreen', e);
@@ -16499,13 +16481,14 @@ function setupPWA() {
     navigator.serviceWorker
       .register('./sw.js', { updateViaCache: 'none' })
       .then((reg) => {
-        reg.update().catch((e) => softFail('pwa.update', e));
+        reg.update().catch((e) => softFail('offline-pwa.update', e));
         navigator.serviceWorker.ready.then(persist);
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') reg.update().catch((e) => softFail('pwa.updateOnShow', e));
+          if (document.visibilityState === 'visible')
+            reg.update().catch((e) => softFail('offline-pwa.updateOnShow', e));
         });
       })
-      .catch((e) => softFail('pwa.register', e));
+      .catch((e) => softFail('offline-pwa.register', e));
   }
 }
 function updateOnline() {
@@ -16663,7 +16646,7 @@ try {
   if (m) localStorage.setItem('kt.perf', m[1]);
   PERF.on = localStorage.getItem('kt.perf') === '1';
 } catch (e) {
-  softFail('paper.perfFlag', e);
+  softFail('paper-layout.perfFlag', e);
 }
 const pfN = () => (PERF.on ? performance.now() : 0);
 function pfm(label, t) {
@@ -16693,7 +16676,7 @@ function pfShow(title) {
         .map((r) => r[1] + 'ms  ' + r[0])
         .join('\n');
   } catch (e) {
-    softFail('paper.perfBox', e);
+    softFail('paper-layout.perfBox', e);
   }
 }
 
@@ -16735,7 +16718,7 @@ function pgPitch(w) {
     const m = pgMeasure(n, art);
     if (m > w * 0.8 && m < w * 1.2 && Math.abs(m - w) >= 0.02) v = m;
   } catch (e) {
-    softFail('paper.measure', e);
+    softFail('paper-layout.measure', e);
   } // đo hỏng/phi lý → dùng clientWidth như cũ
   pgPitchC.key = key;
   pgPitchC.v = v;
@@ -17180,7 +17163,7 @@ function pgResetArt(art) {
     pgNmClear(art);
     art._nm = 0;
   } catch (e) {
-    softFail('paper.nmClear', e);
+    softFail('paper-mode.nmClear', e);
   }
   art.querySelectorAll('.pgjmp').forEach((e) => e.classList.remove('pgjmp'));
   if (!art.getAttribute('style')) art.removeAttribute('style');
@@ -17507,7 +17490,7 @@ async function pgPrepNow() {
     try {
       m = await pgMake(d);
     } catch (e) {
-      softFail('paper.make', e);
+      softFail('paper-flip.make', e);
     }
     if (pg.prep !== P || pg.busy || !pgOn()) {
       if (m && !m.shadow) m.node.remove();
@@ -17769,7 +17752,7 @@ function pgInputSwipe(turns) {
       pg.swallow = Date.now() + 160;
     },
     aborted: () => {},
-    failed: (err) => softFail('paper.swipe', err),
+    failed: (err) => softFail('paper-input.swipe', err),
   });
 }
 /* Chạm xuống: bắt đầu theo dõi cú vuốt. `io`: { view, swipe, gesture, turns, t0 } */
@@ -17949,7 +17932,7 @@ function pgColsSync() {
   try {
     if (curBook && pgOn()) keep = pgFirstVisible();
   } catch (e) {
-    softFail('two-column-engine.pgColsSync', e);
+    softFail('two-column-measure.pgColsSync', e);
   }
   cl.toggle('pg2', want);
   if (!want) {
@@ -18065,7 +18048,7 @@ const pgcIdle = (fn) => {
       return;
     }
   } catch (e) {
-    softFail('two-column-engine.pgcIdle', e);
+    softFail('two-column-measure.pgcIdle', e);
   }
   setTimeout(fn, 32);
 }; // Safari chưa có requestIdleCallback → nghỉ 32ms giữa các lát
@@ -18192,7 +18175,7 @@ const pgxFontSig = () => {
       if (f.status === 'loaded') n++;
     });
   } catch (e) {
-    softFail('two-column-engine.pgxFontSig', e);
+    softFail('two-column-measure.pgxFontSig', e);
   }
   return n;
 };
@@ -20416,7 +20399,7 @@ function saveImageOptions(opt) {
   try {
     localStorage.setItem('kt.imgOpt', JSON.stringify(opt));
   } catch (err) {
-    softFail('onboarding-and-share.saveOpt', err);
+    softFail('share-image.saveOpt', err);
   }
 }
 
@@ -20432,7 +20415,7 @@ async function loadImageFont(q) {
       document.fonts.load('700 40px ' + fs, 'Ếệặ'),
     ]);
   } catch (e) {
-    softFail('onboarding-and-share.ensure', e);
+    softFail('share-image.ensure', e);
   }
 }
 
@@ -21406,7 +21389,7 @@ function kbPlace(k) {
     try {
       localStorage.setItem('kt.kbu', String(ns));
     } catch (e) {
-      softFail('kb.saveLift', e);
+      softFail('keyboard-bottom-bar.saveLift', e);
     }
   } // nhớ ĐỘ NÂNG thật của thanh menu (không phải chiều cao bàn phím) → lần sau đặt đúng ngay từ đầu, thanh không nhảy lên quá cao rồi tụt xuống
 }
@@ -21431,7 +21414,7 @@ function kbFit(k, settle) {
       try {
         localStorage.setItem(KB_HEIGHT_KEY, String(kb));
       } catch (e) {
-        softFail('kb.saveHeight', e);
+        softFail('keyboard-bottom-bar.saveHeight', e);
       }
     } // chỉ chốt chiều cao thật khi bàn phím đã mở xong → thanh không chìm xuống rồi nổi lên
   } else if (kbInBar()) {
@@ -21443,7 +21426,7 @@ function kbFit(k, settle) {
       try {
         localStorage.setItem(KB_HEIGHT_KEY, String(kb));
       } catch (e) {
-        softFail('kb.saveHeight2', e);
+        softFail('keyboard-bottom-bar.saveHeight2', e);
       }
     }
   } else if (de.classList.contains('kb') || de.classList.contains('kbup')) {
@@ -21463,7 +21446,7 @@ function kbLiftForNumber(k) {
     const hu = +localStorage.getItem('kt.kbu') || 0;
     if (hu >= 150 && hu <= 420) h = hu;
   } catch (e) {
-    softFail('kb.readLift', e);
+    softFail('keyboard-bottom-bar.readLift', e);
   }
   k.pend = Date.now() + 1200;
   if (!de.classList.contains('kbup')) k.baseH = vv.height;
@@ -21746,7 +21729,7 @@ function padBindUnstick(p) {
         doc.body.scrollTop = 0;
       }
     } catch (e) {
-      softFail('kb.unpan', e);
+      softFail('keypad.unpan', e);
     }
   };
   ['focusout', 'touchend', 'orientationchange', 'pageshow'].forEach((ev) =>
@@ -21832,7 +21815,7 @@ setupKeypad();
       try {
         dispatchEvent(new Event('resize'));
       } catch (e) {
-        softFail('kb.resizeEvent', e);
+        softFail('app-resume.resizeEvent', e);
       }
     }
   };
@@ -21872,7 +21855,7 @@ const psSaveMeta = () => {
   try {
     psRawSet.call(localStorage, PS_META_KEY, JSON.stringify(psMeta));
   } catch (e) {
-    softFail('pstore.saveMeta', e);
+    softFail('pstore-core.saveMeta', e);
   }
 };
 const psWithTimeout = (p, ms) =>
@@ -21985,7 +21968,7 @@ function syncMarker(s) {
   try {
     psHasData(s) ? psRawRemove.call(localStorage, PS_EMPTY_KEY) : psRawSet.call(localStorage, PS_EMPTY_KEY, '1');
   } catch (e) {
-    softFail('pstore.syncMarker', e);
+    softFail('pstore-mirror.syncMarker', e);
   }
 }
 async function psMirror(force) {
@@ -22001,7 +21984,7 @@ async function psMirror(force) {
       psMeta.mirrorAt = Date.now();
       psSaveMeta();
     } catch (e) {
-      softFail('pstore.mirror', e);
+      softFail('pstore-mirror.mirror', e);
       saveFailed('bản sao dự phòng', e, true);
     }
   }).then(() => {
@@ -22010,7 +21993,7 @@ async function psMirror(force) {
       if (sh && !sh.hidden) psRefreshUI();
       psUpdateSum();
     } catch (e) {
-      softFail('pstore.mirror', e);
+      softFail('pstore-mirror.mirror', e);
     }
   });
 }
@@ -22055,7 +22038,7 @@ async function psBootRestore() {
     try {
       if (sessionStorage.getItem(RELOAD_KEY)) return false;
     } catch (e) {
-      softFail('pstore.bootRestore', e);
+      softFail('pstore-mirror.bootRestore', e);
     } // chống vòng lặp tải lại
     if (!(await psWithTimeout(psEnsure(), 4000))) return false; // chỉ khi localStorage trống mới cần chờ kho dự phòng (tối đa 4 giây)
     const cur = await psWithTimeout(psStore.getItem('current'), 4000);
@@ -22081,13 +22064,13 @@ async function psBootRestore() {
       psRawRemove.call(localStorage, PS_EMPTY_KEY);
       sessionStorage.setItem(RELOAD_KEY, '1');
     } catch (e) {
-      softFail('pstore.bootRestore', e);
+      softFail('pstore-mirror.bootRestore', e);
     }
     notifyRestoredAfterReload();
     setTimeout(() => location.reload(), 400);
     return true;
   } catch (e) {
-    softFail('PStore.bootRestore', e);
+    softFail('pstore-mirror.bootRestore', e);
     return false;
   }
 }
@@ -22136,7 +22119,7 @@ function psAddHistory(reason) {
       psSaveMeta();
       return true;
     } catch (e) {
-      softFail('PStore.addHistory', e);
+      softFail('pstore-history.addHistory', e);
       return false;
     }
   });
@@ -22145,7 +22128,7 @@ const psSafety = async (label) => {
   try {
     return (await psWithTimeout(psAddHistory(label), 3000)) !== false;
   } catch (e) {
-    softFail('pstore.safety', e);
+    softFail('pstore-history.safety', e);
     return false;
   }
 }; // điểm an toàn trước thao tác nguy hiểm
@@ -22179,12 +22162,12 @@ async function psPeriodic() {
     try {
       UserSync.push({ auto: true });
     } catch (e) {
-      softFail('pstore.periodic', e);
+      softFail('pstore-history.periodic', e);
     } // đám mây (nếu bật): không có thay đổi thì tự bỏ qua
     remind();
     psUpdateSum();
   } catch (e) {
-    softFail('PStore.periodic', e);
+    softFail('pstore-history.periodic', e);
   }
 }
 const psNoteExport = () => {
@@ -22194,13 +22177,13 @@ const psNoteExport = () => {
   try {
     window.updBkRefresh && window.updBkRefresh();
   } catch (e) {
-    softFail('pstore.noteExport', e);
+    softFail('pstore-history.noteExport', e);
   }
   try {
     const sh = $('#psSheet');
     if (sh && !sh.hidden) psRefreshUI();
   } catch (e) {
-    softFail('pstore.noteExport', e);
+    softFail('pstore-history.noteExport', e);
   }
 };
 })();
@@ -22248,7 +22231,7 @@ async function psRefreshUI() {
     try {
       pn = s.plan ? ' · kế hoạch ' + planDef(s.plan).name : '';
     } catch (e) {
-      softFail('pstore.refreshUI', e);
+      softFail('pstore-ui.refreshUI', e);
     }
     dt.push(`Bạn đang có ${c.lessons} ghi chú · ${c.days} ngày đọc · ${c.marks} dấu trang${pn}.`);
     if (!ok) {
@@ -22549,7 +22532,7 @@ async function usApi(method, body) {
   try {
     j = await res.json();
   } catch (e) {
-    softFail('user-autosync.api', e);
+    softFail('usync-push.api', e);
   }
   if (!res.ok) throw Object.assign(new Error(usExplain(res.status, j && j.error)), { status: res.status, body: j });
   return j;
