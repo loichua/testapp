@@ -7,7 +7,7 @@
  *  - Mất mạng: chỉ lúc MỞ TRANG (navigate) mới trả index.html làm dự phòng; tệp con không có bản lưu thì báo lỗi thật.
  *  - Tên bản lưu do build.js sinh từ VERSION (kt-NGÀY-x). Chỉ xoá bản lưu CŨ của chính sw.js; KHÔNG đụng kt-data-v1,
  *    kt-store-v1, kt-pgx-v3 của app. Tệp này được dựng từ src/sw.js — đừng sửa trực tiếp trong dist/. */
-const CACHE = 'kt-20261226-k'; // do build.js sinh từ VERSION: 2026.12.14e → kt-20261214-e
+const CACHE = 'kt-20261226-m'; // do build.js sinh từ VERSION: 2026.12.14e → kt-20261214-e
 const NET_TIMEOUT = 4000; // ms chờ máy chủ bắt đầu trả lời trước khi chuyển sang bản lưu
 const PAGE_TIMEOUT = 10000; // ms tối đa (tính từ lúc hỏi mạng) để tải TRỌN trang trước khi chuyển sang bản lưu
 const PRECACHE = ['./', './index.html'];
